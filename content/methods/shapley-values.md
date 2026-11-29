@@ -1,207 +1,115 @@
 ---
-title: Shapley Values
+title: "Giá trị Shapley (Shapley Values)"
 category: methods
 subcategory: local-agnostic
 chapter: 17
 status: fleshed-out
 tags: [game-theory, feature-attribution, coalition, additivity-axiom, contrastive-explanation]
 updated: 2026-07-23
+lang: vi
 ---
 
+# Giá trị Shapley (Shapley Values) - <span class="en">Shapley Values</span>
 
-# Shapley Values
+Nguồn: Ch. 17 của sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch17), [bản gốc](https://christophm.github.io/interpretable-ml-book/shapley.html))<br><span class="en">Source: Ch. 17 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch17), [original](https://christophm.github.io/interpretable-ml-book/shapley.html))</span>
 
-Source: Ch. 17 of the book ([raw](https://christophm.github.io/interpretable-ml-book/shapley.html), [original](https://christophm.github.io/interpretable-ml-book/shapley.html))
+## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 
-## Core idea
+Hãy xem một dự đoán (prediction) như một trò chơi hợp tác: các *giá trị* đặc trưng (feature value) của một quan sát (instance) là các "người chơi (player)", và "phần chi trả (payout)" là khoảng chênh giữa dự đoán thực tế và dự đoán trung bình trên một bộ dữ liệu tham chiếu. Giá trị Shapley (Shapley value) (Shapley 1953; được Štrumbelj & Kononenko 2011/2014 đưa vào học máy) cho bạn biết cách chia phần chi trả đó một cách *công bằng* giữa các người chơi. Đây là một **lời giải thích mang tính đối chiếu** theo nghĩa của [[interpretability]] (Ch. 2) — nó trả lời đúng nghĩa đen câu hỏi "tại sao lại là dự đoán này thay vì dự đoán trung bình" — nhưng đối chiếu với *giá trị trung bình của một bộ dữ liệu*, chứ không phải với một quan sát thay thế duy nhất như cách [[counterfactual-explanations]] làm.<br><span class="en">Treat a prediction as a cooperative game: the feature *values* of one instance are "players," and the "payout" is the gap between the actual prediction and the average prediction over a reference dataset. The Shapley value (Shapley 1953; brought to ML by Štrumbelj & Kononenko 2011/2014) tells you how to split that payout *fairly* across the players. This is a **contrastive explanation** in the sense of [[interpretability]] (Ch. 2) — it literally answers "why this prediction instead of the average one" — but contrasts against a *dataset's average*, not a single alternative instance the way [[counterfactual-explanations]] does.</span>
 
-Treat a prediction as a cooperative game: the feature *values* of one instance are "players," and the "payout"
-is the gap between the actual prediction and the average prediction over a reference dataset. The Shapley
-value (Shapley 1953; brought to ML by Štrumbelj & Kononenko 2011/2014) tells you how to split that payout
-*fairly* across the players. This is a **contrastive explanation** in the sense of [[interpretability]] (Ch.
-2) — it literally answers "why this prediction instead of the average one" — but contrasts against a
-*dataset's average*, not a single alternative instance the way [[counterfactual-explanations]] does.
+### Ví dụ minh hoạ: căn hộ (trình bày đầy đủ) - <span class="en">Worked example: the apartment (walked through in full)</span>
 
-### Worked example: the apartment (walked through in full)
+Một mô hình dự đoán €300,000 cho một căn hộ cụ thể (50 m², tầng 2, có công viên gần đó, cấm nuôi mèo); dự đoán trung bình trên tất cả các căn hộ là €310,000. Khoảng chênh cần giải thích là **−€10,000**. Coi `park-nearby`, `area-50`, `floor-2nd` và `cat-banned` là bốn người chơi, một phân bổ Shapley hợp lệ là:<br><span class="en">A model predicts €300,000 for a specific apartment (50 m², 2nd floor, park nearby, cats banned); the average prediction across all apartments is €310,000. The gap to explain is **−€10,000**. Treating `park-nearby`, `area-50`, `floor-2nd`, and `cat-banned` as four players, one valid Shapley attribution is:</span>
 
-A model predicts €300,000 for a specific apartment (50 m², 2nd floor, park nearby, cats banned); the average
-prediction across all apartments is €310,000. The gap to explain is **−€10,000**. Treating `park-nearby`,
-`area-50`, `floor-2nd`, and `cat-banned` as four players, one valid Shapley attribution is:
-
-| feature | contribution |
+| đặc trưng<br><span class="en">feature</span> | đóng góp<br><span class="en">contribution</span> |
 |---|---|
-| `park-nearby` | +€30,000 |
-| `area-50` | +€10,000 |
-| `floor-2nd` | €0 |
-| `cat-banned` | −€50,000 |
+| `park-nearby`<br><span class="en">`park-nearby`</span> | +€30,000 |
+| `area-50`<br><span class="en">`area-50`</span> | +€10,000 |
+| `floor-2nd`<br><span class="en">`floor-2nd`</span> | €0 |
+| `cat-banned`<br><span class="en">`cat-banned`</span> | −€50,000 |
 
-These sum to exactly −€10,000 — the actual minus the average prediction. This exactness is not a coincidence;
-it's the **Efficiency** axiom below, enforced by construction.
+Các giá trị này cộng lại đúng bằng −€10,000 — dự đoán thực tế trừ đi dự đoán trung bình. Sự chính xác này không phải ngẫu nhiên; đó là tiên đề **Hiệu quả (Efficiency)** dưới đây, được bảo đảm ngay từ cách xây dựng.<br><span class="en">These sum to exactly −€10,000 — the actual minus the average prediction. This exactness is not a coincidence; it's the **Efficiency** axiom below, enforced by construction.</span>
 
-### How one contribution is actually computed
+### Một đóng góp thực sự được tính như thế nào - <span class="en">How one contribution is actually computed</span>
 
-To estimate `cat-banned`'s marginal contribution *when added to* the coalition `{park-nearby, area-50}`: since
-that coalition excludes `floor-2nd`, simulate "floor is absent" by sampling a **donor** apartment at random from
-the data and borrowing its floor value (say, `floor-1st`). Predict the price for `{park-nearby, area-50,
-floor-1st(donor), cat-banned}` — say €310,000. Now remove `cat-banned` from the coalition too, borrowing the
-donor's cat-policy value as well (say `cat-allowed`, though it could have come out `cat-banned` again by chance)
-and predict again — say €320,000. The marginal contribution of `cat-banned` in this one sampled repetition is
-€310,000 − €320,000 = **−€10,000**. This estimate depends entirely on which donor got drawn, so it must be
-repeated many times and averaged for a stable estimate.
+Để ước lượng đóng góp biên (marginal contribution) của `cat-banned` *khi được thêm vào* liên minh (coalition) `{park-nearby, area-50}`: vì liên minh đó không chứa `floor-2nd`, hãy mô phỏng "tầng vắng mặt" bằng cách lấy mẫu ngẫu nhiên một căn hộ **hiến tặng** từ dữ liệu và mượn giá trị tầng của nó (chẳng hạn `floor-1st`). Dự đoán giá cho `{park-nearby, area-50, floor-1st(donor), cat-banned}` — chẳng hạn €310,000. Bây giờ loại tiếp `cat-banned` khỏi liên minh, cũng mượn giá trị chính sách nuôi mèo của căn hộ hiến tặng (chẳng hạn `cat-allowed`, dù do ngẫu nhiên nó cũng có thể lại ra `cat-banned`) và dự đoán lại — chẳng hạn €320,000. Đóng góp biên của `cat-banned` trong lần lặp lấy mẫu này là €310,000 − €320,000 = **−€10,000**. Ước lượng này hoàn toàn phụ thuộc vào căn hộ hiến tặng nào được rút ra, nên nó phải được lặp lại nhiều lần và lấy trung bình để có một ước lượng ổn định.<br><span class="en">To estimate `cat-banned`'s marginal contribution *when added to* the coalition `{park-nearby, area-50}`: since that coalition excludes `floor-2nd`, simulate "floor is absent" by sampling a **donor** apartment at random from the data and borrowing its floor value (say, `floor-1st`). Predict the price for `{park-nearby, area-50, floor-1st(donor), cat-banned}` — say €310,000. Now remove `cat-banned` from the coalition too, borrowing the donor's cat-policy value as well (say `cat-allowed`, though it could have come out `cat-banned` again by chance) and predict again — say €320,000. The marginal contribution of `cat-banned` in this one sampled repetition is €310,000 − €320,000 = **−€10,000**. This estimate depends entirely on which donor got drawn, so it must be repeated many times and averaged for a stable estimate.</span>
 
-### Every coalition matters, not just one
+### Mọi liên minh đều quan trọng, không chỉ một - <span class="en">Every coalition matters, not just one</span>
 
-The estimate above used one specific coalition (`{park-nearby, area-50}`) as the base to add `cat-banned` to.
-The *exact* Shapley value needs the marginal contribution of `cat-banned` averaged over **every possible
-coalition of the other three features**, i.e. all 8 subsets of `{park-nearby, area-50, floor-2nd}`: the empty
-set, each single feature alone, each pair, and the full triple. For each of these 8 coalitions, compute the
-prediction with and without `cat-banned` added, take the difference, and combine all 8 differences into a
-weighted average (weighted so that every possible *order* in which features could join a coalition is counted
-equally — see the formula below). Repeating this whole procedure for `park-nearby`, `area-50`, and `floor-2nd`
-in turn recovers the full attribution table above, guaranteed to sum to the observed gap.
+Ước lượng ở trên dùng một liên minh cụ thể (`{park-nearby, area-50}`) làm nền để thêm `cat-banned` vào. Giá trị Shapley *chính xác* cần đóng góp biên của `cat-banned` được lấy trung bình trên **mọi liên minh khả dĩ của ba đặc trưng còn lại**, tức là cả 8 tập con của `{park-nearby, area-50, floor-2nd}`: tập rỗng, từng đặc trưng đơn lẻ, từng cặp, và bộ ba đầy đủ. Với mỗi liên minh trong 8 liên minh này, tính dự đoán khi có và khi không thêm `cat-banned`, lấy hiệu, rồi kết hợp cả 8 hiệu này thành một trung bình có trọng số (trọng số được chọn sao cho mọi *thứ tự* khả dĩ mà các đặc trưng có thể gia nhập liên minh đều được tính như nhau — xem công thức bên dưới). Lặp lại toàn bộ quy trình này lần lượt cho `park-nearby`, `area-50` và `floor-2nd` sẽ khôi phục được toàn bộ bảng phân bổ ở trên, chắc chắn cộng lại bằng khoảng chênh quan sát được.<br><span class="en">The estimate above used one specific coalition (`{park-nearby, area-50}`) as the base to add `cat-banned` to. The *exact* Shapley value needs the marginal contribution of `cat-banned` averaged over **every possible coalition of the other three features**, i.e. all 8 subsets of `{park-nearby, area-50, floor-2nd}`: the empty set, each single feature alone, each pair, and the full triple. For each of these 8 coalitions, compute the prediction with and without `cat-banned` added, take the difference, and combine all 8 differences into a weighted average (weighted so that every possible *order* in which features could join a coalition is counted equally — see the formula below). Repeating this whole procedure for `park-nearby`, `area-50`, and `floor-2nd` in turn recovers the full attribution table above, guaranteed to sum to the observed gap.</span>
 
-## Mechanics
+## Cơ chế - <span class="en">Mechanics</span>
 
 $$
 \phi_j(val)=\sum_{S\subseteq\{1,\ldots,p\} \setminus \{j\}}\frac{|S|!\left(p-|S|-1\right)!}{p!}\left(val\left(S\cup\{j\}\right)-val(S)\right)
 $$
 
-Reading this term by term: $S$ ranges over every subset of the features **other than** $j$; $val(S)$ is the
-model's prediction using only the features in $S$ (with the rest marginalized out), minus the average
-prediction; $val(S\cup\{j\}) - val(S)$ is $j$'s **marginal contribution** to that specific coalition; and the
-fraction $\frac{|S|!(p-|S|-1)!}{p!}$ is a combinatorial weight that amounts to averaging over every possible
-*ordering* in which the $p$ features could arrive one at a time (there are $p!$ orderings total; for a fixed
-$S$ of size $|S|$, there are $|S|!$ ways to order the features that arrive before $j$ and $(p-|S|-1)!$ ways to
-order those that arrive after, hence that specific weight). An intuitive restating from the book: imagine
-feature values entering a room one at a time in random order; the Shapley value of a feature is the *average*
-change in prediction the coalition already in the room experiences when that feature joins.
+Đọc từng số hạng: $S$ chạy trên mọi tập con của các đặc trưng **khác** $j$; $val(S)$ là dự đoán của mô hình chỉ dùng các đặc trưng trong $S$ (các đặc trưng còn lại được lấy biên (marginalize)), trừ đi dự đoán trung bình; $val(S\cup\{j\}) - val(S)$ là **đóng góp biên** của $j$ vào liên minh cụ thể đó; và phân số $\frac{|S|!(p-|S|-1)!}{p!}$ là một trọng số tổ hợp, tương đương với việc lấy trung bình trên mọi *thứ tự* khả dĩ mà $p$ đặc trưng có thể lần lượt xuất hiện (tổng cộng có $p!$ thứ tự; với một $S$ cố định có kích thước $|S|$, có $|S|!$ cách sắp thứ tự các đặc trưng đến trước $j$ và $(p-|S|-1)!$ cách sắp thứ tự các đặc trưng đến sau, do đó có trọng số cụ thể đó). Một cách diễn đạt lại trực quan từ sách: hãy tưởng tượng các giá trị đặc trưng lần lượt bước vào một căn phòng theo thứ tự ngẫu nhiên; giá trị Shapley của một đặc trưng là mức thay đổi *trung bình* của dự đoán mà liên minh đã có mặt trong phòng trải qua khi đặc trưng đó gia nhập.<br><span class="en">Reading this term by term: $S$ ranges over every subset of the features **other than** $j$; $val(S)$ is the model's prediction using only the features in $S$ (with the rest marginalized out), minus the average prediction; $val(S\cup\{j\}) - val(S)$ is $j$'s **marginal contribution** to that specific coalition; and the fraction $\frac{|S|!(p-|S|-1)!}{p!}$ is a combinatorial weight that amounts to averaging over every possible *ordering* in which the $p$ features could arrive one at a time (there are $p!$ orderings total; for a fixed $S$ of size $|S|$, there are $|S|!$ ways to order the features that arrive before $j$ and $(p-|S|-1)!$ ways to order those that arrive after, hence that specific weight). An intuitive restating from the book: imagine feature values entering a room one at a time in random order; the Shapley value of a feature is the *average* change in prediction the coalition already in the room experiences when that feature joins.</span>
 
-$val_{\mathbf{x}}(S)$ itself is defined via marginalization over the excluded features $X_C$ (with
-$S \cup C = \{1,\ldots,p\}$):
+Bản thân $val_{\mathbf{x}}(S)$ được định nghĩa thông qua việc lấy biên theo các đặc trưng bị loại ra $X_C$ (với $S \cup C = \{1,\ldots,p\}$):<br><span class="en">$val_{\mathbf{x}}(S)$ itself is defined via marginalization over the excluded features $X_C$ (with $S \cup C = \{1,\ldots,p\}$):</span>
 
 $$
 val_{\mathbf{x}}(S) = \int \hat{f}(x_1,\ldots,x_p)\,d\mathbb{P}_{X_C} - \mathbb{E}[\hat{f}(\mathbf{X})]
 $$
 
-— i.e., predict with the features in $S$ fixed at $\mathbf{x}$'s values and the rest integrated out over their
-marginal distribution (in practice: replaced with values sampled from a reference dataset), then subtract the
-overall average prediction.
+— tức là dự đoán với các đặc trưng trong $S$ được cố định theo giá trị của $\mathbf{x}$ và các đặc trưng còn lại được lấy tích phân theo phân phối biên (marginal distribution) của chúng (trong thực tế: được thay bằng các giá trị lấy mẫu từ một bộ dữ liệu tham chiếu), rồi trừ đi dự đoán trung bình tổng thể.<br><span class="en">— i.e., predict with the features in $S$ fixed at $\mathbf{x}$'s values and the rest integrated out over their marginal distribution (in practice: replaced with values sampled from a reference dataset), then subtract the overall average prediction.</span>
 
-**Connection to linear models.** For a linear model $\hat{f}(\mathbf{x}) = \beta_0 + \sum_j \beta_j x_j$, the
-"Shapley-style" contribution of feature $j$ has a closed form: $\phi_j = \beta_j x_j - \beta_j\mathbb{E}[X_j]$
-— feature effect minus its average effect. Summing these across all $p$ features telescopes exactly to
-$\hat{f}(\mathbf{x}) - \mathbb{E}[\hat{f}(\mathbf{X})]$, the same efficiency property Shapley values generalize
-to *any* model, not just linear ones.
+**Liên hệ với mô hình tuyến tính.** Với một mô hình tuyến tính $\hat{f}(\mathbf{x}) = \beta_0 + \sum_j \beta_j x_j$, đóng góp "kiểu Shapley" của đặc trưng $j$ có dạng đóng: $\phi_j = \beta_j x_j - \beta_j\mathbb{E}[X_j]$ — tác động của đặc trưng (feature effect) trừ đi tác động trung bình của nó. Cộng các giá trị này trên tất cả $p$ đặc trưng sẽ triệt tiêu dần và cho ra đúng $\hat{f}(\mathbf{x}) - \mathbb{E}[\hat{f}(\mathbf{X})]$, chính là tính chất hiệu quả mà giá trị Shapley tổng quát hoá cho *bất kỳ* mô hình nào, không chỉ mô hình tuyến tính.<br><span class="en">**Connection to linear models.** For a linear model $\hat{f}(\mathbf{x}) = \beta_0 + \sum_j \beta_j x_j$, the "Shapley-style" contribution of feature $j$ has a closed form: $\phi_j = \beta_j x_j - \beta_j\mathbb{E}[X_j]$ — feature effect minus its average effect. Summing these across all $p$ features telescopes exactly to $\hat{f}(\mathbf{x}) - \mathbb{E}[\hat{f}(\mathbf{X})]$, the same efficiency property Shapley values generalize to *any* model, not just linear ones.</span>
 
-## The four axioms
+## Bốn tiên đề - <span class="en">The four axioms</span>
 
-Shapley values are the **only** attribution method satisfying all four properties together — this joint
-uniqueness is the entire basis of their "fair payout" claim (fully detailed on [[shapley-axioms]]):
+Giá trị Shapley là phương pháp phân bổ **duy nhất** thoả mãn đồng thời cả bốn tính chất — chính tính duy nhất chung này là toàn bộ cơ sở cho khẳng định "phần chi trả công bằng" của chúng (trình bày chi tiết đầy đủ trên [[shapley-axioms]]):<br><span class="en">Shapley values are the **only** attribution method satisfying all four properties together — this joint uniqueness is the entire basis of their "fair payout" claim (fully detailed on [[shapley-axioms]]):</span>
 
-- **Efficiency** — contributions sum exactly to (prediction − average): $\sum_j \phi_j = \hat{f}(\mathbf{x}) -
-  \mathbb{E}[\hat{f}(\mathbf{X})]$.
-- **Symmetry** — if two features $j,k$ contribute identically to every possible coalition
-  ($val(S\cup\{j\})=val(S\cup\{k\})$ for all $S$ excluding both), they get equal attributions.
-- **Dummy** — a feature that never changes the prediction, in any coalition, gets attribution exactly 0.
-- **Additivity** — for a game with combined payout $val + val^+$, the Shapley values add: $\phi_j + \phi_j^+$.
-  Concretely: for a random forest (an average of many trees' predictions), you can compute each tree's Shapley
-  values separately and average them to get the forest's Shapley values — no need to treat the ensemble as one
-  opaque unit.
+- **Hiệu quả** — các đóng góp cộng lại đúng bằng (dự đoán − trung bình): $\sum_j \phi_j = \hat{f}(\mathbf{x}) - \mathbb{E}[\hat{f}(\mathbf{X})]$.<br><span class="en">**Efficiency** — contributions sum exactly to (prediction − average): $\sum_j \phi_j = \hat{f}(\mathbf{x}) - \mathbb{E}[\hat{f}(\mathbf{X})]$.</span>
+- **Đối xứng (Symmetry)** — nếu hai đặc trưng $j,k$ đóng góp như nhau vào mọi liên minh khả dĩ ($val(S\cup\{j\})=val(S\cup\{k\})$ với mọi $S$ không chứa cả hai), chúng nhận phân bổ bằng nhau.<br><span class="en">**Symmetry** — if two features $j,k$ contribute identically to every possible coalition ($val(S\cup\{j\})=val(S\cup\{k\})$ for all $S$ excluding both), they get equal attributions.</span>
+- **Giả (Dummy)** — một đặc trưng không bao giờ làm thay đổi dự đoán, trong bất kỳ liên minh nào, nhận phân bổ đúng bằng 0.<br><span class="en">**Dummy** — a feature that never changes the prediction, in any coalition, gets attribution exactly 0.</span>
+- **Cộng tính (Additivity)** — với một trò chơi có phần chi trả kết hợp $val + val^+$, các giá trị Shapley cộng lại: $\phi_j + \phi_j^+$. Cụ thể: với một rừng ngẫu nhiên (random forest) (trung bình dự đoán của nhiều cây), bạn có thể tính giá trị Shapley của từng cây riêng rẽ rồi lấy trung bình để có giá trị Shapley của cả rừng — không cần coi tập hợp mô hình như một khối mờ đục duy nhất.<br><span class="en">**Additivity** — for a game with combined payout $val + val^+$, the Shapley values add: $\phi_j + \phi_j^+$. Concretely: for a random forest (an average of many trees' predictions), you can compute each tree's Shapley values separately and average them to get the forest's Shapley values — no need to treat the ensemble as one opaque unit.</span>
 
-## Estimation
+## Ước lượng - <span class="en">Estimation</span>
 
-Exact computation needs all $2^p$ coalitions per feature — infeasible beyond a handful of features. Štrumbelj &
-Kononenko (2014)'s Monte Carlo fix, spelled out as an algorithm:
+Tính chính xác cần cả $2^p$ liên minh cho mỗi đặc trưng — bất khả thi khi có nhiều hơn một vài đặc trưng. Cách khắc phục Monte Carlo của Štrumbelj & Kononenko (2014), được trình bày thành thuật toán:<br><span class="en">Exact computation needs all $2^p$ coalitions per feature — infeasible beyond a handful of features. Štrumbelj & Kononenko (2014)'s Monte Carlo fix, spelled out as an algorithm:</span>
 
-**To estimate $\phi_j$ for one feature, over $M$ iterations:**
+**Để ước lượng $\phi_j$ cho một đặc trưng, qua $M$ vòng lặp:**<br><span class="en">**To estimate $\phi_j$ for one feature, over $M$ iterations:**</span>
 
-1. Draw a random "donor" instance $\mathbf{z}$ from the reference data.
-2. Draw a random permutation (ordering) $\mathbf{o}$ of all $p$ features.
-3. Build two near-identical vectors that agree on everything except whether feature $j$ is drawn from
-   $\mathbf{x}$ or from $\mathbf{z}$: for features ordered *before* $j$, both vectors take values from
-   $\mathbf{x}$; for features ordered *after* $j$, both take values from $\mathbf{z}$; at position $j$ itself,
-   one vector ($\mathbf{x}_{+j}$) takes $\mathbf{x}$'s value, the other ($\mathbf{x}_{-j}$) takes $\mathbf{z}$'s.
-   (The feature order is only a device for deciding which side of $j$ each feature falls on — features stay at
-   their normal vector positions when actually passed to the model. The book calls the resulting hybrid vector a
-   "Frankenstein's Monster" assembled from two real instances.)
-4. Compute $\phi_j^{(m)} = \hat{f}(\mathbf{x}_{+j}) - \hat{f}(\mathbf{x}_{-j})$.
+1. Rút một quan sát "hiến tặng" ngẫu nhiên $\mathbf{z}$ từ dữ liệu tham chiếu.<br><span class="en">Draw a random "donor" instance $\mathbf{z}$ from the reference data.</span>
+2. Rút một hoán vị (permutation) (thứ tự) ngẫu nhiên $\mathbf{o}$ của tất cả $p$ đặc trưng.<br><span class="en">Draw a random permutation (ordering) $\mathbf{o}$ of all $p$ features.</span>
+3. Xây dựng hai vector gần như giống hệt nhau, trùng khớp ở mọi thứ ngoại trừ việc đặc trưng $j$ được lấy từ $\mathbf{x}$ hay từ $\mathbf{z}$: với các đặc trưng được xếp *trước* $j$, cả hai vector lấy giá trị từ $\mathbf{x}$; với các đặc trưng được xếp *sau* $j$, cả hai lấy giá trị từ $\mathbf{z}$; tại chính vị trí $j$, một vector ($\mathbf{x}_{+j}$) lấy giá trị của $\mathbf{x}$, vector còn lại ($\mathbf{x}_{-j}$) lấy giá trị của $\mathbf{z}$. (Thứ tự đặc trưng chỉ là một công cụ để quyết định mỗi đặc trưng rơi vào phía nào của $j$ — các đặc trưng vẫn ở vị trí bình thường trong vector khi thực sự được truyền vào mô hình. Sách gọi vector lai thu được là một "quái vật Frankenstein" được lắp ghép từ hai quan sát thực.)<br><span class="en">Build two near-identical vectors that agree on everything except whether feature $j$ is drawn from $\mathbf{x}$ or from $\mathbf{z}$: for features ordered *before* $j$, both vectors take values from $\mathbf{x}$; for features ordered *after* $j$, both take values from $\mathbf{z}$; at position $j$ itself, one vector ($\mathbf{x}_{+j}$) takes $\mathbf{x}$'s value, the other ($\mathbf{x}_{-j}$) takes $\mathbf{z}$'s. (The feature order is only a device for deciding which side of $j$ each feature falls on — features stay at their normal vector positions when actually passed to the model. The book calls the resulting hybrid vector a "Frankenstein's Monster" assembled from two real instances.)</span>
+4. Tính $\phi_j^{(m)} = \hat{f}(\mathbf{x}_{+j}) - \hat{f}(\mathbf{x}_{-j})$.<br><span class="en">Compute $\phi_j^{(m)} = \hat{f}(\mathbf{x}_{+j}) - \hat{f}(\mathbf{x}_{-j})$.</span>
 
-Average $\phi_j^{(m)}$ over all $M$ iterations: $\hat\phi_j(\mathbf{x}) = \frac{1}{M}\sum_{m=1}^M \phi_j^{(m)}$.
-This has to be repeated separately for every feature to get the full attribution vector. Cost still scales with
-both the number of features and the required sample count $M$ — with no clean rule of thumb for choosing $M$
-(more samples reduce variance but cost more compute); see [[shap]] for faster, model-specific estimators that
-supersede this generic Monte Carlo approach in practice.
+Lấy trung bình $\phi_j^{(m)}$ trên tất cả $M$ vòng lặp: $\hat\phi_j(\mathbf{x}) = \frac{1}{M}\sum_{m=1}^M \phi_j^{(m)}$. Việc này phải được lặp lại riêng cho từng đặc trưng để có được toàn bộ vector phân bổ. Chi phí vẫn tăng theo cả số lượng đặc trưng lẫn số mẫu cần thiết $M$ — không có quy tắc kinh nghiệm rõ ràng nào để chọn $M$ (nhiều mẫu hơn giảm phương sai nhưng tốn nhiều tính toán hơn); xem [[shap]] để biết các bộ ước lượng nhanh hơn, đặc thù cho mô hình (model-specific), vốn thay thế cách tiếp cận Monte Carlo tổng quát này trong thực tế.<br><span class="en">Average $\phi_j^{(m)}$ over all $M$ iterations: $\hat\phi_j(\mathbf{x}) = \frac{1}{M}\sum_{m=1}^M \phi_j^{(m)}$. This has to be repeated separately for every feature to get the full attribution vector. Cost still scales with both the number of features and the required sample count $M$ — with no clean rule of thumb for choosing $M$ (more samples reduce variance but cost more compute); see [[shap]] for faster, model-specific estimators that supersede this generic Monte Carlo approach in practice.</span>
 
-## More worked examples from the book
+## Thêm các ví dụ minh hoạ từ sách - <span class="en">More worked examples from the book</span>
 
-- **Penguin sex classification** (random forest): a male penguin gets predicted P(female)=0.21, which is −0.31
-  below the average P(female)=0.51 (rounding note aside, contributions sum to the gap). Bill length contributes
-  *positively* toward "female" even though most other features correctly point toward "male" — a case where one
-  feature's local contribution runs counter to the overall prediction. Restricting the reference dataset to only
-  same-species (Adelie) penguins changes the story: now body weight becomes the dominant reason for a low
-  P(female) — a direct illustration that **Shapley-value interpretation is always relative to whichever
-  reference dataset supplied the "absent" players' values**, and switching that reference can switch the
-  headline explanation.
-- **Bike rentals** (random forest): a predicted 5,028 rentals sits 505 above the average of 4,522; temperature
-  and humidity are the largest positive contributors, while low rental counts two days prior is the largest
-  negative contributor — again summing exactly to +505.
+- **Phân loại giới tính chim cánh cụt** (rừng ngẫu nhiên): một con chim cánh cụt đực được dự đoán P(female)=0.21, thấp hơn −0.31 so với trung bình P(female)=0.51 (bỏ qua lưu ý về làm tròn, các đóng góp cộng lại bằng khoảng chênh). Chiều dài mỏ đóng góp *dương* về phía "con cái" mặc dù hầu hết các đặc trưng khác đều đúng đắn chỉ về phía "con đực" — một trường hợp mà đóng góp cục bộ của một đặc trưng đi ngược với dự đoán tổng thể. Giới hạn bộ dữ liệu tham chiếu chỉ còn những con chim cánh cụt cùng loài (Adelie) làm thay đổi câu chuyện: bây giờ trọng lượng cơ thể trở thành lý do chính cho P(female) thấp — một minh hoạ trực tiếp rằng **việc diễn giải giá trị Shapley luôn tương đối so với bộ dữ liệu tham chiếu nào đã cung cấp giá trị cho các người chơi "vắng mặt"**, và việc đổi bộ tham chiếu đó có thể làm đổi lời giải thích chính.<br><span class="en">**Penguin sex classification** (random forest): a male penguin gets predicted P(female)=0.21, which is −0.31 below the average P(female)=0.51 (rounding note aside, contributions sum to the gap). Bill length contributes *positively* toward "female" even though most other features correctly point toward "male" — a case where one feature's local contribution runs counter to the overall prediction. Restricting the reference dataset to only same-species (Adelie) penguins changes the story: now body weight becomes the dominant reason for a low P(female) — a direct illustration that **Shapley-value interpretation is always relative to whichever reference dataset supplied the "absent" players' values**, and switching that reference can switch the headline explanation.</span>
+- **Thuê xe đạp** (rừng ngẫu nhiên): dự đoán 5,028 lượt thuê cao hơn 505 so với mức trung bình 4,522; nhiệt độ và độ ẩm là những yếu tố đóng góp dương lớn nhất, trong khi số lượt thuê thấp hai ngày trước đó là yếu tố đóng góp âm lớn nhất — một lần nữa cộng lại đúng bằng +505.<br><span class="en">**Bike rentals** (random forest): a predicted 5,028 rentals sits 505 above the average of 4,522; temperature and humidity are the largest positive contributors, while low rental counts two days prior is the largest negative contributor — again summing exactly to +505.</span>
 
-## Strengths
+## Điểm mạnh - <span class="en">Strengths</span>
 
-- **Solid theory** — the only method with an axiomatic fairness guarantee (Efficiency, Symmetry, Dummy,
-  Additivity together).
-- **Full, fairly-distributed explanation** using all features (contrast [[lime]], which gives no such
-  distribution guarantee and prefers sparse, partial explanations).
-- Supports **contrastive explanations** against any reference subset or single data point, not just the
-  dataset average — the penguin-species example above shows this in practice.
+- **Nền tảng lý thuyết vững chắc** — phương pháp duy nhất có bảo đảm công bằng theo tiên đề (Hiệu quả, Đối xứng, Giả, Cộng tính cùng nhau).<br><span class="en">**Solid theory** — the only method with an axiomatic fairness guarantee (Efficiency, Symmetry, Dummy, Additivity together).</span>
+- **Lời giải thích (explanation) đầy đủ, được phân bổ công bằng** sử dụng tất cả các đặc trưng (đối lập với [[lime]], vốn không đưa ra bảo đảm phân bổ nào như vậy và ưu tiên các lời giải thích thưa, cục bộ một phần).<br><span class="en">**Full, fairly-distributed explanation** using all features (contrast [[lime]], which gives no such distribution guarantee and prefers sparse, partial explanations).</span>
+- Hỗ trợ **các lời giải thích mang tính đối chiếu** với bất kỳ tập con tham chiếu nào hoặc một điểm dữ liệu (data point) duy nhất, không chỉ với trung bình bộ dữ liệu — ví dụ về loài chim cánh cụt ở trên cho thấy điều này trong thực tế.<br><span class="en">Supports **contrastive explanations** against any reference subset or single data point, not just the dataset average — the penguin-species example above shows this in practice.</span>
 
-## Limitations
+## Hạn chế - <span class="en">Limitations</span>
 
-- **Expensive**: exact computation is exponential in the number of features; Monte Carlo approximation trades
-  variance for speed, with no clean rule of thumb (e.g. a Chernoff-bound-style guarantee) for how large $M$
-  needs to be.
-- **Easy to misinterpret**: a Shapley value is *not* "the prediction change if this feature were removed from
-  training" — it's an average marginal contribution across coalitions. Per Bilodeau et al. (2024), it's also
-  *not* a local-sensitivity/gradient-style quantity: a positive Shapley value does **not** mean increasing the
-  feature would increase the prediction. Pair with [[ceteris-paribus]] or [[individual-conditional-expectation]]
-  for the sensitivity view Shapley values don't give.
-- **Not sparse** — uses every feature, unlike LIME's selective explanations; a poor fit when a short explanation
-  is the actual goal (SHAP's regularized variants partly address this — see [[shap]]).
-- **No predictive surrogate**: unlike LIME, Shapley values can't answer "if I changed X, what would happen,"
-  only "how did the observed X contribute to this one prediction."
-- **Correlated features** cause the same marginalization problem as [[partial-dependence-plot]]/
-  [[permutation-feature-importance]]: sampling replacement values from the marginal distribution creates
-  unrealistic combined instances. One partial fix is permuting correlated features together as a single unit to
-  get one joint Shapley value; switching to conditional sampling instead fixes realism but breaks the Symmetry
-  axiom (Sundararajan & Najmi 2020; further discussed by Janzing, Minorics & Blöbaum 2020) — an unavoidable
-  trade-off, not a bug to be patched away.
+- **Tốn kém**: tính chính xác có độ phức tạp hàm mũ theo số lượng đặc trưng; xấp xỉ Monte Carlo đánh đổi phương sai lấy tốc độ, mà không có quy tắc kinh nghiệm rõ ràng nào (ví dụ một bảo đảm kiểu cận Chernoff) cho biết $M$ cần lớn đến mức nào.<br><span class="en">**Expensive**: exact computation is exponential in the number of features; Monte Carlo approximation trades variance for speed, with no clean rule of thumb (e.g. a Chernoff-bound-style guarantee) for how large $M$ needs to be.</span>
+- **Dễ bị diễn giải sai**: một giá trị Shapley *không phải* là "mức thay đổi dự đoán nếu đặc trưng này bị loại khỏi quá trình huấn luyện" — nó là một đóng góp biên trung bình trên các liên minh. Theo Bilodeau et al. (2024), nó cũng *không phải* là một đại lượng kiểu độ nhạy cục bộ/gradient: một giá trị Shapley dương **không** có nghĩa là tăng đặc trưng sẽ làm tăng dự đoán. Hãy kết hợp với [[ceteris-paribus]] hoặc [[individual-conditional-expectation]] để có góc nhìn về độ nhạy mà giá trị Shapley không cung cấp.<br><span class="en">**Easy to misinterpret**: a Shapley value is *not* "the prediction change if this feature were removed from training" — it's an average marginal contribution across coalitions. Per Bilodeau et al. (2024), it's also *not* a local-sensitivity/gradient-style quantity: a positive Shapley value does **not** mean increasing the feature would increase the prediction. Pair with [[ceteris-paribus]] or [[individual-conditional-expectation]] for the sensitivity view Shapley values don't give.</span>
+- **Không thưa** — sử dụng mọi đặc trưng, không giống các lời giải thích có chọn lọc của LIME; không phù hợp khi mục tiêu thực sự là một lời giải thích ngắn gọn (các biến thể có điều chuẩn của SHAP phần nào giải quyết điều này — xem [[shap]]).<br><span class="en">**Not sparse** — uses every feature, unlike LIME's selective explanations; a poor fit when a short explanation is the actual goal (SHAP's regularized variants partly address this — see [[shap]]).</span>
+- **Không có mô hình thay thế (surrogate) có khả năng dự đoán**: không giống LIME, giá trị Shapley không thể trả lời "nếu tôi thay đổi X thì điều gì sẽ xảy ra", mà chỉ trả lời "X quan sát được đã đóng góp thế nào vào dự đoán cụ thể này".<br><span class="en">**No predictive surrogate**: unlike LIME, Shapley values can't answer "if I changed X, what would happen," only "how did the observed X contribute to this one prediction."</span>
+- **Các đặc trưng tương quan với nhau (correlated)** gây ra cùng vấn đề lấy biên như [[partial-dependence-plot]]/ [[permutation-feature-importance]]: lấy mẫu các giá trị thay thế từ phân phối biên tạo ra các quan sát kết hợp phi thực tế. Một cách khắc phục một phần là hoán vị các đặc trưng tương quan cùng nhau như một đơn vị duy nhất để có một giá trị Shapley chung; chuyển sang lấy mẫu có điều kiện thay vào đó sẽ khắc phục được tính thực tế nhưng phá vỡ tiên đề Đối xứng (Sundararajan & Najmi 2020; được Janzing, Minorics & Blöbaum 2020 thảo luận thêm) — một sự đánh đổi không thể tránh khỏi, chứ không phải một lỗi có thể vá được.<br><span class="en">**Correlated features** cause the same marginalization problem as [[partial-dependence-plot]]/ [[permutation-feature-importance]]: sampling replacement values from the marginal distribution creates unrealistic combined instances. One partial fix is permuting correlated features together as a single unit to get one joint Shapley value; switching to conditional sampling instead fixes realism but breaks the Symmetry axiom (Sundararajan & Najmi 2020; further discussed by Janzing, Minorics & Blöbaum 2020) — an unavoidable trade-off, not a bug to be patched away.</span>
 
-## Software and alternatives
+## Phần mềm và các lựa chọn thay thế - <span class="en">Software and alternatives</span>
 
-Implemented in R's `iml` and `fastshap` packages, and in Julia's `Shapley.jl`. A related but distinct method,
-**BreakDown** (Staniak & Biecek 2018, R package `breakDown`), builds up the same kind of attribution
-step-by-step instead of over all coalitions — start from an empty "team," greedily add whichever feature value
-contributes most at each step, and stop once all are added. It's faster than exact Shapley computation and
-gives identical results when the model has no feature interactions, but a feature's credited contribution then
-depends on which features already happen to be in the team when it joins — the chief drawback compared to
-Shapley's coalition-averaged fairness.
+Được cài đặt trong các gói R `iml` và `fastshap`, và trong `Shapley.jl` của Julia. Một phương pháp liên quan nhưng khác biệt, **BreakDown** (Staniak & Biecek 2018, gói R `breakDown`), xây dựng cùng loại phân bổ theo từng bước thay vì trên tất cả các liên minh — bắt đầu từ một "đội" rỗng, ở mỗi bước tham lam thêm giá trị đặc trưng nào đóng góp nhiều nhất, và dừng lại khi tất cả đã được thêm vào. Nó nhanh hơn việc tính giá trị Shapley chính xác và cho kết quả giống hệt khi mô hình không có tương tác (interaction) giữa các đặc trưng, nhưng khi đó đóng góp được ghi nhận cho một đặc trưng lại phụ thuộc vào những đặc trưng nào tình cờ đã có trong đội khi nó gia nhập — nhược điểm chính so với sự công bằng lấy trung bình trên các liên minh của Shapley.<br><span class="en">Implemented in R's `iml` and `fastshap` packages, and in Julia's `Shapley.jl`. A related but distinct method, **BreakDown** (Staniak & Biecek 2018, R package `breakDown`), builds up the same kind of attribution step-by-step instead of over all coalitions — start from an empty "team," greedily add whichever feature value contributes most at each step, and stop once all are added. It's faster than exact Shapley computation and gives identical results when the model has no feature interactions, but a feature's credited contribution then depends on which features already happen to be in the team when it joins — the chief drawback compared to Shapley's coalition-averaged fairness.</span>
 
-## Related
+## Liên quan - <span class="en">Related</span>
 
-- [[shap]] — **the** modern way to estimate and present Shapley values (fast tree-specific estimators, an
-  additive-model framing that connects to LIME, and a suite of global aggregation plots); read together, this
-  is the single most important link in this cluster
-- [[coalition]] — the game-theory vocabulary this whole method is built on, expanded on its own page
-- [[lime]] — rival additive attribution method, contrasted above on theory and sparsity
-- [[counterfactual-explanations]] — contrastive-vs-a-single-instance sibling to this contrastive-vs-average
-  method; explicitly *not* the same as "the prediction if this feature were removed"
-- [[shapley-axioms]] — the four properties (Efficiency, Symmetry, Dummy, Additivity) expanded on their own page
-- [[detecting-concepts]], [[saliency-maps]] — neural-network-specific explanation methods that either borrow
-  this chapter's attribution framing directly (TCAV) or compare against its axiomatic completeness (Integrated
-  Gradients' "completeness" echoes Efficiency)
-- [[influential-instances]] — a training-data-centric alternative to this feature-centric attribution: which
-  *examples*, not which *features*, drove the prediction
-- [[ceteris-paribus]], [[individual-conditional-expectation]] — recommended pairing for the local-sensitivity
-  view Shapley values lack
-- [[permutation-feature-importance]] — the same correlated-feature marginalization problem shows up there too
-- [[interpretability]] — the contrastive-explanation principle this method operationalizes
+- [[shap]] — cách hiện đại **nhất** để ước lượng và trình bày giá trị Shapley (các bộ ước lượng nhanh đặc thù cho cây, một cách nhìn mô hình cộng tính kết nối với LIME, và một bộ các biểu đồ tổng hợp toàn cục); khi đọc cùng nhau, đây là liên kết quan trọng nhất trong cụm này<br><span class="en">[[shap]] — **the** modern way to estimate and present Shapley values (fast tree-specific estimators, an additive-model framing that connects to LIME, and a suite of global aggregation plots); read together, this is the single most important link in this cluster</span>
+- [[coalition]] — bộ từ vựng lý thuyết trò chơi mà toàn bộ phương pháp này được xây dựng trên đó, được mở rộng trên trang riêng của nó<br><span class="en">[[coalition]] — the game-theory vocabulary this whole method is built on, expanded on its own page</span>
+- [[lime]] — phương pháp phân bổ cộng tính đối thủ, được so sánh ở trên về lý thuyết và tính thưa<br><span class="en">[[lime]] — rival additive attribution method, contrasted above on theory and sparsity</span>
+- [[counterfactual-explanations]] — phương pháp anh em đối chiếu với một quan sát duy nhất của phương pháp đối chiếu với trung bình này; rõ ràng *không* giống với "dự đoán nếu đặc trưng này bị loại bỏ"<br><span class="en">[[counterfactual-explanations]] — contrastive-vs-a-single-instance sibling to this contrastive-vs-average method; explicitly *not* the same as "the prediction if this feature were removed"</span>
+- [[shapley-axioms]] — bốn tính chất (Hiệu quả, Đối xứng, Giả, Cộng tính) được mở rộng trên trang riêng của chúng<br><span class="en">[[shapley-axioms]] — the four properties (Efficiency, Symmetry, Dummy, Additivity) expanded on their own page</span>
+- [[detecting-concepts]], [[saliency-maps]] — các phương pháp giải thích đặc thù cho mạng nơ-ron (neural network), hoặc mượn trực tiếp cách nhìn phân bổ của chương này (TCAV) hoặc so sánh với tính đầy đủ theo tiên đề của nó ("tính đầy đủ" của Integrated Gradients tương ứng với tính Hiệu quả)<br><span class="en">[[detecting-concepts]], [[saliency-maps]] — neural-network-specific explanation methods that either borrow this chapter's attribution framing directly (TCAV) or compare against its axiomatic completeness (Integrated Gradients' "completeness" echoes Efficiency)</span>
+- [[influential-instances]] — một lựa chọn thay thế lấy dữ liệu huấn luyện làm trung tâm cho cách phân bổ lấy đặc trưng làm trung tâm này: những *ví dụ* nào, chứ không phải những *đặc trưng* nào, đã chi phối dự đoán<br><span class="en">[[influential-instances]] — a training-data-centric alternative to this feature-centric attribution: which *examples*, not which *features*, drove the prediction</span>
+- [[ceteris-paribus]], [[individual-conditional-expectation]] — cách kết hợp được khuyến nghị để có góc nhìn về độ nhạy cục bộ mà giá trị Shapley thiếu<br><span class="en">[[ceteris-paribus]], [[individual-conditional-expectation]] — recommended pairing for the local-sensitivity view Shapley values lack</span>
+- [[permutation-feature-importance]] — cùng vấn đề lấy biên với các đặc trưng tương quan cũng xuất hiện ở đó<br><span class="en">[[permutation-feature-importance]] — the same correlated-feature marginalization problem shows up there too</span>
+- [[interpretability]] — nguyên tắc lời giải thích mang tính đối chiếu mà phương pháp này hiện thực hoá<br><span class="en">[[interpretability]] — the contrastive-explanation principle this method operationalizes</span>

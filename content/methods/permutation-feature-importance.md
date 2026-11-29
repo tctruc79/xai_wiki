@@ -1,145 +1,88 @@
 ---
-title: Permutation Feature Importance
+title: "Tầm quan trọng của đặc trưng theo hoán vị (PFI)"
 category: methods
 subcategory: global-agnostic
 chapter: 23
 status: fleshed-out
 tags: [feature-importance, model-reliance, permutation, conditional-vs-marginal]
 updated: 2026-07-23
+lang: vi
 ---
 
+# Tầm quan trọng của đặc trưng theo hoán vị (PFI) - <span class="en">Permutation Feature Importance (PFI)</span>
 
-# Permutation Feature Importance (PFI)
+Nguồn: Ch. 23 của cuốn sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch23), [bản gốc](https://christophm.github.io/interpretable-ml-book/feature-importance.html))<br><span class="en">Source: Ch. 23 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch23), [original](https://christophm.github.io/interpretable-ml-book/feature-importance.html))</span>
 
-Source: Ch. 23 of the book ([raw](https://christophm.github.io/interpretable-ml-book/feature-importance.html), [original](https://christophm.github.io/interpretable-ml-book/feature-importance.html))
+## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 
-## Core idea
+Một đặc trưng (feature) là quan trọng nếu việc xáo trộn (hoán vị, permutation) các giá trị của nó giữa các quan sát (instance) — phá vỡ mối liên hệ của nó với kết quả (outcome) thật trong khi vẫn giữ nguyên phân phối biên (marginal distribution) của nó — làm tăng sai số (error) dự đoán (prediction) của mô hình. Nếu mô hình không dựa vào đặc trưng đó, việc xáo trộn nó chẳng thay đổi gì. Phương pháp được Breiman (2001) giới thiệu cho rừng ngẫu nhiên (random forest); được Fisher, Rudin & Dominici (2019) tổng quát hóa cho mọi mô hình dưới tên "mức độ phụ thuộc của mô hình (model reliance)".<br><span class="en">A feature is important if shuffling (permuting) its values across instances — breaking its link to the true outcome while leaving its marginal distribution intact — increases the model's prediction error. If the model didn't rely on the feature, scrambling it changes nothing. Introduced by Breiman (2001) for random forests; generalized to any model as "model reliance" by Fisher, Rudin & Dominici (2019).</span>
 
-A feature is important if shuffling (permuting) its values across instances — breaking its link to the true
-outcome while leaving its marginal distribution intact — increases the model's prediction error. If the model
-didn't rely on the feature, scrambling it changes nothing. Introduced by Breiman (2001) for random forests;
-generalized to any model as "model reliance" by Fisher, Rudin & Dominici (2019).
+## Cơ chế, từng bước một (thuật toán của Fisher, Rudin & Dominici) - <span class="en">Mechanics, step by step (Fisher, Rudin & Dominici's algorithm)</span>
 
-## Mechanics, step by step (Fisher, Rudin & Dominici's algorithm)
+Đầu vào: mô hình đã huấn luyện $\hat f$, ma trận đặc trưng $\mathbf X$, biến mục tiêu (target) $\mathbf y$, thước đo sai số/hàm mất mát (loss) $L$.<br><span class="en">Inputs: trained model $\hat f$, feature matrix $\mathbf X$, target $\mathbf y$, error/loss measure $L$.</span>
 
-Inputs: trained model $\hat f$, feature matrix $\mathbf X$, target $\mathbf y$, error/loss measure $L$.
+1. Tính sai số cơ sở trên dữ liệu giữ lại: $e_{orig} = \frac{1}{n_{test}}\sum_i L(y^{(i)}, \hat f(x^{(i)}))$.<br><span class="en">Compute the baseline error on held-out data: $e_{orig} = \frac{1}{n_{test}}\sum_i L(y^{(i)}, \hat f(x^{(i)}))$.</span>
+2. Với mỗi đặc trưng $j$: hoán vị (xáo trộn) riêng cột $j$ giữa các quan sát để có $\mathbf X_{perm,j}$ — việc này phá vỡ mối liên hệ của đặc trưng $j$ với kết quả thật trong khi vẫn giữ nguyên phân phối biên của các giá trị của nó. Dự đoán trên dữ liệu đã hoán vị và tính $e_{perm,j}$.<br><span class="en">For each feature $j$: permute (shuffle) just column $j$ across the instances to get $\mathbf X_{perm,j}$ — this breaks feature $j$'s association with the true outcome while leaving its marginal distribution of values intact. Predict on the permuted data and compute $e_{perm,j}$.</span>
+3. Tầm quan trọng $FI_j = e_{perm,j}/e_{orig}$ (tỷ số) hoặc $e_{perm,j}-e_{orig}$ (hiệu). Với các thước đo "càng lớn càng tốt" như độ chính xác (accuracy) hay AUC, hãy hoán đổi vai trò trong tỷ số/hiệu để giá trị cao hơn vẫn có nghĩa là "quan trọng hơn".<br><span class="en">Importance $FI_j = e_{perm,j}/e_{orig}$ (ratio) or $e_{perm,j}-e_{orig}$ (difference). For "larger is better" metrics like accuracy or AUC, swap the roles in the ratio/difference so that higher still means "more important."</span>
+4. Sắp xếp các đặc trưng theo tầm quan trọng giảm dần.<br><span class="en">Sort features by descending importance.</span>
 
-1. Compute the baseline error on held-out data: $e_{orig} = \frac{1}{n_{test}}\sum_i L(y^{(i)}, \hat f(x^{(i)}))$.
-2. For each feature $j$: permute (shuffle) just column $j$ across the instances to get $\mathbf X_{perm,j}$ —
-   this breaks feature $j$'s association with the true outcome while leaving its marginal distribution of
-   values intact. Predict on the permuted data and compute $e_{perm,j}$.
-3. Importance $FI_j = e_{perm,j}/e_{orig}$ (ratio) or $e_{perm,j}-e_{orig}$ (difference). For "larger is better"
-   metrics like accuracy or AUC, swap the roles in the ratio/difference so that higher still means "more
-   important."
-4. Sort features by descending importance.
+Fisher, Rudin & Dominici lưu ý rằng "hoán đổi giá trị của đặc trưng $j$ giữa hai nửa ngẫu nhiên của dữ liệu" tương đương với một phép hoán vị đơn giản; để có ước lượng chính xác hơn (dù tốn kém hơn rất nhiều), bạn có thể ghép mỗi quan sát với giá trị đặc trưng $j$ của mọi quan sát *khác* ($n(n-1)$ cặp) — chỉ nên dùng nếu bạn thực sự cần ước lượng rất chính xác, vì nó làm khối lượng tính toán tăng lên đáng kể.<br><span class="en">Fisher, Rudin & Dominici note that "swap feature $j$'s values between two random halves of the data" is equivalent to a simple permutation; for a more accurate (if far more expensive) estimate, you can instead pair every instance with every *other* instance's value of feature $j$ ($n(n-1)$ pairs) — recommended only if you genuinely need very precise estimates, since it multiplies compute substantially.</span>
 
-Fisher, Rudin & Dominici note that "swap feature $j$'s values between two random halves of the data" is
-equivalent to a simple permutation; for a more accurate (if far more expensive) estimate, you can instead pair
-every instance with every *other* instance's value of feature $j$ ($n(n-1)$ pairs) — recommended only if you
-genuinely need very precise estimates, since it multiplies compute substantially.
+**Luôn tính trên dữ liệu chưa thấy (dữ liệu kiểm tra, test data).** Tính trên dữ liệu huấn luyện (training data) cho phép một mô hình bị quá khớp làm cho một đặc trưng không liên quan trông có vẻ quan trọng, vì mô hình có thể đã ghi nhớ nhiễu gắn với đặc trưng đó trên chính tập huấn luyện. Vì việc xáo trộn là ngẫu nhiên, các ước lượng tầm quan trọng thay đổi giữa các lần chạy — hãy lặp lại và lấy trung bình để có ước lượng ổn định, việc này làm tăng chi phí tính toán.<br><span class="en">**Always compute on unseen (test) data.** Computing on training data lets an overfit model make an irrelevant feature look important, because the model may have memorized noise tied to that feature on the training set specifically. Because shuffling is random, importance estimates vary run to run — repeat and average for a stable estimate, which adds compute cost.</span>
 
-**Always compute on unseen (test) data.** Computing on training data lets an overfit model make an irrelevant
-feature look important, because the model may have memorized noise tied to that feature on the training set
-specifically. Because shuffling is random, importance estimates vary run to run — repeat and average for a
-stable estimate, which adds compute cost.
+## Các ví dụ minh họa từ cuốn sách - <span class="en">Worked examples from the book</span>
 
-## Worked examples from the book
+- **Thuê xe đạp** (SVM, sai số tuyệt đối trung bình): đặc trưng quan trọng nhất là số lượt thuê của hai ngày trước đó; ít quan trọng nhất là biến chỉ báo ngày lễ.<br><span class="en">**Bike rentals** (SVM, mean absolute error): the most important feature was the two-day-prior rental count; the least important was the holiday indicator.</span>
+- **Giới tính chim cánh cụt** (ba mô hình hồi quy logistic riêng biệt, mỗi loài một mô hình, được coi như một hàm hộp đen (black box) duy nhất; log loss): khối lượng cơ thể là quan trọng nhất, làm sai số tăng khoảng ~15.4 lần khi bị hoán vị. Điều thú vị là bản thân `species` cũng cho thấy tầm quan trọng — dù đã huấn luyện ba mô hình riêng cho từng loài — vì nhìn từ bên ngoài, `species` chỉ là một đặc trưng đầu vào khác, bên trong nó điều hướng mỗi quan sát đến đúng mô hình con, nên hoán vị nó sẽ gửi chim cánh cụt đến nhầm mô hình của loài khác.<br><span class="en">**Penguin sex** (three separate logistic regressions, one per species, treated as a single black-box function; log loss): body mass was most important, increasing error by a factor of ~15.4 when permuted. Interestingly, `species` itself also showed importance — even though three separate per-species models were trained — because from the outside, `species` is just another input feature that internally routes each instance to the right sub-model, so permuting it sends penguins to the wrong species-specific model.</span>
+- **PFI theo nhóm, chia theo loài**: vì PFI của khối lượng cơ thể tính trên toàn cục trộn lẫn khối lượng cơ thể giữa các loài, việc chia dữ liệu theo loài trước khi hoán vị (tức là chỉ hoán đổi giá trị khối lượng cơ thể *trong cùng* một loài) làm giảm — nhưng không loại bỏ — vấn đề tương quan (correlation) (một con Gentoo nặng vẫn có thể bị "gán" chiều dài vây điển hình của một con chim nhẹ hơn nhiều). Sau khi chia nhóm, bức tranh thay đổi rõ rệt: khối lượng cơ thể hóa ra rất quan trọng với Gentoo, kém quan trọng hơn nhiều với Adelie, và ít quan trọng nhất với Chinstrap — một sự phân tách theo loài không thể thấy được trong con số PFI gộp chung.<br><span class="en">**Group-wise PFI by species**: because body-mass PFI computed globally mixes body masses across species, subsetting the data by species before permuting (i.e. only ever swapping body-mass values *within* a species) reduces — but does not eliminate — the correlation problem (a heavy Gentoo can still get "assigned" a flipper length typical of a much lighter bird). Once subset, the picture changes noticeably: body mass turns out highly important for Gentoo, much less so for Adelie, and least of all for Chinstrap — a species-level breakdown invisible in the pooled PFI number.</span>
 
-- **Bike rentals** (SVM, mean absolute error): the most important feature was the two-day-prior rental count;
-  the least important was the holiday indicator.
-- **Penguin sex** (three separate logistic regressions, one per species, treated as a single black-box
-  function; log loss): body mass was most important, increasing error by a factor of ~15.4 when permuted.
-  Interestingly, `species` itself also showed importance — even though three separate per-species models were
-  trained — because from the outside, `species` is just another input feature that internally routes each
-  instance to the right sub-model, so permuting it sends penguins to the wrong species-specific model.
-- **Group-wise PFI by species**: because body-mass PFI computed globally mixes body masses across species,
-  subsetting the data by species before permuting (i.e. only ever swapping body-mass values *within* a species)
-  reduces — but does not eliminate — the correlation problem (a heavy Gentoo can still get "assigned" a flipper
-  length typical of a much lighter bird). Once subset, the picture changes noticeably: body mass turns out
-  highly important for Gentoo, much less so for Adelie, and least of all for Chinstrap — a species-level
-  breakdown invisible in the pooled PFI number.
+## PFI có điều kiện và PFI biên - <span class="en">Conditional vs. marginal PFI</span>
 
-## Conditional vs. marginal PFI
+PFI thông thường (biên) lấy mẫu đặc trưng được hoán vị từ phân phối *biên* của nó, nên khi có tương quan, nó — giống như [[partial-dependence-plot]] — tạo ra những tổ hợp phi thực tế (ví dụ một người cao 2m đi kèm cân nặng của một trường hợp ngoại lai). Ngược lại, PFI có điều kiện lấy mẫu từ $\mathbb{P}(X_j \mid X_{-j})$. Các lựa chọn mà cuốn sách đề cập để xấp xỉ việc lấy mẫu có điều kiện này (bản thân nó là một bài toán con khó, có thể nói còn khó hơn cả bài toán mô hình hóa ban đầu):<br><span class="en">Plain (marginal) PFI samples the permuted feature from its *marginal* distribution, so under correlation it — like [[partial-dependence-plot]] — creates unrealistic combinations (e.g. a person 2m tall paired with an outlier's weight). Conditional PFI instead samples from $\mathbb{P}(X_j \mid X_{-j})$. Options the book mentions for approximating this conditional sampling (itself a hard sub-problem, arguably harder than the original modeling task):</span>
 
-Plain (marginal) PFI samples the permuted feature from its *marginal* distribution, so under correlation it —
-like [[partial-dependence-plot]] — creates unrealistic combinations (e.g. a person 2m tall paired with an
-outlier's weight). Conditional PFI instead samples from $\mathbb{P}(X_j \mid X_{-j})$. Options the book
-mentions for approximating this conditional sampling (itself a hard sub-problem, arguably harder than the
-original modeling task):
+- **PFI theo nhóm con** (Molnar et al. 2023, cách khắc phục do chính Molnar đề xuất): chia dữ liệu thành các nhóm con dựa trên các đặc trưng tương quan với nhau và tính PFI trong từng nhóm con, rồi tổng hợp lại — giữ được cách diễn giải kiểu biên trong khi giảm (chứ không loại bỏ) vấn đề tương quan, như ví dụ chim cánh cụt/loài cho thấy.<br><span class="en">**Subgroup PFI** (Molnar et al. 2023, Molnar's own proposed fix): split the data into subgroups based on correlated features and compute PFI within each subgroup, then aggregate — keeps a marginal-style interpretation while reducing (not eliminating) the correlation issue, as the penguin/species example shows.</span>
+- **Các kỹ thuật ghép cặp và điền khuyết** (Fisher, Rudin & Dominici 2019).<br><span class="en">**Matching and imputation techniques** (Fisher, Rudin & Dominici 2019).</span>
+- **Knockoff** (Watson & Wright 2021).<br><span class="en">**Knockoffs** (Watson & Wright 2021).</span>
+- **Tầm quan trọng có điều kiện đặc thù cho mô hình (model-specific) dành cho rừng ngẫu nhiên** (Debeer & Strobl 2020, xây dựng trên tầm quan trọng rừng ngẫu nhiên gốc của Breiman).<br><span class="en">**Model-specific conditional importance for random forests** (Debeer & Strobl 2020, building on Breiman's original random forest importance).</span>
 
-- **Subgroup PFI** (Molnar et al. 2023, Molnar's own proposed fix): split the data into subgroups based on
-  correlated features and compute PFI within each subgroup, then aggregate — keeps a marginal-style
-  interpretation while reducing (not eliminating) the correlation issue, as the penguin/species example shows.
-- **Matching and imputation techniques** (Fisher, Rudin & Dominici 2019).
-- **Knockoffs** (Watson & Wright 2021).
-- **Model-specific conditional importance for random forests** (Debeer & Strobl 2020, building on Breiman's
-  original random forest importance).
+Hai biến thể có ý nghĩa thực sự khác nhau: PFI biên hỏi "mô hình dựa vào thông tin của đặc trưng này đến mức nào", còn PFI có điều kiện hỏi "mô hình dựa vào phần thông tin *riêng có* của đặc trưng này, chưa có sẵn qua các đặc trưng tương quan, đến mức nào". **Các đặc trưng tương quan mạnh với nhau bị gán tầm quan trọng có điều kiện thấp hơn một cách có hệ thống ngay cả khi được dùng nhiều** — một cạm bẫy đáng ghi nhớ song song với phiên bản cùng hiệu ứng đó ở LOFO (xem bên dưới). Molnar nói rõ rằng ông ưu tiên cách tiếp cận theo nhóm con chính vì nó giữ được cách diễn giải kiểu biên, dễ truyền đạt hơn.<br><span class="en">The two variants have genuinely different meanings: marginal PFI asks "how much does the model rely on this feature's information," conditional PFI asks "how much does the model rely on the information *unique* to this feature, not already available via correlated features." **Strongly correlated features get systematically lower conditional importance even when heavily used** — a pitfall worth remembering symmetrically with LOFO's version of the same effect (see below). Molnar states a preference for the subgroup approach specifically because it preserves a marginal-style, easier-to-communicate interpretation.</span>
 
-The two variants have genuinely different meanings: marginal PFI asks "how much does the model rely on this
-feature's information," conditional PFI asks "how much does the model rely on the information *unique* to this
-feature, not already available via correlated features." **Strongly correlated features get systematically
-lower conditional importance even when heavily used** — a pitfall worth remembering symmetrically with LOFO's
-version of the same effect (see below). Molnar states a preference for the subgroup approach specifically
-because it preserves a marginal-style, easier-to-communicate interpretation.
+## PFI và LOFO — điểm đối lập then chốt - <span class="en">PFI vs. LOFO — the key contrast</span>
 
-## PFI vs. LOFO — the key contrast
+Cả hai đều đo tầm quan trọng bằng cách "loại bỏ" phần đóng góp của một đặc trưng rồi so sánh sai số, nhưng chúng khác nhau căn bản về cơ chế:<br><span class="en">Both measure importance by "removing" a feature's contribution and comparing error, but they differ fundamentally in mechanism:</span>
 
-Both measure importance by "removing" a feature's contribution and comparing error, but they differ
-fundamentally in mechanism:
-
-| | Permutation (PFI) | [[lofo-importance]] (LOFO) |
+|  | Hoán vị (PFI)<br><span class="en">Permutation (PFI)</span> | [[lofo-importance]] (LOFO)<br><span class="en">[[lofo-importance]] (LOFO)</span> |
 |---|---|---|
-| How the feature is "removed" | shuffled, model unchanged | dropped from data, **model retrained** |
-| Cost | one pass per feature, no retraining | full retrain per feature — much more expensive |
-| Interpretation | how much the *fitted model* relies on the feature (marginal, unless conditional variant used) | conditional: the feature's *additional* value given the others, filtered through the learning algorithm's own reaction to one fewer column |
-| Correlated features | biased/unrealistic inputs (marginal version) | importance is suppressed toward zero for any near-duplicate feature, since removing it costs nothing the other one can't supply |
-| What's being interpreted | this specific trained model | as much the learning algorithm as the model |
+| Cách đặc trưng bị "loại bỏ"<br><span class="en">How the feature is "removed"</span> | bị xáo trộn, mô hình giữ nguyên<br><span class="en">shuffled, model unchanged</span> | bị loại khỏi dữ liệu, **mô hình được huấn luyện lại**<br><span class="en">dropped from data, **model retrained**</span> |
+| Chi phí<br><span class="en">Cost</span> | một lượt cho mỗi đặc trưng, không huấn luyện lại<br><span class="en">one pass per feature, no retraining</span> | huấn luyện lại toàn bộ cho mỗi đặc trưng — tốn kém hơn nhiều<br><span class="en">full retrain per feature — much more expensive</span> |
+| Diễn giải<br><span class="en">Interpretation</span> | *mô hình đã khớp* dựa vào đặc trưng đến mức nào (biên, trừ khi dùng biến thể có điều kiện)<br><span class="en">how much the *fitted model* relies on the feature (marginal, unless conditional variant used)</span> | có điều kiện: giá trị *bổ sung* của đặc trưng khi đã có các đặc trưng khác, được lọc qua phản ứng của chính thuật toán học khi bớt đi một cột<br><span class="en">conditional: the feature's *additional* value given the others, filtered through the learning algorithm's own reaction to one fewer column</span> |
+| Đặc trưng tương quan<br><span class="en">Correlated features</span> | đầu vào bị thiên lệch/phi thực tế (phiên bản biên)<br><span class="en">biased/unrealistic inputs (marginal version)</span> | tầm quan trọng bị ép về gần 0 đối với mọi đặc trưng gần như trùng lặp, vì loại bỏ nó chẳng mất gì mà đặc trưng kia không bù được<br><span class="en">importance is suppressed toward zero for any near-duplicate feature, since removing it costs nothing the other one can't supply</span> |
+| Đối tượng được diễn giải<br><span class="en">What's being interpreted</span> | chính mô hình cụ thể đã huấn luyện này<br><span class="en">this specific trained model</span> | thuật toán học cũng nhiều như mô hình<br><span class="en">as much the learning algorithm as the model</span> |
 
-Rule of thumb from the book: use PFI when you want to audit *this* model without retraining costs; use LOFO
-when your interest is closer to the underlying phenomenon or feature selection and retraining is affordable.
-Philosophically, LOFO's conditional flavor sits closer to *conditional* PFI than to marginal PFI, but the two
-still diverge mechanically: conditional PFI still probes one fixed model, while LOFO produces $p$ different
-retrained models.
+Quy tắc kinh nghiệm từ cuốn sách: dùng PFI khi bạn muốn kiểm tra *mô hình này* mà không tốn chi phí huấn luyện lại; dùng LOFO khi mối quan tâm của bạn gần với hiện tượng bên dưới hoặc với việc chọn đặc trưng, và việc huấn luyện lại là chấp nhận được. Về mặt triết lý, tính chất có điều kiện của LOFO gần với PFI *có điều kiện* hơn là PFI biên, nhưng hai phương pháp vẫn khác nhau về cơ chế: PFI có điều kiện vẫn thăm dò một mô hình cố định, trong khi LOFO tạo ra $p$ mô hình được huấn luyện lại khác nhau.<br><span class="en">Rule of thumb from the book: use PFI when you want to audit *this* model without retraining costs; use LOFO when your interest is closer to the underlying phenomenon or feature selection and retraining is affordable. Philosophically, LOFO's conditional flavor sits closer to *conditional* PFI than to marginal PFI, but the two still diverge mechanically: conditional PFI still probes one fixed model, while LOFO produces $p$ different retrained models.</span>
 
-## Strengths (complete list)
+## Điểm mạnh (danh sách đầy đủ) - <span class="en">Strengths (complete list)</span>
 
-- **Intuitive interpretation**: importance = error increase from destroying a feature's information.
-- **Highly compressed, global summary** of model behavior.
-- **Great for data insight**: because it's tied to predictive error, a feature useless for the actual
-  prediction task gets importance near zero in expectation even if the model overfits on it — unlike
-  variance-based measures such as [[shap]] importance, which can assign a spuriously overfit feature high
-  importance simply because varying it changes the output a lot.
-- **Ratio form is comparable across problems.**
-- **Automatically captures interaction effects**, since permuting also breaks any interaction the feature was
-  part of — though this also means the importances of interacting features don't sum to the total performance
-  drop (only in the no-interaction case, e.g. a purely linear model, do they add up approximately).
-- **No retraining required** — a major cost advantage over LOFO, which needs a full retrain per feature.
+- **Cách diễn giải trực quan**: tầm quan trọng = mức tăng sai số khi phá hủy thông tin của một đặc trưng.<br><span class="en">**Intuitive interpretation**: importance = error increase from destroying a feature's information.</span>
+- **Bản tóm tắt toàn cục (global), được nén ở mức rất cao** về hành vi của mô hình.<br><span class="en">**Highly compressed, global summary** of model behavior.</span>
+- **Rất tốt để hiểu dữ liệu**: vì gắn với sai số dự đoán, một đặc trưng vô dụng cho bài toán dự đoán thực tế sẽ có tầm quan trọng gần 0 về mặt kỳ vọng, ngay cả khi mô hình quá khớp trên nó — khác với các thước đo dựa trên phương sai như tầm quan trọng [[shap]], vốn có thể gán tầm quan trọng cao cho một đặc trưng bị quá khớp giả tạo chỉ vì thay đổi nó làm đầu ra thay đổi nhiều.<br><span class="en">**Great for data insight**: because it's tied to predictive error, a feature useless for the actual prediction task gets importance near zero in expectation even if the model overfits on it — unlike variance-based measures such as [[shap]] importance, which can assign a spuriously overfit feature high importance simply because varying it changes the output a lot.</span>
+- **Dạng tỷ số so sánh được giữa các bài toán.**<br><span class="en">**Ratio form is comparable across problems.**</span>
+- **Tự động nắm bắt các tác động tương tác (interaction)**, vì hoán vị cũng phá vỡ mọi tương tác mà đặc trưng tham gia — dù điều này cũng có nghĩa là tổng tầm quan trọng của các đặc trưng có tương tác không bằng tổng mức sụt giảm hiệu năng (chỉ trong trường hợp không có tương tác, ví dụ một mô hình thuần tuyến tính, thì tổng mới xấp xỉ bằng).<br><span class="en">**Automatically captures interaction effects**, since permuting also breaks any interaction the feature was part of — though this also means the importances of interacting features don't sum to the total performance drop (only in the no-interaction case, e.g. a purely linear model, do they add up approximately).</span>
+- **Không cần huấn luyện lại** — một lợi thế lớn về chi phí so với LOFO, vốn cần huấn luyện lại toàn bộ cho mỗi đặc trưng.<br><span class="en">**No retraining required** — a major cost advantage over LOFO, which needs a full retrain per feature.</span>
 
-## Weaknesses (complete list)
+## Điểm yếu (danh sách đầy đủ) - <span class="en">Weaknesses (complete list)</span>
 
-- **Requires ground-truth labels** — can't be computed from just a model and unlabeled data.
-- **Tied to a loss function** — tells you the *magnitude* of impact on error, not the *direction* or shape of
-  the feature's effect on the prediction (does increasing the feature raise or lower the prediction? PFI alone
-  can't say).
-- **Random by construction** — repeat runs needed for a stable estimate, at added compute cost.
-- **Marginal version is biased under correlated features** — same unrealistic-instance problem as PDP.
-- **Correlated features "split" importance.** Worked example from the book: predicting rain probability with
-  8am temperature as the single most important feature. Add a 9am temperature reading, near-perfectly
-  correlated with 8am's — different trees in a random forest now lean on either or both, and *both* temperature
-  features drop from the top of the importance list into the middle, even though the model's actual behavior
-  barely changed. This makes practical workflows like "audit only the top-3 most important features for
-  measurement errors" fragile: adding a near-duplicate feature can silently kick a genuinely important feature
-  out of the audited set.
+- **Đòi hỏi nhãn giá trị thật (ground truth)** — không thể tính chỉ từ một mô hình và dữ liệu không có nhãn.<br><span class="en">**Requires ground-truth labels** — can't be computed from just a model and unlabeled data.</span>
+- **Gắn với một hàm mất mát** — cho bạn biết *độ lớn* của ảnh hưởng lên sai số, chứ không cho biết *chiều hướng* hay hình dạng tác động của đặc trưng lên dự đoán (tăng đặc trưng thì dự đoán tăng hay giảm? Riêng PFI không trả lời được).<br><span class="en">**Tied to a loss function** — tells you the *magnitude* of impact on error, not the *direction* or shape of the feature's effect on the prediction (does increasing the feature raise or lower the prediction? PFI alone can't say).</span>
+- **Ngẫu nhiên theo cách xây dựng** — cần chạy lặp lại để có ước lượng ổn định, với chi phí tính toán tăng thêm.<br><span class="en">**Random by construction** — repeat runs needed for a stable estimate, at added compute cost.</span>
+- **Phiên bản biên bị thiên lệch (bias) khi các đặc trưng tương quan với nhau** — cùng vấn đề quan sát phi thực tế như PDP.<br><span class="en">**Marginal version is biased under correlated features** — same unrealistic-instance problem as PDP.</span>
+- **Các đặc trưng tương quan với nhau "chia" tầm quan trọng.** Ví dụ minh họa từ cuốn sách: dự đoán xác suất có mưa với nhiệt độ lúc 8 giờ sáng là đặc trưng quan trọng nhất. Thêm một số đo nhiệt độ lúc 9 giờ sáng, tương quan gần như hoàn hảo với nhiệt độ lúc 8 giờ — các cây khác nhau trong rừng ngẫu nhiên giờ dựa vào một trong hai hoặc cả hai, và *cả hai* đặc trưng nhiệt độ đều tụt từ đầu danh sách tầm quan trọng xuống khoảng giữa, dù hành vi thực tế của mô hình hầu như không thay đổi. Điều này khiến các quy trình thực tế như "chỉ kiểm tra sai số đo lường của 3 đặc trưng quan trọng nhất" trở nên mong manh: thêm một đặc trưng gần như trùng lặp có thể âm thầm đá một đặc trưng thực sự quan trọng ra khỏi tập được kiểm tra.<br><span class="en">**Correlated features "split" importance.** Worked example from the book: predicting rain probability with 8am temperature as the single most important feature. Add a 9am temperature reading, near-perfectly correlated with 8am's — different trees in a random forest now lean on either or both, and *both* temperature features drop from the top of the importance list into the middle, even though the model's actual behavior barely changed. This makes practical workflows like "audit only the top-3 most important features for measurement errors" fragile: adding a near-duplicate feature can silently kick a genuinely important feature out of the audited set.</span>
 
-## Related
+## Liên quan - <span class="en">Related</span>
 
-- [[lofo-importance]] — the retrain-based sibling measure, contrasted at length above
-- [[partial-dependence-plot]] — PDP-based feature importance is a rival, non-loss-based importance measure with
-  the opposite bias profile (misses interaction-only importance; doesn't need labels)
-- [[functional-decomposition]] — explains permutation importance as destroying every component (main effect +
-  interactions) that contains the feature
-- [[feature-interaction]] — H-statistic quantifies exactly the interaction terms PFI conflates into a single
-  number per feature
-- [[shap]] — a variance-based importance alternative with a different bias profile (can over-credit overfit
-  features PFI would correctly zero out)
-- [[shapley-values]] — the underlying game-theoretic attribution SHAP importance draws on
+- [[lofo-importance]] — thước đo anh em dựa trên huấn luyện lại, đã được đối chiếu chi tiết ở trên<br><span class="en">[[lofo-importance]] — the retrain-based sibling measure, contrasted at length above</span>
+- [[partial-dependence-plot]] — tầm quan trọng của đặc trưng (feature importance) dựa trên PDP là một thước đo cạnh tranh, không dựa trên hàm mất mát, với đặc điểm thiên lệch ngược lại (bỏ sót tầm quan trọng chỉ đến từ tương tác; không cần nhãn)<br><span class="en">[[partial-dependence-plot]] — PDP-based feature importance is a rival, non-loss-based importance measure with the opposite bias profile (misses interaction-only importance; doesn't need labels)</span>
+- [[functional-decomposition]] — giải thích tầm quan trọng theo hoán vị như việc phá hủy mọi thành phần (hiệu ứng chính + tương tác) có chứa đặc trưng<br><span class="en">[[functional-decomposition]] — explains permutation importance as destroying every component (main effect + interactions) that contains the feature</span>
+- [[feature-interaction]] — thống kê H định lượng chính xác các số hạng tương tác mà PFI gộp vào một con số duy nhất cho mỗi đặc trưng<br><span class="en">[[feature-interaction]] — H-statistic quantifies exactly the interaction terms PFI conflates into a single number per feature</span>
+- [[shap]] — một lựa chọn thay thế dựa trên phương sai với đặc điểm thiên lệch khác (có thể gán quá nhiều tầm quan trọng cho các đặc trưng bị quá khớp mà PFI sẽ đưa về 0 một cách đúng đắn)<br><span class="en">[[shap]] — a variance-based importance alternative with a different bias profile (can over-credit overfit features PFI would correctly zero out)</span>
+- [[shapley-values]] — cơ chế phân bổ dựa trên lý thuyết trò chơi làm nền tảng cho tầm quan trọng SHAP<br><span class="en">[[shapley-values]] — the underlying game-theoretic attribution SHAP importance draws on</span>

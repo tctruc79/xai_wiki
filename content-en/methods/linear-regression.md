@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Linear Regression
 
-Source: Ch. 6 of the book ([raw](https://christophm.github.io/interpretable-ml-book/limo.html), [original](https://christophm.github.io/interpretable-ml-book/limo.html))
+Source: Ch. 6 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch06), [original](https://christophm.github.io/interpretable-ml-book/limo.html))
 
 ## Core idea
 

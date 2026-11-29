@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Feature Interaction
 
-Source: Ch. 21 of the book ([raw](https://christophm.github.io/interpretable-ml-book/interaction.html), [original](https://christophm.github.io/interpretable-ml-book/interaction.html))
+Source: Ch. 21 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch21), [original](https://christophm.github.io/interpretable-ml-book/interaction.html))
 
 ## Core idea
 

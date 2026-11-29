@@ -1,177 +1,87 @@
 ---
-title: Accumulated Local Effects (ALE)
+title: "Hiệu ứng cục bộ tích lũy (Accumulated Local Effects, ALE)"
 category: methods
 subcategory: global-agnostic
 chapter: 20
 status: fleshed-out
 tags: [feature-effect, visualization, conditional-distribution, correlated-features, extrapolation]
 updated: 2026-07-23
+lang: vi
 ---
 
+# Hiệu ứng cục bộ tích lũy (Accumulated Local Effects, ALE) - <span class="en">Accumulated Local Effects (ALE)</span>
 
-# Accumulated Local Effects (ALE)
+Nguồn: Chương 20 của cuốn sách ([bản gốc lưu trữ](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch20), [trang gốc](https://christophm.github.io/interpretable-ml-book/ale.html))<br><span class="en">Source: Ch. 20 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch20), [original](https://christophm.github.io/interpretable-ml-book/ale.html))</span>
 
-Source: Ch. 20 of the book ([raw](https://christophm.github.io/interpretable-ml-book/ale.html), [original](https://christophm.github.io/interpretable-ml-book/ale.html))
+## Vì sao ALE ra đời - <span class="en">Why ALE exists</span>
 
-## Why ALE exists
+ALE (Apley & Zhu 2020) được thiết kế như một cách khắc phục tường minh cho điểm yếu trung tâm của [[partial-dependence-plot]]: PDP lấy trung bình dự đoán (prediction) theo phân phối *biên* (marginal distribution) của các đặc trưng (feature) khác, điều này — khi có tương quan (correlation) — buộc mô hình phải đánh giá những tổ hợp phi thực tế, bất khả thi về mặt vật lý. Ví dụ tạo động cơ của Molnar: dự đoán giá trị ngôi nhà từ diện tích sinh hoạt và số phòng, hai đặc trưng rõ ràng tương quan với nhau. Để có giá trị PDP tại "diện tích sinh hoạt = 30 m²", *mọi* ngôi nhà trong bộ dữ liệu — kể cả những biệt thự 10 phòng — đều bị ghi đè diện tích sinh hoạt thành 30 m², tạo ra một ngôi nhà phi lý, và dự đoán của mô hình trên ngôi nhà phi lý đó vẫn được tính trung bình vào đường cong. Thay vào đó, ALE dùng phân phối *có điều kiện* (conditional distribution) và, điều then chốt, tích lũy **chênh lệch** trong dự đoán thay vì lấy trung bình các mức dự đoán thô. Đây là phép so sánh quan trọng nhất trong toàn bộ cụm phương pháp này, và sách khuyên nên đọc chương PDP trước vì ALE được trình bày một cách tường minh như là sự hiệu chỉnh của nó.<br><span class="en">ALE (Apley & Zhu 2020) was designed as an explicit fix for [[partial-dependence-plot]]'s central weakness: PDP averages predictions over the *marginal* distribution of the other features, which — under correlation — forces the model to evaluate unrealistic, physically impossible combinations. Molnar's motivating example: predicting house value from living area and number of rooms, two obviously correlated features. To get the PDP's value at "living area = 30 m²", *every* house in the dataset — including 10-room mansions — gets its living area overwritten to 30 m², an absurd house, and the model's prediction on that absurd house still gets averaged into the curve. ALE instead uses the *conditional* distribution and, critically, accumulates **differences** in predictions rather than averaging raw prediction levels. This is the single most important comparison in this whole method cluster, and the book recommends reading the PDP chapter first since ALE is explicitly framed as its correction.</span>
 
-ALE (Apley & Zhu 2020) was designed as an explicit fix for [[partial-dependence-plot]]'s central weakness:
-PDP averages predictions over the *marginal* distribution of the other features, which — under correlation —
-forces the model to evaluate unrealistic, physically impossible combinations. Molnar's motivating example:
-predicting house value from living area and number of rooms, two obviously correlated features. To get the
-PDP's value at "living area = 30 m²", *every* house in the dataset — including 10-room mansions — gets its
-living area overwritten to 30 m², an absurd house, and the model's prediction on that absurd house still gets
-averaged into the curve. ALE instead uses the *conditional* distribution and, critically, accumulates
-**differences** in predictions rather than averaging raw prediction levels. This is the single most important
-comparison in this whole method cluster, and the book recommends reading the PDP chapter first since ALE is
-explicitly framed as its correction.
+## Phép so sánh ba chiều (theo cách trình bày của chính Molnar) - <span class="en">The three-way contrast (Molnar's own framing)</span>
 
-## The three-way contrast (Molnar's own framing)
-
-| Method | Averages... | Over... | One-line description (book's own phrasing) |
+| Phương pháp<br><span class="en">Method</span> | Lấy trung bình...<br><span class="en">Averages...</span> | Theo...<br><span class="en">Over...</span> | Mô tả một dòng (theo cách diễn đạt của chính sách)<br><span class="en">One-line description (book's own phrasing)</span> |
 |---|---|---|---|
-| PDP | predictions | marginal distribution | "Let me show you what the model predicts on average when each data instance has the value $v$... I ignore whether $v$ makes sense for all data instances." |
-| M-Plot | predictions | conditional distribution | "Let me show you what the model predicts on average for data instances that have values close to $v$... The effect could be due to that feature, but also due to correlated features." |
-| ALE | *differences* in predictions | conditional distribution | "Let me show you how the model predictions change in a small 'window' of the feature around $v$ for data instances in that window." |
+| PDP<br><span class="en">PDP</span> | các dự đoán<br><span class="en">predictions</span> | phân phối biên<br><span class="en">marginal distribution</span> | "Để tôi cho bạn thấy mô hình dự đoán trung bình bao nhiêu khi mỗi quan sát dữ liệu có giá trị $v$... Tôi bỏ qua việc $v$ có hợp lý với tất cả các quan sát dữ liệu hay không."<br><span class="en">"Let me show you what the model predicts on average when each data instance has the value $v$... I ignore whether $v$ makes sense for all data instances."</span> |
+| M-Plot<br><span class="en">M-Plot</span> | các dự đoán<br><span class="en">predictions</span> | phân phối có điều kiện<br><span class="en">conditional distribution</span> | "Để tôi cho bạn thấy mô hình dự đoán trung bình bao nhiêu cho những quan sát dữ liệu có giá trị gần $v$... Tác động này có thể là do đặc trưng đó, nhưng cũng có thể do các đặc trưng tương quan với nó."<br><span class="en">"Let me show you what the model predicts on average for data instances that have values close to $v$... The effect could be due to that feature, but also due to correlated features."</span> |
+| ALE<br><span class="en">ALE</span> | *chênh lệch* trong dự đoán<br><span class="en">*differences* in predictions</span> | phân phối có điều kiện<br><span class="en">conditional distribution</span> | "Để tôi cho bạn thấy dự đoán của mô hình thay đổi như thế nào trong một 'cửa sổ' nhỏ của đặc trưng quanh $v$, đối với các quan sát dữ liệu nằm trong cửa sổ đó."<br><span class="en">"Let me show you how the model predictions change in a small 'window' of the feature around $v$ for data instances in that window."</span> |
 
-M-Plots (conditional averaging, but without differencing) are a tempting but wrong fix. Continuing the
-house-value example: if we average predictions only for houses near 30 m², we avoid the physically-impossible
-combinations — but if living area actually has *no* effect and only room count matters, the M-Plot still
-shows living area "increasing value," purely because bigger living areas correlate with more rooms. M-Plots
-avoid unrealistic data points but **mix the effect of a feature with the effects of everything correlated with
-it**. Taking *differences* within a local window is what isolates the feature's pure effect and blocks the
-correlated feature's influence from leaking in — subtracting the prediction at the interval's lower edge from
-the prediction at its upper edge for the *same* nearby instances cancels out whatever the correlated feature
-was contributing, since it stays roughly fixed within a small window.
+M-Plot (lấy trung bình có điều kiện, nhưng không lấy chênh lệch) là một cách khắc phục hấp dẫn nhưng sai. Tiếp tục ví dụ giá trị ngôi nhà: nếu chỉ lấy trung bình dự đoán cho những ngôi nhà có diện tích gần 30 m², chúng ta tránh được các tổ hợp bất khả thi về mặt vật lý — nhưng nếu diện tích sinh hoạt thực ra *không* có tác động gì và chỉ số phòng mới quan trọng, M-Plot vẫn cho thấy diện tích sinh hoạt "làm tăng giá trị", hoàn toàn chỉ vì diện tích sinh hoạt lớn hơn tương quan với nhiều phòng hơn. M-Plot tránh được các điểm dữ liệu phi thực tế nhưng **trộn lẫn tác động của một đặc trưng với tác động của mọi thứ tương quan với nó**. Chính việc lấy *chênh lệch* trong một cửa sổ cục bộ là điều cô lập được tác động thuần tuý của đặc trưng và ngăn ảnh hưởng của đặc trưng tương quan rò rỉ vào — lấy dự đoán tại cận trên của khoảng trừ đi dự đoán tại cận dưới của khoảng cho *cùng* những quan sát lân cận sẽ triệt tiêu bất cứ phần đóng góp nào của đặc trưng tương quan, vì nó gần như cố định trong một cửa sổ nhỏ.<br><span class="en">M-Plots (conditional averaging, but without differencing) are a tempting but wrong fix. Continuing the house-value example: if we average predictions only for houses near 30 m², we avoid the physically-impossible combinations — but if living area actually has *no* effect and only room count matters, the M-Plot still shows living area "increasing value," purely because bigger living areas correlate with more rooms. M-Plots avoid unrealistic data points but **mix the effect of a feature with the effects of everything correlated with it**. Taking *differences* within a local window is what isolates the feature's pure effect and blocks the correlated feature's influence from leaking in — subtracting the prediction at the interval's lower edge from the prediction at its upper edge for the *same* nearby instances cancels out whatever the correlated feature was contributing, since it stays roughly fixed within a small window.</span>
 
-## Mechanics, step by step
+## Cơ chế, từng bước một - <span class="en">Mechanics, step by step</span>
 
-1. Split the feature into intervals using **quantiles** of its distribution, so each interval contains roughly
-   the same number of data instances (this bounds the total number of intervals by $n$).
-2. Within each interval $k$, for every instance whose actual value falls in it, compute the prediction with
-   that instance's feature value replaced by the interval's *upper* edge, minus the prediction with it replaced
-   by the interval's *lower* edge. This is a local finite-difference approximation of $\partial\hat{f}/\partial x$
-   — literally: "shift the feature up 2 units, shift it down 2 units, see how much the prediction moved" —
-   using only instances that already sit near that value, so the "other" feature (e.g. number of rooms) stays
-   at a realistic, observed value throughout.
-3. Average these differences within the interval — this is the **"Local"** in the name.
-4. **Accumulate** the averaged local differences across all intervals up to $x$ — summing interval 1's average
-   effect, plus interval 2's, ... up through the interval containing $x$. This is the **"Accumulated"** in the
-   name, and it converts a series of local slopes into a single cumulative curve.
-5. Center the resulting curve by subtracting its own mean over the data, so the ALE value at any point reads as
-   "difference from the average prediction" (an ALE of $-2$ at $x=3$ means: when the feature is 3, the
-   prediction is 2 lower than the overall average prediction).
+1. Chia đặc trưng thành các khoảng bằng cách dùng **phân vị** của phân phối của nó, để mỗi khoảng chứa xấp xỉ cùng một số lượng quan sát (instance) dữ liệu (điều này giới hạn tổng số khoảng bởi $n$).<br><span class="en">Split the feature into intervals using **quantiles** of its distribution, so each interval contains roughly the same number of data instances (this bounds the total number of intervals by $n$).</span>
+2. Trong mỗi khoảng $k$, với mọi quan sát có giá trị thực tế rơi vào khoảng đó, tính dự đoán khi giá trị đặc trưng của quan sát được thay bằng cận *trên* của khoảng, trừ đi dự đoán khi giá trị đó được thay bằng cận *dưới* của khoảng. Đây là một phép xấp xỉ sai phân hữu hạn cục bộ của $\partial\hat{f}/\partial x$ — theo nghĩa đen: "dịch đặc trưng lên 2 đơn vị, dịch xuống 2 đơn vị, xem dự đoán thay đổi bao nhiêu" — chỉ dùng những quan sát vốn đã nằm gần giá trị đó, nên đặc trưng "khác" (ví dụ số phòng) luôn giữ một giá trị thực tế, đã được quan sát.<br><span class="en">Within each interval $k$, for every instance whose actual value falls in it, compute the prediction with that instance's feature value replaced by the interval's *upper* edge, minus the prediction with it replaced by the interval's *lower* edge. This is a local finite-difference approximation of $\partial\hat{f}/\partial x$ — literally: "shift the feature up 2 units, shift it down 2 units, see how much the prediction moved" — using only instances that already sit near that value, so the "other" feature (e.g. number of rooms) stays at a realistic, observed value throughout.</span>
+3. Lấy trung bình các chênh lệch này trong khoảng — đây chính là phần **"cục bộ" (Local)** trong tên gọi.<br><span class="en">Average these differences within the interval — this is the **"Local"** in the name.</span>
+4. **Tích lũy** các chênh lệch cục bộ đã lấy trung bình qua tất cả các khoảng cho đến $x$ — cộng tác động trung bình của khoảng 1, cộng của khoảng 2, ... cho đến khoảng chứa $x$. Đây là phần **"tích lũy" (Accumulated)** trong tên gọi, và nó chuyển một chuỗi các độ dốc cục bộ thành một đường cong tích lũy duy nhất.<br><span class="en">**Accumulate** the averaged local differences across all intervals up to $x$ — summing interval 1's average effect, plus interval 2's, ... up through the interval containing $x$. This is the **"Accumulated"** in the name, and it converts a series of local slopes into a single cumulative curve.</span>
+5. Căn giữa (center) đường cong thu được bằng cách trừ đi giá trị trung bình của chính nó trên dữ liệu, để giá trị ALE tại bất kỳ điểm nào được đọc là "chênh lệch so với dự đoán trung bình" (một giá trị ALE bằng $-2$ tại $x=3$ có nghĩa là: khi đặc trưng bằng 3, dự đoán thấp hơn 2 so với dự đoán trung bình tổng thể).<br><span class="en">Center the resulting curve by subtracting its own mean over the data, so the ALE value at any point reads as "difference from the average prediction" (an ALE of $-2$ at $x=3$ means: when the feature is 3, the prediction is 2 lower than the overall average prediction).</span>
 
-Two-feature (2D) ALE works analogously with grid cells and second-order differences (the four "corner"
-predictions $a,b,c,d$ of a cell give a 2nd-order difference of $(d-c)-(b-a)$), and — because main effects are
-subtracted out along the way — 2D ALE shows *only* the additional interaction effect, not the combined total
-(unlike a 2D PDP, which always bakes the main effects in too). If two features truly don't interact, the 2D ALE
-plot is flat/zero everywhere, even if each has a strong 1D effect individually.
+ALE hai đặc trưng (2D) hoạt động tương tự với các ô lưới và chênh lệch bậc hai (bốn dự đoán tại "góc" $a,b,c,d$ của một ô cho ra chênh lệch bậc hai là $(d-c)-(b-a)$), và — vì các tác động chính được trừ đi trong quá trình tính — ALE 2D *chỉ* thể hiện phần tác động tương tác (interaction) bổ sung, chứ không phải tổng kết hợp (khác với PDP 2D, vốn luôn chứa sẵn cả các tác động chính). Nếu hai đặc trưng thực sự không tương tác, biểu đồ ALE 2D sẽ phẳng/bằng không ở mọi nơi, ngay cả khi mỗi đặc trưng có một tác động 1D mạnh khi xét riêng.<br><span class="en">Two-feature (2D) ALE works analogously with grid cells and second-order differences (the four "corner" predictions $a,b,c,d$ of a cell give a 2nd-order difference of $(d-c)-(b-a)$), and — because main effects are subtracted out along the way — 2D ALE shows *only* the additional interaction effect, not the combined total (unlike a 2D PDP, which always bakes the main effects in too). If two features truly don't interact, the 2D ALE plot is flat/zero everywhere, even if each has a strong 1D effect individually.</span>
 
-Categorical features have no natural order, which ALE needs in order to accumulate directionally. The book's
-fix: order categories by similarity, computed as summed per-feature distances across the *other* features —
-Kolmogorov-Smirnov distance for numerical features (comparing each category's empirical CDF), and absolute
-differences in relative-frequency tables for other categorical features — then collapse the resulting
-distance matrix to one dimension via multidimensional scaling. Worked mini-example from the book: to order
-"season" categories, compare "spring" vs. "summer" by their temperature KS-distance plus their weather-type
-frequency-table distance, repeat for every pair of seasons, then MDS the 4×4 distance matrix into a single
-similarity ordering. If a categorical feature already has a natural order (e.g. an education-level scale), just
-use that instead of deriving one.
+Các đặc trưng phân loại không có thứ tự tự nhiên, trong khi ALE cần thứ tự để tích lũy theo một hướng. Cách khắc phục của sách: sắp xếp các hạng mục theo mức độ tương đồng, được tính bằng tổng các khoảng cách theo từng đặc trưng trên các đặc trưng *khác* — khoảng cách Kolmogorov-Smirnov cho các đặc trưng số (so sánh CDF thực nghiệm của từng hạng mục), và hiệu tuyệt đối trong các bảng tần suất tương đối cho các đặc trưng phân loại khác — rồi thu gọn ma trận khoảng cách thu được về một chiều bằng phương pháp thu phóng đa chiều (multidimensional scaling, MDS). Ví dụ nhỏ minh hoạ từ sách: để sắp xếp các hạng mục "mùa", so sánh "xuân" với "hạ" bằng khoảng cách KS về nhiệt độ cộng với khoảng cách bảng tần suất về loại thời tiết, lặp lại cho mọi cặp mùa, rồi áp dụng MDS lên ma trận khoảng cách 4×4 để có một thứ tự tương đồng duy nhất. Nếu một đặc trưng phân loại vốn đã có thứ tự tự nhiên (ví dụ một thang trình độ học vấn), hãy cứ dùng thứ tự đó thay vì suy ra một thứ tự mới.<br><span class="en">Categorical features have no natural order, which ALE needs in order to accumulate directionally. The book's fix: order categories by similarity, computed as summed per-feature distances across the *other* features — Kolmogorov-Smirnov distance for numerical features (comparing each category's empirical CDF), and absolute differences in relative-frequency tables for other categorical features — then collapse the resulting distance matrix to one dimension via multidimensional scaling. Worked mini-example from the book: to order "season" categories, compare "spring" vs. "summer" by their temperature KS-distance plus their weather-type frequency-table distance, repeat for every pair of seasons, then MDS the 4×4 distance matrix into a single similarity ordering. If a categorical feature already has a natural order (e.g. an education-level scale), just use that instead of deriving one.</span>
 
-## Worked intuition: the correlation-problem showcase
+## Trực giác minh hoạ: ví dụ điển hình về vấn đề tương quan - <span class="en">Worked intuition: the correlation-problem showcase</span>
 
-Molnar's canonical example: two strongly correlated features $X_1, X_2$ and a model that mostly computes
-$X_1+X_2$, except it always predicts a fixed odd value (2) whenever $x_1>0.7$ **and** $x_2<0.3$ — a combination
-that essentially never occurs in the training data because of the correlation. PDP's curve shows steep,
-artificial jumps, because it's forced by its marginal-averaging procedure to evaluate that "weird," physically
-implausible region for every grid point. ALE's curve stays smooth and linear, because its conditional,
-windowed evaluation only ever touches predictions near where data actually lives — it correctly ignores the
-extrapolation region the model was never trained on. The book is careful to note this is a genuine judgment
-call, not automatically "ALE is right, PDP is wrong": if you expect future data might actually land in that
-weird region (distribution shift), the PDP's inclusion of it becomes relevant information rather than noise —
-but that should be a conscious choice, not an accidental side-effect of which method you happened to pick.
+Ví dụ kinh điển của Molnar: hai đặc trưng tương quan mạnh với nhau $X_1, X_2$ và một mô hình phần lớn tính $X_1+X_2$, ngoại trừ việc nó luôn dự đoán một giá trị bất thường cố định (2) bất cứ khi nào $x_1>0.7$ **và** $x_2<0.3$ — một tổ hợp về cơ bản không bao giờ xuất hiện trong dữ liệu huấn luyện (training data) do tương quan. Đường cong của PDP cho thấy những bước nhảy dốc, nhân tạo, vì quy trình lấy trung bình theo phân phối biên buộc nó phải đánh giá vùng "kỳ lạ", không hợp lý về mặt vật lý đó tại mọi điểm lưới. Đường cong của ALE vẫn trơn và tuyến tính, vì cách đánh giá có điều kiện, theo cửa sổ của nó chỉ chạm đến những dự đoán gần nơi thực sự có dữ liệu — nó bỏ qua một cách đúng đắn vùng ngoại suy (extrapolation) mà mô hình chưa bao giờ được huấn luyện. Sách cẩn thận lưu ý rằng đây thực sự là một quyết định cần cân nhắc, chứ không mặc nhiên là "ALE đúng, PDP sai": nếu bạn dự kiến dữ liệu tương lai có thể thực sự rơi vào vùng kỳ lạ đó (dịch chuyển phân phối), thì việc PDP đưa vùng này vào trở thành thông tin có liên quan chứ không phải nhiễu — nhưng đó nên là một lựa chọn có ý thức, chứ không phải tác dụng phụ ngẫu nhiên của phương pháp mà bạn tình cờ chọn.<br><span class="en">Molnar's canonical example: two strongly correlated features $X_1, X_2$ and a model that mostly computes $X_1+X_2$, except it always predicts a fixed odd value (2) whenever $x_1>0.7$ **and** $x_2<0.3$ — a combination that essentially never occurs in the training data because of the correlation. PDP's curve shows steep, artificial jumps, because it's forced by its marginal-averaging procedure to evaluate that "weird," physically implausible region for every grid point. ALE's curve stays smooth and linear, because its conditional, windowed evaluation only ever touches predictions near where data actually lives — it correctly ignores the extrapolation region the model was never trained on. The book is careful to note this is a genuine judgment call, not automatically "ALE is right, PDP is wrong": if you expect future data might actually land in that weird region (distribution shift), the PDP's inclusion of it becomes relevant information rather than noise — but that should be a conscious choice, not an accidental side-effect of which method you happened to pick.</span>
 
-## Worked examples on the book's real datasets
+## Các ví dụ minh hoạ trên những bộ dữ liệu thực của sách - <span class="en">Worked examples on the book's real datasets</span>
 
-- **Bike rentals**: ALE confirms increasing wind speed lowers predicted rentals, and bad weather situations
-  strongly lower them — both align with domain intuition. The 2D ALE of humidity × temperature reveals a
-  genuine interaction: cold **and** humid weather together push predictions up *more* than the sum of the two
-  main effects alone (a positive second-order effect on top of two features whose main effects are each
-  negative individually) — visible only because 2D ALE isolates the *additional* interaction, not the
-  confounded total.
-- **Penguins**: ALE for body mass on P(female) roughly matches the corresponding PDP, but subsetting by species
-  again reveals a clear species-specific cutoff mass above which the model shifts toward predicting male —
-  echoing the same "aggregate hides subgroup structure" lesson from the PDP chapter.
+- **Thuê xe đạp**: ALE xác nhận rằng tốc độ gió tăng làm giảm số lượt thuê được dự đoán, và tình trạng thời tiết xấu làm giảm mạnh số lượt thuê — cả hai đều phù hợp với trực giác chuyên môn. ALE 2D của độ ẩm × nhiệt độ cho thấy một tương tác thực sự: thời tiết lạnh **và** ẩm cùng lúc đẩy dự đoán lên *nhiều hơn* tổng của riêng hai tác động chính (một tác động bậc hai dương chồng lên hai đặc trưng mà tác động chính của mỗi đặc trưng khi xét riêng đều âm) — chỉ thấy được vì ALE 2D cô lập phần tương tác *bổ sung*, chứ không phải tổng bị nhiễu lẫn.<br><span class="en">**Bike rentals**: ALE confirms increasing wind speed lowers predicted rentals, and bad weather situations strongly lower them — both align with domain intuition. The 2D ALE of humidity × temperature reveals a genuine interaction: cold **and** humid weather together push predictions up *more* than the sum of the two main effects alone (a positive second-order effect on top of two features whose main effects are each negative individually) — visible only because 2D ALE isolates the *additional* interaction, not the confounded total.</span>
+- **Chim cánh cụt**: ALE của khối lượng cơ thể theo P(female) gần khớp với PDP tương ứng, nhưng việc chia dữ liệu theo loài một lần nữa cho thấy một ngưỡng khối lượng rõ ràng riêng cho từng loài, trên ngưỡng đó mô hình chuyển sang dự đoán là con đực — lặp lại bài học "số liệu tổng hợp che khuất cấu trúc nhóm con" từ chương PDP.<br><span class="en">**Penguins**: ALE for body mass on P(female) roughly matches the corresponding PDP, but subsetting by species again reveals a clear species-specific cutoff mass above which the model shifts toward predicting male — echoing the same "aggregate hides subgroup structure" lesson from the PDP chapter.</span>
 
-## Strengths
+## Điểm mạnh - <span class="en">Strengths</span>
 
-- **Unbiased under correlation** — the headline advantage over PDP; the whole design is built to sidestep the
-  extrapolation problem.
-- **Faster**: $O(n)$, since the number of intervals is capped by the number of instances (one instance per
-  interval, worst case), vs. PDP's $O(n \times \text{grid points})$ — for 20 grid points, PDP needs roughly 20×
-  more predictions than ALE's worst case.
-- **Clear local interpretation**, centered at zero: the value at each point is the difference from the mean
-  prediction.
-- **2D ALE isolates pure interaction** — if two features don't interact, the plot is flat.
-- **Composable / valid decomposition**: ALE plots sum (intercept + 1D + 2D + ...) back to the original
-  prediction function — a genuine [[functional-decomposition]], unlike raw PDP, with a "pseudo-orthogonality"
-  property (applying the same ALE operator twice is a no-op; applying two *different* feature-set operators in
-  sequence annihilates to zero) that Apley & Zhu argue is actually more desirable than strict orthogonality
-  because it avoids entangling marginal effects.
-- Estimable hierarchically without needing the joint distribution of the features (2D ALE for features 1,2
-  only needs the two 1D ALEs plus the intercept, not a joint density estimate).
-- In most realistic situations — where features are correlated to *some* degree — Molnar states he'd generally
-  prefer ALE over PDP.
+- **Không thiên lệch (unbiased) khi có tương quan** — ưu điểm nổi bật so với PDP; toàn bộ thiết kế được xây dựng để né tránh vấn đề ngoại suy.<br><span class="en">**Unbiased under correlation** — the headline advantage over PDP; the whole design is built to sidestep the extrapolation problem.</span>
+- **Nhanh hơn**: $O(n)$, vì số khoảng bị giới hạn bởi số quan sát (mỗi khoảng một quan sát, trong trường hợp xấu nhất), so với $O(n \times \text{grid points})$ của PDP — với 20 điểm lưới, PDP cần số dự đoán nhiều hơn khoảng 20 lần so với trường hợp xấu nhất của ALE.<br><span class="en">**Faster**: $O(n)$, since the number of intervals is capped by the number of instances (one instance per interval, worst case), vs. PDP's $O(n \times \text{grid points})$ — for 20 grid points, PDP needs roughly 20× more predictions than ALE's worst case.</span>
+- **Diễn giải cục bộ rõ ràng**, căn giữa tại không: giá trị tại mỗi điểm là chênh lệch so với dự đoán trung bình.<br><span class="en">**Clear local interpretation**, centered at zero: the value at each point is the difference from the mean prediction.</span>
+- **ALE 2D cô lập tương tác thuần tuý** — nếu hai đặc trưng không tương tác, biểu đồ sẽ phẳng.<br><span class="en">**2D ALE isolates pure interaction** — if two features don't interact, the plot is flat.</span>
+- **Có thể ghép lại / là phép phân rã hợp lệ**: các biểu đồ ALE cộng lại (hệ số chặn + 1D + 2D + ...) cho ra đúng hàm dự đoán ban đầu — một [[functional-decomposition]] thực sự, không giống PDP thô, với tính chất "giả trực giao" (áp dụng cùng một toán tử ALE hai lần không làm thay đổi gì; áp dụng liên tiếp hai toán tử cho hai tập đặc trưng *khác nhau* sẽ triệt tiêu về không) mà Apley & Zhu cho rằng thực ra còn đáng mong muốn hơn tính trực giao chặt chẽ vì nó tránh làm vướng víu các tác động biên.<br><span class="en">**Composable / valid decomposition**: ALE plots sum (intercept + 1D + 2D + ...) back to the original prediction function — a genuine [[functional-decomposition]], unlike raw PDP, with a "pseudo-orthogonality" property (applying the same ALE operator twice is a no-op; applying two *different* feature-set operators in sequence annihilates to zero) that Apley & Zhu argue is actually more desirable than strict orthogonality because it avoids entangling marginal effects.</span>
+- Có thể ước lượng theo thứ bậc mà không cần phân phối đồng thời của các đặc trưng (ALE 2D cho đặc trưng 1, 2 chỉ cần hai ALE 1D cộng với hệ số chặn, chứ không cần ước lượng mật độ đồng thời).<br><span class="en">Estimable hierarchically without needing the joint distribution of the features (2D ALE for features 1,2 only needs the two 1D ALEs plus the intercept, not a joint density estimate).</span>
+- Trong hầu hết các tình huống thực tế — khi các đặc trưng tương quan với nhau ở *một* mức độ nào đó — Molnar cho biết ông thường ưu tiên ALE hơn PDP.<br><span class="en">In most realistic situations — where features are correlated to *some* degree — Molnar states he'd generally prefer ALE over PDP.</span>
 
-## Weaknesses
+## Điểm yếu - <span class="en">Weaknesses</span>
 
-- **Only locally interpretable across the curve.** The smooth, continuous-looking curve is stitched from
-  intervals built out of *different underlying instances* — "moving along the curve" is not literally "what
-  would happen to one instance if we changed its feature value," the way a naive reading might suggest.
-- **Can disagree with linear-regression coefficients** when features interact and correlate — Grömping (2020)
-  showed that for $\hat f(x) = \beta_0+\beta_1x_1+\beta_2x_2+\beta_3x_1x_2$ with correlated $x_1,x_2$, the 1D
-  ALE curves come out slightly curved rather than straight lines, because ALE attributes part of the
-  interaction differently than the raw regression coefficients do. Not wrong, just a different (arguably more
-  honest) attribution — but genuinely counter-intuitive the first time you see it.
-- **Shakiness vs. oversmoothing trade-off** in choosing interval count: too many intervals → jagged, unstable
-  curve; too few → smoothed-out, hidden complexity. No universally correct number, though Gkolemis et al.
-  (2023) proposed an automated adaptive bin-splitting approach that progressively grows bins only as long as
-  the local effect inside stays roughly constant.
-- **No ICE-curve analogue** — heterogeneity of effect within an interval is invisible, unlike PDP where ICE
-  curves can reveal fanning/crossing behavior.
-- **2D ALE's stability varies across the feature space** in a way that isn't visualized: each grid cell is
-  estimated from a different (and under correlation, sometimes very small) number of instances, so some regions
-  of a 2D ALE heatmap are far noisier estimates than others, with no visual cue to warn you.
-- **2D plots require holding main effects in mind** — it's tempting to read a 2D ALE heatmap as the *total*
-  combined effect, but it's only the *additional* interaction effect on top of the (separately plotted) main
-  effects; integrating the main effects back in gives the total effect but can then look misleadingly complex
-  even when there's actually no interaction (since it's just the product/sum of two independent main-effect
-  shapes).
-- **More complex to implement and explain** than PDP.
-- **Interpretation still strains under very strong correlation**, even though the estimate itself isn't biased:
-  if two features are almost perfectly correlated, it may simply not make sense to talk about changing one
-  while holding the other fixed at all — a general problem of strong correlation, not specific to ALE.
-- Categorical-feature ordering adds an extra estimation step (and choice) that PDP doesn't need.
+- **Chỉ diễn giải được cục bộ dọc theo đường cong.** Đường cong trông trơn và liên tục này được ghép từ các khoảng được xây dựng từ *những quan sát nền khác nhau* — "di chuyển dọc theo đường cong" không mang nghĩa đen là "điều gì sẽ xảy ra với một quan sát nếu chúng ta thay đổi giá trị đặc trưng của nó", như một cách đọc ngây thơ có thể gợi ý.<br><span class="en">**Only locally interpretable across the curve.** The smooth, continuous-looking curve is stitched from intervals built out of *different underlying instances* — "moving along the curve" is not literally "what would happen to one instance if we changed its feature value," the way a naive reading might suggest.</span>
+- **Có thể không khớp với hệ số (coefficient) của hồi quy tuyến tính** khi các đặc trưng tương tác và tương quan — Grömping (2020) đã chỉ ra rằng với $\hat f(x) = \beta_0+\beta_1x_1+\beta_2x_2+\beta_3x_1x_2$ có $x_1,x_2$ tương quan với nhau, các đường ALE 1D hơi cong thay vì là đường thẳng, vì ALE phân bổ một phần tương tác khác với cách các hệ số hồi quy thô làm. Điều này không sai, chỉ là một cách phân bổ khác (có thể nói là trung thực hơn) — nhưng thực sự phản trực giác khi bạn thấy nó lần đầu.<br><span class="en">**Can disagree with linear-regression coefficients** when features interact and correlate — Grömping (2020) showed that for $\hat f(x) = \beta_0+\beta_1x_1+\beta_2x_2+\beta_3x_1x_2$ with correlated $x_1,x_2$, the 1D ALE curves come out slightly curved rather than straight lines, because ALE attributes part of the interaction differently than the raw regression coefficients do. Not wrong, just a different (arguably more honest) attribution — but genuinely counter-intuitive the first time you see it.</span>
+- **Đánh đổi giữa chập chờn và làm trơn quá mức** khi chọn số khoảng: quá nhiều khoảng → đường cong lởm chởm, không ổn định; quá ít → đường cong bị làm trơn, che khuất độ phức tạp. Không có con số đúng cho mọi trường hợp, mặc dù Gkolemis et al. (2023) đã đề xuất một cách tiếp cận chia khoảng thích ứng tự động, theo đó các khoảng chỉ được mở rộng dần chừng nào tác động cục bộ bên trong còn gần như không đổi.<br><span class="en">**Shakiness vs. oversmoothing trade-off** in choosing interval count: too many intervals → jagged, unstable curve; too few → smoothed-out, hidden complexity. No universally correct number, though Gkolemis et al. (2023) proposed an automated adaptive bin-splitting approach that progressively grows bins only as long as the local effect inside stays roughly constant.</span>
+- **Không có tương đương của đường ICE** — tính không đồng nhất (heterogeneity) của tác động bên trong một khoảng là vô hình, khác với PDP, nơi các đường ICE có thể cho thấy hành vi toả ra/cắt nhau.<br><span class="en">**No ICE-curve analogue** — heterogeneity of effect within an interval is invisible, unlike PDP where ICE curves can reveal fanning/crossing behavior.</span>
+- **Độ ổn định của ALE 2D thay đổi trên không gian đặc trưng** theo cách không được trực quan hoá: mỗi ô lưới được ước lượng từ một số lượng quan sát khác nhau (và khi có tương quan, đôi khi rất nhỏ), nên một số vùng của bản đồ nhiệt ALE 2D là những ước lượng nhiễu hơn nhiều so với các vùng khác, mà không có dấu hiệu trực quan nào để cảnh báo bạn.<br><span class="en">**2D ALE's stability varies across the feature space** in a way that isn't visualized: each grid cell is estimated from a different (and under correlation, sometimes very small) number of instances, so some regions of a 2D ALE heatmap are far noisier estimates than others, with no visual cue to warn you.</span>
+- **Biểu đồ 2D đòi hỏi phải ghi nhớ các tác động chính** — người ta dễ bị cám dỗ đọc một bản đồ nhiệt ALE 2D như là tác động kết hợp *tổng*, nhưng nó chỉ là phần tác động tương tác *bổ sung* chồng lên các tác động chính (được vẽ riêng); tích hợp các tác động chính trở lại sẽ cho tác động tổng, nhưng khi đó có thể trông phức tạp một cách gây hiểu lầm ngay cả khi thực ra không có tương tác nào (vì nó chỉ là tích/tổng của hai hình dạng tác động chính độc lập).<br><span class="en">**2D plots require holding main effects in mind** — it's tempting to read a 2D ALE heatmap as the *total* combined effect, but it's only the *additional* interaction effect on top of the (separately plotted) main effects; integrating the main effects back in gives the total effect but can then look misleadingly complex even when there's actually no interaction (since it's just the product/sum of two independent main-effect shapes).</span>
+- **Phức tạp hơn khi triển khai và giải thích** so với PDP.<br><span class="en">**More complex to implement and explain** than PDP.</span>
+- **Việc diễn giải vẫn gặp khó khăn khi tương quan rất mạnh**, mặc dù bản thân ước lượng không bị thiên lệch: nếu hai đặc trưng gần như tương quan hoàn hảo, có thể đơn giản là không có ý nghĩa gì khi nói về việc thay đổi một đặc trưng trong khi giữ cố định đặc trưng kia — một vấn đề chung của tương quan mạnh, không riêng gì ALE.<br><span class="en">**Interpretation still strains under very strong correlation**, even though the estimate itself isn't biased: if two features are almost perfectly correlated, it may simply not make sense to talk about changing one while holding the other fixed at all — a general problem of strong correlation, not specific to ALE.</span>
+- Việc sắp xếp thứ tự cho đặc trưng phân loại thêm vào một bước ước lượng (và một lựa chọn) mà PDP không cần.<br><span class="en">Categorical-feature ordering adds an extra estimation step (and choice) that PDP doesn't need.</span>
 
-## Rule of thumb (from the book)
+## Quy tắc kinh nghiệm (từ sách) - <span class="en">Rule of thumb (from the book)</span>
 
-Use PDP if features are uncorrelated (simpler, and it comes with ICE curves for free). If correlated but PDP
-and ALE happen to show similar curves, prefer PDP for its simpler interpretation. If correlated and they
-genuinely disagree, trust ALE. Producing both plots side by side is cheap and gives you exactly the diagnostic
-you need for this decision.
+Dùng PDP nếu các đặc trưng không tương quan (đơn giản hơn, và đi kèm sẵn các đường ICE). Nếu có tương quan nhưng PDP và ALE tình cờ cho thấy các đường cong tương tự nhau, hãy ưu tiên PDP vì cách diễn giải đơn giản hơn. Nếu có tương quan và chúng thực sự khác nhau, hãy tin ALE. Vẽ cả hai biểu đồ cạnh nhau rất rẻ và cho bạn đúng phép chẩn đoán cần thiết cho quyết định này.<br><span class="en">Use PDP if features are uncorrelated (simpler, and it comes with ICE curves for free). If correlated but PDP and ALE happen to show similar curves, prefer PDP for its simpler interpretation. If correlated and they genuinely disagree, trust ALE. Producing both plots side by side is cheap and gives you exactly the diagnostic you need for this decision.</span>
 
-## Software
+## Phần mềm - <span class="en">Software</span>
 
-R: the original author's `ALEPlot` package, and `iml`. Python: `effector`, `ALEPython`, `Alibi`, PiML.
+R: gói `ALEPlot` của chính tác giả gốc, và `iml`. Python: `effector`, `ALEPython`, `Alibi`, PiML.<br><span class="en">R: the original author's `ALEPlot` package, and `iml`. Python: `effector`, `ALEPython`, `Alibi`, PiML.</span>
 
-## Related
+## Liên quan - <span class="en">Related</span>
 
-- [[partial-dependence-plot]] — the method ALE was built to fix; read together, this pairing is the
-  correlation-robustness debate in miniature
-- [[individual-conditional-expectation]] — PDP's per-instance companion; ALE has no direct equivalent
-- [[functional-decomposition]] — ALE is the pseudo-orthogonal decomposition Molnar recommends in practice;
-  discussed there alongside functional ANOVA and generalized functional ANOVA
-- [[feature-interaction]] — the H-statistic is PDP-based; 2D ALE is an alternative, correlation-robust way to
-  see and isolate interaction shape
-- [[adversarial-examples]] — the book explicitly links PDP's extrapolation failure to the same "leaving the
-  data distribution" phenomenon that lets adversarial examples fool models
+- [[partial-dependence-plot]] — phương pháp mà ALE được xây dựng để khắc phục; đọc cùng nhau, cặp này là phiên bản thu nhỏ của cuộc tranh luận về độ bền vững trước tương quan<br><span class="en">[[partial-dependence-plot]] — the method ALE was built to fix; read together, this pairing is the correlation-robustness debate in miniature</span>
+- [[individual-conditional-expectation]] — người bạn đồng hành theo từng quan sát của PDP; ALE không có tương đương trực tiếp<br><span class="en">[[individual-conditional-expectation]] — PDP's per-instance companion; ALE has no direct equivalent</span>
+- [[functional-decomposition]] — ALE là phép phân rã giả trực giao mà Molnar khuyên dùng trong thực tế; được bàn đến ở đó cùng với ANOVA hàm (functional ANOVA) và ANOVA hàm tổng quát hoá<br><span class="en">[[functional-decomposition]] — ALE is the pseudo-orthogonal decomposition Molnar recommends in practice; discussed there alongside functional ANOVA and generalized functional ANOVA</span>
+- [[feature-interaction]] — thống kê H dựa trên PDP; ALE 2D là một cách thay thế, bền vững trước tương quan, để nhìn thấy và cô lập hình dạng của tương tác<br><span class="en">[[feature-interaction]] — the H-statistic is PDP-based; 2D ALE is an alternative, correlation-robust way to see and isolate interaction shape</span>
+- [[adversarial-examples]] — sách liên hệ tường minh sự thất bại do ngoại suy của PDP với cùng hiện tượng "đi ra ngoài phân phối dữ liệu" vốn cho phép các mẫu đối kháng đánh lừa mô hình<br><span class="en">[[adversarial-examples]] — the book explicitly links PDP's extrapolation failure to the same "leaving the data distribution" phenomenon that lets adversarial examples fool models</span>

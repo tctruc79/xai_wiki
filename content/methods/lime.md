@@ -1,159 +1,95 @@
 ---
-title: LIME
+title: "LIME (Local Interpretable Model-agnostic Explanations)"
 category: methods
 subcategory: local-agnostic
 chapter: 14
 status: fleshed-out
 tags: [local-surrogate, feature-attribution, perturbation, fidelity]
 updated: 2026-07-23
+lang: vi
 ---
 
+# LIME (Local Interpretable Model-agnostic Explanations) - <span class="en">LIME (Local Interpretable Model-agnostic Explanations)</span>
 
-# LIME (Local Interpretable Model-agnostic Explanations)
+Nguồn: Ch. 14 của sách ([bản gốc lưu trữ](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch14), [bản trực tuyến](https://christophm.github.io/interpretable-ml-book/lime.html))<br><span class="en">Source: Ch. 14 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch14), [original](https://christophm.github.io/interpretable-ml-book/lime.html))</span>
 
-Source: Ch. 14 of the book ([raw](https://christophm.github.io/interpretable-ml-book/lime.html), [original](https://christophm.github.io/interpretable-ml-book/lime.html))
+## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 
-## Core idea
+LIME (Ribeiro, Singh & Guestrin 2016) giải thích một dự đoán (prediction) bằng cách khớp một **mô hình thay thế (surrogate) cục bộ** đơn giản, diễn giải được (interpretable) — một mô hình được huấn luyện không phải trên dữ liệu gốc, mà trên các nhiễu (perturbation) của quan sát (instance) đang được giải thích, với trọng số theo mức độ gần của mỗi nhiễu với quan sát đó. Hình ảnh dẫn dắt: hãy quên hoàn toàn dữ liệu huấn luyện và hình dung rằng bạn chỉ có quyền truy vấn hộp đen (black box) — bạn có thể đưa đầu vào và đọc dự đoán bao nhiêu lần tuỳ thích. Toàn bộ chiến lược của LIME là chọc vào chiếc hộp bằng các biến thể của một điểm dữ liệu và quan sát điều gì xảy ra ở mức cục bộ. Mô hình thay thế chỉ cần trung thực ở mức cục bộ (có **độ trung thực (fidelity) cục bộ** tốt gần $\mathbf{x}$, theo chính thuật ngữ của sách) — nó được phép sai tuỳ ý ở mọi nơi khác trong không gian đặc trưng.<br><span class="en">LIME (Ribeiro, Singh & Guestrin 2016) explains one prediction by fitting a simple, interpretable **local surrogate model** — a model trained not on the original data, but on perturbations of the instance being explained, weighted by how close each perturbation is to that instance. The framing device: forget the training data entirely and imagine you only have query access to the black box — you can feed it inputs and read off predictions as often as you like. LIME's whole strategy is to poke the box with variations of one data point and watch what happens locally. The surrogate only has to be locally faithful (good **local fidelity** near $\mathbf{x}$, in the book's own term) — it's allowed to be arbitrarily wrong everywhere else in feature space.</span>
 
-LIME (Ribeiro, Singh & Guestrin 2016) explains one prediction by fitting a simple, interpretable **local
-surrogate model** — a model trained not on the original data, but on perturbations of the instance being
-explained, weighted by how close each perturbation is to that instance. The framing device: forget the training
-data entirely and imagine you only have query access to the black box — you can feed it inputs and read off
-predictions as often as you like. LIME's whole strategy is to poke the box with variations of one data point and
-watch what happens locally. The surrogate only has to be locally faithful (good **local fidelity** near
-$\mathbf{x}$, in the book's own term) — it's allowed to be arbitrarily wrong everywhere else in feature space.
+## Cơ chế - <span class="en">Mechanics</span>
 
-## Mechanics
-
-The objective formalizes the trade-off between local fidelity and simplicity:
+Hàm mục tiêu hình thức hoá sự đánh đổi giữa độ trung thực cục bộ và tính đơn giản:<br><span class="en">The objective formalizes the trade-off between local fidelity and simplicity:</span>
 
 $$
 \text{explanation}(\mathbf{x}) = \arg\min_{g \in G} L(\hat{f},g,\pi_{\mathbf{x}}) + \Omega(g)
 $$
 
-- $g$ ranges over an interpretable model family $G$ — typically sparse [[linear-regression]] (fit via Lasso) or
-  a short [[decision-tree]].
-- $L$ is a loss (e.g. mean squared error) measuring how well $g$ approximates $\hat{f}$'s predictions on the
-  perturbed samples.
-- $\pi_{\mathbf{x}}$ is a proximity kernel weighting perturbed samples by closeness to $\mathbf{x}$ — samples
-  near $\mathbf{x}$ count more toward the fit than distant ones.
-- $\Omega(g)$ penalizes model complexity (e.g., the number of nonzero coefficients $K$).
+- $g$ chạy trên một họ mô hình diễn giải được $G$ — thường là [[linear-regression]] thưa (khớp bằng Lasso) hoặc một [[decision-tree]] nông.<br><span class="en">$g$ ranges over an interpretable model family $G$ — typically sparse [[linear-regression]] (fit via Lasso) or a short [[decision-tree]].</span>
+- $L$ là một hàm mất mát (loss) (ví dụ sai số bình phương trung bình) đo mức độ $g$ xấp xỉ tốt các dự đoán của $\hat{f}$ trên các mẫu bị nhiễu.<br><span class="en">$L$ is a loss (e.g. mean squared error) measuring how well $g$ approximates $\hat{f}$'s predictions on the perturbed samples.</span>
+- $\pi_{\mathbf{x}}$ là một kernel đo mức độ gần, gán trọng số cho các mẫu bị nhiễu theo độ gần với $\mathbf{x}$ — các mẫu gần $\mathbf{x}$ có sức nặng lớn hơn trong việc khớp so với các mẫu ở xa.<br><span class="en">$\pi_{\mathbf{x}}$ is a proximity kernel weighting perturbed samples by closeness to $\mathbf{x}$ — samples near $\mathbf{x}$ count more toward the fit than distant ones.</span>
+- $\Omega(g)$ phạt độ phức tạp của mô hình (ví dụ, số hệ số khác không $K$).<br><span class="en">$\Omega(g)$ penalizes model complexity (e.g., the number of nonzero coefficients $K$).</span>
 
-In practice only the loss term is actually optimized — the complexity budget $K$ is fixed by the user in
-advance rather than solved for. Concretely, the **recipe** is:
+Trong thực tế, chỉ số hạng hàm mất mát thực sự được tối ưu — ngân sách độ phức tạp $K$ được người dùng cố định trước chứ không được giải ra. Cụ thể, **công thức** gồm:<br><span class="en">In practice only the loss term is actually optimized — the complexity budget $K$ is fixed by the user in advance rather than solved for. Concretely, the **recipe** is:</span>
 
-1. Select the instance of interest.
-2. Perturb the dataset around it and get the black box's predictions for the perturbed points.
-3. Weight the new samples by proximity to the instance of interest.
-4. Train a weighted, interpretable model on the perturbed-and-weighted data.
-5. Explain the prediction by reading off the local model's coefficients/rules.
+1. Chọn quan sát đang quan tâm.<br><span class="en">Select the instance of interest.</span>
+2. Làm nhiễu bộ dữ liệu quanh quan sát đó và lấy các dự đoán của hộp đen cho các điểm bị nhiễu.<br><span class="en">Perturb the dataset around it and get the black box's predictions for the perturbed points.</span>
+3. Gán trọng số cho các mẫu mới theo mức độ gần với quan sát đang quan tâm.<br><span class="en">Weight the new samples by proximity to the instance of interest.</span>
+4. Huấn luyện một mô hình diễn giải được có trọng số trên dữ liệu đã bị nhiễu và đã gán trọng số.<br><span class="en">Train a weighted, interpretable model on the perturbed-and-weighted data.</span>
+5. Giải thích dự đoán bằng cách đọc các hệ số/luật của mô hình cục bộ.<br><span class="en">Explain the prediction by reading off the local model's coefficients/rules.</span>
 
-To hit exactly $K$ nonzero features, a few strategies work: start Lasso at a high regularization $\lambda$
-(which zeroes out every coefficient) and relax $\lambda$ step by step until exactly $K$ features have nonzero
-weight; or use forward/backward stepwise selection (start from the full or empty model and greedily add/remove
-the feature that most improves fit until $K$ remain).
+Để có đúng $K$ đặc trưng (feature) khác không, có vài chiến lược khả dụng: khởi đầu Lasso với mức điều chuẩn $\lambda$ cao (làm mọi hệ số bằng không) rồi nới lỏng $\lambda$ từng bước cho đến khi đúng $K$ đặc trưng có trọng số khác không; hoặc dùng phép chọn từng bước tiến/lùi (bắt đầu từ mô hình đầy đủ hoặc rỗng và tham lam thêm/bớt đặc trưng cải thiện độ khớp nhiều nhất cho đến khi còn lại $K$ đặc trưng).<br><span class="en">To hit exactly $K$ nonzero features, a few strategies work: start Lasso at a high regularization $\lambda$ (which zeroes out every coefficient) and relax $\lambda$ step by step until exactly $K$ features have nonzero weight; or use forward/backward stepwise selection (start from the full or empty model and greedily add/remove the feature that most improves fit until $K$ remain).</span>
 
-### Perturbation strategy is domain-specific
+### Chiến lược tạo nhiễu phụ thuộc vào miền dữ liệu - <span class="en">Perturbation strategy is domain-specific</span>
 
-- **Tabular data**: perturb each feature independently by sampling from a normal distribution parameterized by
-  that feature's training-data mean and standard deviation. Crucially, samples are drawn around the *training
-  set's center of mass*, not around the instance being explained — this raises the odds that at least some
-  perturbed points get a different prediction than $\mathbf{x}$ (so LIME has something to learn from), but it's
-  also flagged as one of LIME's known weak spots.
-- **Text**: represent the document as binary present/absent features per word, and generate perturbed samples by
-  randomly deleting words.
-- **Images**: segment the image into superpixels (contiguous regions of similar color) and randomly gray out
-  (or otherwise blank) whole superpixels rather than individual pixels — perturbing single pixels wouldn't move
-  the prediction enough to learn anything.
+- **Dữ liệu dạng bảng**: làm nhiễu từng đặc trưng một cách độc lập bằng cách lấy mẫu từ một phân phối chuẩn được tham số hoá bởi trung bình và độ lệch chuẩn của đặc trưng đó trên dữ liệu huấn luyện. Điểm then chốt là các mẫu được rút quanh *tâm khối của tập huấn luyện*, chứ không phải quanh quan sát đang được giải thích — điều này làm tăng khả năng ít nhất một số điểm bị nhiễu nhận được dự đoán khác với $\mathbf{x}$ (để LIME có cái mà học), nhưng nó cũng được xem là một trong những điểm yếu đã biết của LIME.<br><span class="en">**Tabular data**: perturb each feature independently by sampling from a normal distribution parameterized by that feature's training-data mean and standard deviation. Crucially, samples are drawn around the *training set's center of mass*, not around the instance being explained — this raises the odds that at least some perturbed points get a different prediction than $\mathbf{x}$ (so LIME has something to learn from), but it's also flagged as one of LIME's known weak spots.</span>
+- **Văn bản**: biểu diễn tài liệu dưới dạng các đặc trưng nhị phân có mặt/vắng mặt cho từng từ, và tạo các mẫu bị nhiễu bằng cách xoá ngẫu nhiên các từ.<br><span class="en">**Text**: represent the document as binary present/absent features per word, and generate perturbed samples by randomly deleting words.</span>
+- **Hình ảnh**: phân đoạn hình ảnh thành các siêu điểm ảnh (superpixel – các vùng liền kề có màu tương tự) và làm xám ngẫu nhiên (hoặc xoá trắng theo cách khác) toàn bộ các siêu điểm ảnh thay vì từng điểm ảnh riêng lẻ — làm nhiễu từng điểm ảnh đơn lẻ sẽ không làm dự đoán dịch chuyển đủ để học được điều gì.<br><span class="en">**Images**: segment the image into superpixels (contiguous regions of similar color) and randomly gray out (or otherwise blank) whole superpixels rather than individual pixels — perturbing single pixels wouldn't move the prediction enough to learn anything.</span>
 
-### The kernel-width problem, spelled out
+### Vấn đề độ rộng kernel, nói rõ ra - <span class="en">The kernel-width problem, spelled out</span>
 
-LIME needs a proximity kernel to define "near $\mathbf{x}$." The reference Python implementation uses an
-**exponential smoothing kernel** on normalized data with width set to $0.75\sqrt{p}$ ($p$ = number of columns)
-— an arbitrary default with no principled derivation ("where does the 0.75 even come from?"). Kernel width
-controls the neighborhood size: narrow means only very close points influence the fit, wide means distant points
-do too. The book's own one-feature illustration shows the same instance's explanation *flipping sign* depending
-purely on kernel width — the "true" local effect at one point reads as positive, negative, or null depending on
-an arbitrary hyperparameter with no data-driven way to pick it. This gets worse in high dimensions, and it's
-unclear whether a distance metric should even treat different features' units as comparable in the first place.
+LIME cần một kernel đo mức độ gần để định nghĩa "gần $\mathbf{x}$". Bản cài đặt Python tham chiếu dùng một **kernel làm trơn dạng mũ** trên dữ liệu đã chuẩn hoá với độ rộng đặt bằng $0.75\sqrt{p}$ ($p$ = số cột) — một giá trị mặc định tuỳ tiện không có cơ sở suy dẫn chặt chẽ ("con số 0.75 rốt cuộc từ đâu mà ra?"). Độ rộng kernel kiểm soát kích thước lân cận (neighborhood): hẹp nghĩa là chỉ những điểm rất gần mới ảnh hưởng đến việc khớp, rộng nghĩa là cả những điểm ở xa cũng ảnh hưởng. Chính minh hoạ một đặc trưng của sách cho thấy lời giải thích của cùng một quan sát *đổi dấu* chỉ tuỳ vào độ rộng kernel — tác động cục bộ "thật" tại một điểm có thể được đọc là dương, âm hoặc bằng không tuỳ vào một siêu tham số (hyperparameter) tuỳ tiện mà không có cách nào dựa trên dữ liệu để chọn. Điều này còn tệ hơn trong không gian nhiều chiều, và ngay từ đầu cũng không rõ liệu một thước đo khoảng cách có nên coi đơn vị của các đặc trưng khác nhau là so sánh được hay không.<br><span class="en">LIME needs a proximity kernel to define "near $\mathbf{x}$." The reference Python implementation uses an **exponential smoothing kernel** on normalized data with width set to $0.75\sqrt{p}$ ($p$ = number of columns) — an arbitrary default with no principled derivation ("where does the 0.75 even come from?"). Kernel width controls the neighborhood size: narrow means only very close points influence the fit, wide means distant points do too. The book's own one-feature illustration shows the same instance's explanation *flipping sign* depending purely on kernel width — the "true" local effect at one point reads as positive, negative, or null depending on an arbitrary hyperparameter with no data-driven way to pick it. This gets worse in high dimensions, and it's unclear whether a distance metric should even treat different features' units as comparable in the first place.</span>
 
-## Worked examples from the book
+## Các ví dụ minh hoạ từ sách - <span class="en">Worked examples from the book</span>
 
-- **Tabular — penguin classification**: a random forest predicting P(female) explained with $K=2$ features for
-  two instances shows that longer bill length and higher body mass are both associated with *lower* P(female) —
-  a short, legible, per-instance story.
-- **Text — YouTube comment spam**: a deep decision tree classifies 1,956 YouTube comments as spam/not-spam.
-  Perturbing one comment by deleting words (e.g. "Christmas Song visit my ;)" from a 7-word original) yields a
-  small dataset of word-subsets, each weighted by $1 - (\text{words removed}/\text{total words})$ — e.g. removing
-  1 of 7 words gives weight $1-1/7=0.86$. Fitting the weighted local model on these variations surfaces that the
-  word "channel!" alone carries a large positive weight toward the spam class, while a legitimate comment gets
-  zero nonzero weights (removing any word never flips its predicted class).
-- **Image — Inception V3 on a bowl of bread**: the top prediction is "Bagel" (P=0.77), then "Strawberry"
-  (P=0.04). LIME's superpixel explanation highlights in green the image regions that push toward each label and
-  in red the regions that push away — plausible for "Bagel" even though the model is factually wrong (there's no
-  hole in the bread).
+- **Dạng bảng — phân loại chim cánh cụt**: một rừng ngẫu nhiên (random forest) dự đoán P(female), được giải thích với $K=2$ đặc trưng cho hai quan sát, cho thấy chiều dài mỏ lớn hơn và khối lượng cơ thể cao hơn đều gắn với P(female) *thấp hơn* — một câu chuyện ngắn, dễ đọc cho từng quan sát.<br><span class="en">**Tabular — penguin classification**: a random forest predicting P(female) explained with $K=2$ features for two instances shows that longer bill length and higher body mass are both associated with *lower* P(female) — a short, legible, per-instance story.</span>
+- **Văn bản — spam trong bình luận YouTube**: một cây quyết định sâu phân loại 1,956 bình luận YouTube thành spam/không spam. Làm nhiễu một bình luận bằng cách xoá từ (ví dụ "Christmas Song visit my ;)" từ một bản gốc 7 từ) tạo ra một bộ dữ liệu nhỏ gồm các tập con từ, mỗi tập con có trọng số $1 - (\text{words removed}/\text{total words})$ — ví dụ, xoá 1 trong 7 từ cho trọng số $1-1/7=0.86$. Khớp mô hình cục bộ có trọng số trên các biến thể này cho thấy riêng từ "channel!" đã mang một trọng số dương lớn hướng về lớp spam, trong khi một bình luận hợp lệ không có trọng số khác không nào (xoá bất kỳ từ nào cũng không bao giờ làm đổi lớp dự đoán của nó).<br><span class="en">**Text — YouTube comment spam**: a deep decision tree classifies 1,956 YouTube comments as spam/not-spam. Perturbing one comment by deleting words (e.g. "Christmas Song visit my ;)" from a 7-word original) yields a small dataset of word-subsets, each weighted by $1 - (\text{words removed}/\text{total words})$ — e.g. removing 1 of 7 words gives weight $1-1/7=0.86$. Fitting the weighted local model on these variations surfaces that the word "channel!" alone carries a large positive weight toward the spam class, while a legitimate comment gets zero nonzero weights (removing any word never flips its predicted class).</span>
+- **Hình ảnh — Inception V3 trên một bát bánh mì**: dự đoán đứng đầu là "Bagel" (P=0.77), tiếp theo là "Strawberry" (P=0.04). Lời giải thích theo siêu điểm ảnh của LIME tô xanh lá những vùng ảnh đẩy về phía mỗi nhãn và tô đỏ những vùng đẩy ra xa — hợp lý cho "Bagel" dù mô hình thực tế đã sai (bánh mì không có lỗ).<br><span class="en">**Image — Inception V3 on a bowl of bread**: the top prediction is "Bagel" (P=0.77), then "Strawberry" (P=0.04). LIME's superpixel explanation highlights in green the image regions that push toward each label and in red the regions that push away — plausible for "Bagel" even though the model is factually wrong (there's no hole in the bread).</span>
 
-## Strengths
+## Điểm mạnh - <span class="en">Strengths</span>
 
-- **Model- and representation-swappable**: the same surrogate style (e.g., a short decision tree) can explain
-  an SVM today and an XGBoost model tomorrow without changing how the explanation is consumed by its audience.
-- **Benefits from decades of interpretable-model literature** — training and interpreting Lasso/short trees is
-  well understood, so LIME inherits that maturity rather than reinventing it.
-- **Selective, contrastive-looking explanations** (few nonzero coefficients) line up with the "good
-  explanation" checklist from [[interpretability]] (short, selective).
-- **Works across tabular, text, and image data** — one of the few methods spanning all three.
-- **Easy to use** in practice, with mature `lime` packages in both Python and R.
-- **Can use features the model itself never trained on**, provided a mapping exists — e.g. explaining a
-  regression model trained on PCA components in terms of the original, human-legible survey questions.
+- **Có thể hoán đổi mô hình và cách biểu diễn**: cùng một kiểu mô hình thay thế (ví dụ, một cây quyết định nông) có thể giải thích một SVM hôm nay và một mô hình XGBoost ngày mai mà không làm thay đổi cách khán giả tiếp nhận lời giải thích.<br><span class="en">**Model- and representation-swappable**: the same surrogate style (e.g., a short decision tree) can explain an SVM today and an XGBoost model tomorrow without changing how the explanation is consumed by its audience.</span>
+- **Được hưởng lợi từ hàng thập kỷ tài liệu về mô hình diễn giải được** — việc huấn luyện và diễn giải Lasso/cây nông đã được hiểu rõ, nên LIME kế thừa sự trưởng thành đó thay vì phải phát minh lại.<br><span class="en">**Benefits from decades of interpretable-model literature** — training and interpreting Lasso/short trees is well understood, so LIME inherits that maturity rather than reinventing it.</span>
+- **Các lời giải thích có chọn lọc, mang dáng dấp đối chiếu** (ít hệ số khác không) khớp với danh sách tiêu chí "lời giải thích tốt" từ [[interpretability]] (ngắn gọn, có chọn lọc).<br><span class="en">**Selective, contrastive-looking explanations** (few nonzero coefficients) line up with the "good explanation" checklist from [[interpretability]] (short, selective).</span>
+- **Hoạt động được cho dữ liệu dạng bảng, văn bản và hình ảnh** — một trong số ít phương pháp bao quát cả ba.<br><span class="en">**Works across tabular, text, and image data** — one of the few methods spanning all three.</span>
+- **Dễ sử dụng** trong thực tế, với các gói `lime` hoàn thiện ở cả Python và R.<br><span class="en">**Easy to use** in practice, with mature `lime` packages in both Python and R.</span>
+- **Có thể dùng các đặc trưng mà bản thân mô hình chưa bao giờ được huấn luyện trên đó**, miễn là tồn tại một phép ánh xạ — ví dụ, giải thích một mô hình hồi quy được huấn luyện trên các thành phần PCA theo các câu hỏi khảo sát gốc mà con người đọc hiểu được.<br><span class="en">**Can use features the model itself never trained on**, provided a mapping exists — e.g. explaining a regression model trained on PCA components in terms of the original, human-legible survey questions.</span>
 
-## Limitations
+## Hạn chế - <span class="en">Limitations</span>
 
-- **Neighborhood definition is unsolved** — the kernel-width problem above. Molnar calls this LIME's single
-  biggest practical problem and recommends only using LIME "with great care," trying multiple kernel settings
-  per application and sanity-checking by eye each time.
-- **Sampling ignores feature correlation** (independent per-feature Gaussian sampling), producing perturbed
-  points that can be unlikely or physically nonsensical combinations.
-- **Complexity $K$ must be fixed in advance** — a minor complaint on its own, but it's really the user being
-  forced to hand-pick the fidelity/sparsity trade-off rather than the method resolving it.
-- **Instability**: Alvarez-Melis & Jaakkola (2018) show that two very close instances can get markedly
-  different explanations in simulation; Molnar reports the same in practice — repeating the sampling step alone
-  can change the output. Instability undermines trust in any single explanation.
-- **No fairness/completeness guarantee** — unlike [[shapley-values]], LIME doesn't guarantee the prediction is
-  fully and fairly distributed among features; there's no axiomatic theory for why the local-linear assumption
-  should hold, only an empirically-tuned local-fidelity score.
-- **Can be gamed**: Slack et al. (2020) show LIME explanations can be manipulated by an adversarial data
-  scientist to hide a biased model — the same critique applies to [[shap]].
-- Molnar's summary verdict: local surrogate models are promising but still "in the development phase," with
-  real open problems before they can be safely relied on.
+- **Việc định nghĩa lân cận chưa được giải quyết** — chính là vấn đề độ rộng kernel ở trên. Molnar gọi đây là vấn đề thực tiễn lớn nhất của LIME và khuyến nghị chỉ dùng LIME "hết sức cẩn trọng", thử nhiều thiết lập kernel cho mỗi ứng dụng và mỗi lần đều kiểm tra lại bằng mắt.<br><span class="en">**Neighborhood definition is unsolved** — the kernel-width problem above. Molnar calls this LIME's single biggest practical problem and recommends only using LIME "with great care," trying multiple kernel settings per application and sanity-checking by eye each time.</span>
+- **Việc lấy mẫu bỏ qua tương quan (correlation) giữa các đặc trưng** (lấy mẫu Gauss độc lập cho từng đặc trưng), tạo ra các điểm bị nhiễu có thể là những tổ hợp khó xảy ra hoặc vô nghĩa về mặt vật lý.<br><span class="en">**Sampling ignores feature correlation** (independent per-feature Gaussian sampling), producing perturbed points that can be unlikely or physically nonsensical combinations.</span>
+- **Độ phức tạp $K$ phải được cố định trước** — tự nó chỉ là một phàn nàn nhỏ, nhưng thực chất là người dùng bị buộc phải tự tay chọn sự đánh đổi giữa độ trung thực và tính thưa (sparsity) thay vì phương pháp giải quyết điều đó.<br><span class="en">**Complexity $K$ must be fixed in advance** — a minor complaint on its own, but it's really the user being forced to hand-pick the fidelity/sparsity trade-off rather than the method resolving it.</span>
+- **Thiếu ổn định (instability)**: Alvarez-Melis & Jaakkola (2018) chỉ ra rằng hai quan sát rất gần nhau có thể nhận các lời giải thích khác biệt rõ rệt trong mô phỏng; Molnar cũng ghi nhận điều tương tự trong thực tế — chỉ riêng việc lặp lại bước lấy mẫu đã có thể làm thay đổi đầu ra. Sự thiếu ổn định làm suy giảm niềm tin vào bất kỳ lời giải thích đơn lẻ nào.<br><span class="en">**Instability**: Alvarez-Melis & Jaakkola (2018) show that two very close instances can get markedly different explanations in simulation; Molnar reports the same in practice — repeating the sampling step alone can change the output. Instability undermines trust in any single explanation.</span>
+- **Không có bảo đảm về công bằng/tính đầy đủ** — khác với [[shapley-values]], LIME không bảo đảm rằng dự đoán được phân chia đầy đủ và công bằng giữa các đặc trưng; không có lý thuyết tiên đề nào giải thích vì sao giả định tuyến tính cục bộ phải đúng, chỉ có một điểm số độ trung thực cục bộ được tinh chỉnh theo kinh nghiệm.<br><span class="en">**No fairness/completeness guarantee** — unlike [[shapley-values]], LIME doesn't guarantee the prediction is fully and fairly distributed among features; there's no axiomatic theory for why the local-linear assumption should hold, only an empirically-tuned local-fidelity score.</span>
+- **Có thể bị lợi dụng**: Slack et al. (2020) chỉ ra rằng các lời giải thích LIME có thể bị một nhà khoa học dữ liệu có ý đồ thao túng để che giấu một mô hình thiên lệch — chỉ trích tương tự cũng áp dụng cho [[shap]].<br><span class="en">**Can be gamed**: Slack et al. (2020) show LIME explanations can be manipulated by an adversarial data scientist to hide a biased model — the same critique applies to [[shap]].</span>
+- Đánh giá tổng kết của Molnar: mô hình thay thế cục bộ rất hứa hẹn nhưng vẫn "đang trong giai đoạn phát triển", với những vấn đề mở thực sự cần giải quyết trước khi có thể tin cậy chúng một cách an toàn.<br><span class="en">Molnar's summary verdict: local surrogate models are promising but still "in the development phase," with real open problems before they can be safely relied on.</span>
 
-## LIME vs. Shapley values / SHAP, and vs. Anchors
+## LIME so với giá trị Shapley / SHAP, và so với Anchors - <span class="en">LIME vs. Shapley values / SHAP, and vs. Anchors</span>
 
-LIME and [[shapley-values]]/[[shap]] are both **additive local feature-attribution** methods (a weighted sum of
-per-feature contributions), but only Shapley values carry a game-theoretic guarantee
-([[shapley-axioms|Efficiency, Symmetry, Dummy, Additivity]]) that the attributions fairly and completely sum to
-the prediction gap — LIME's local-linear fit has no such guarantee, only an empirically-tuned
-fidelity/[[sparsity]] trade-off. Concretely: swap LIME's proximity-kernel weighting for the specific **SHAP
-kernel** inside LIME's own weighted-regression procedure, and it recovers Shapley values exactly — see [[shap]]
-for that construction in full.
+LIME và [[shapley-values]]/[[shap]] đều là các phương pháp **phân bổ đặc trưng cục bộ dạng cộng tính** (tổng có trọng số của các đóng góp theo từng đặc trưng), nhưng chỉ giá trị Shapley mới mang một bảo đảm của lý thuyết trò chơi ([[shapley-axioms|Efficiency, Symmetry, Dummy, Additivity]]) rằng các phân bổ cộng lại một cách công bằng và đầy đủ bằng khoảng chênh lệch của dự đoán — phép khớp tuyến tính cục bộ của LIME không có bảo đảm đó, chỉ có một sự đánh đổi giữa độ trung thực và [[sparsity]] được tinh chỉnh theo kinh nghiệm. Cụ thể: thay cách gán trọng số bằng kernel đo mức độ gần của LIME bằng **kernel SHAP** đặc thù ngay trong quy trình hồi quy có trọng số của chính LIME, ta thu lại chính xác các giá trị Shapley — xem [[shap]] để biết đầy đủ cách xây dựng này.<br><span class="en">LIME and [[shapley-values]]/[[shap]] are both **additive local feature-attribution** methods (a weighted sum of per-feature contributions), but only Shapley values carry a game-theoretic guarantee ([[shapley-axioms|Efficiency, Symmetry, Dummy, Additivity]]) that the attributions fairly and completely sum to the prediction gap — LIME's local-linear fit has no such guarantee, only an empirically-tuned fidelity/[[sparsity]] trade-off. Concretely: swap LIME's proximity-kernel weighting for the specific **SHAP kernel** inside LIME's own weighted-regression procedure, and it recovers Shapley values exactly — see [[shap]] for that construction in full.</span>
 
-[[anchors]] comes from the same research group (Ribeiro, Singh & Guestrin) as a direct successor: instead of a
-linear surrogate, it returns an IF-THEN rule with an explicit validity scope (coverage), trading LIME's
-continuous per-feature weights for a discrete, scoped guarantee that is faithful by design rather than by hope.
+[[anchors]] đến từ cùng nhóm nghiên cứu (Ribeiro, Singh & Guestrin) như một phương pháp kế nhiệm trực tiếp: thay vì một mô hình thay thế tuyến tính, nó trả về một luật IF-THEN với phạm vi hiệu lực tường minh (độ bao phủ – coverage), đánh đổi các trọng số liên tục theo từng đặc trưng của LIME lấy một bảo đảm rời rạc, có phạm vi, trung thực ngay từ thiết kế thay vì nhờ hy vọng.<br><span class="en">[[anchors]] comes from the same research group (Ribeiro, Singh & Guestrin) as a direct successor: instead of a linear surrogate, it returns an IF-THEN rule with an explicit validity scope (coverage), trading LIME's continuous per-feature weights for a discrete, scoped guarantee that is faithful by design rather than by hope.</span>
 
-LIME is a **local** surrogate; the book's [[surrogate-models]] chapter covers the **global** version of the same
-idea (approximate the whole model, not one neighborhood).
+LIME là một mô hình thay thế **cục bộ**; chương [[surrogate-models]] của sách trình bày phiên bản **toàn cục** của cùng ý tưởng này (xấp xỉ toàn bộ mô hình, không phải một lân cận).<br><span class="en">LIME is a **local** surrogate; the book's [[surrogate-models]] chapter covers the **global** version of the same idea (approximate the whole model, not one neighborhood).</span>
 
-## Related
+## Liên quan - <span class="en">Related</span>
 
-- [[shapley-values]] / [[shap]] — the axiomatically-grounded alternative attribution method, contrasted above
-- [[anchors]] — same authors, rule-based rather than linear-surrogate explanations
-- [[surrogate-models]] — the global counterpart to this local surrogate technique
-- [[counterfactual-explanations]] — praised in that chapter as *not* suffering from LIME's extrapolation-danger
-  because it only reports real model predictions, not a fitted local approximation
-- [[interpretability]], [[fidelity]] — the human-friendly-explanation and truthfulness criteria LIME explicitly
-  trades off against each other
-- [[sparsity]], [[shapley-axioms]] — the two concepts LIME's own trade-offs are contrasted against above
-- [[decision-tree]], [[linear-regression]] — the two most common surrogate model families LIME fits
-- [[saliency-maps]], [[influential-instances]] — other local/instance-level explanation families for the
-  neural-network case (pixel attribution and training-data attribution, respectively) that get compared against
-  LIME on their own pages
+- [[shapley-values]] / [[shap]] — phương pháp phân bổ thay thế có nền tảng tiên đề, đã được đối chiếu ở trên<br><span class="en">[[shapley-values]] / [[shap]] — the axiomatically-grounded alternative attribution method, contrasted above</span>
+- [[anchors]] — cùng tác giả, lời giải thích dựa trên luật thay vì mô hình thay thế tuyến tính<br><span class="en">[[anchors]] — same authors, rule-based rather than linear-surrogate explanations</span>
+- [[surrogate-models]] — phiên bản toàn cục tương ứng với kỹ thuật mô hình thay thế cục bộ này<br><span class="en">[[surrogate-models]] — the global counterpart to this local surrogate technique</span>
+- [[counterfactual-explanations]] — được khen ngợi trong chương đó là *không* mắc phải nguy cơ ngoại suy như LIME vì nó chỉ báo cáo các dự đoán thật của mô hình, không phải một xấp xỉ cục bộ được khớp<br><span class="en">[[counterfactual-explanations]] — praised in that chapter as *not* suffering from LIME's extrapolation-danger because it only reports real model predictions, not a fitted local approximation</span>
+- [[interpretability]], [[fidelity]] — các tiêu chí về lời giải thích thân thiện với con người và tính trung thực mà LIME đánh đổi tường minh với nhau<br><span class="en">[[interpretability]], [[fidelity]] — the human-friendly-explanation and truthfulness criteria LIME explicitly trades off against each other</span>
+- [[sparsity]], [[shapley-axioms]] — hai khái niệm mà các sự đánh đổi của LIME được đối chiếu ở trên<br><span class="en">[[sparsity]], [[shapley-axioms]] — the two concepts LIME's own trade-offs are contrasted against above</span>
+- [[decision-tree]], [[linear-regression]] — hai họ mô hình thay thế phổ biến nhất mà LIME khớp<br><span class="en">[[decision-tree]], [[linear-regression]] — the two most common surrogate model families LIME fits</span>
+- [[saliency-maps]], [[influential-instances]] — các họ lời giải thích cục bộ/ở mức quan sát khác cho trường hợp mạng nơ-ron (lần lượt là phân bổ điểm ảnh và phân bổ theo dữ liệu huấn luyện), được so sánh với LIME trên các trang riêng của chúng<br><span class="en">[[saliency-maps]], [[influential-instances]] — other local/instance-level explanation families for the neural-network case (pixel attribution and training-data attribution, respectively) that get compared against LIME on their own pages</span>

@@ -10,7 +10,7 @@ lang: vi
 
 # Giới thiệu - <span class="en">Introduction</span>
 
-Nguồn: Chương 1 của sách ([bản gốc lưu trữ](https://christophm.github.io/interpretable-ml-book/intro.html), [bản gốc trực tuyến](https://christophm.github.io/interpretable-ml-book/intro.html))<br><span class="en">Source: Ch. 1 of the book ([raw](https://christophm.github.io/interpretable-ml-book/intro.html), [original](https://christophm.github.io/interpretable-ml-book/intro.html))</span>
+Nguồn: Chương 1 của sách ([bản gốc lưu trữ](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch01), [bản gốc trực tuyến](https://christophm.github.io/interpretable-ml-book/intro.html))<br><span class="en">Source: Ch. 1 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch01), [original](https://christophm.github.io/interpretable-ml-book/intro.html))</span>
 
 ## Vấn đề Clever Hans - <span class="en">The Clever Hans problem</span>
 

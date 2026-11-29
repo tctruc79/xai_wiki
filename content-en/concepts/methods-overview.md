@@ -10,7 +10,7 @@ updated: 2026-07-23
 
 # Methods Overview
 
-Source: Ch. 4 of the book ([raw](https://christophm.github.io/interpretable-ml-book/overview.html), [original](https://christophm.github.io/interpretable-ml-book/overview.html))
+Source: Ch. 4 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch04), [original](https://christophm.github.io/interpretable-ml-book/overview.html))
 
 This chapter is the map referenced in [[introduction]] — the taxonomy every method chapter in the book (and
 every `wiki/methods/` page) slots into. The top-level split:

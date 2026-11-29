@@ -1,179 +1,107 @@
 ---
-title: Scoped Rules (Anchors)
+title: "Luật có phạm vi (Scoped Rules) (Anchors)"
 category: methods
 subcategory: local-agnostic
 chapter: 16
 status: fleshed-out
 tags: [rule-based, local-explanation, coverage, multi-armed-bandit]
 updated: 2026-07-23
+lang: vi
 ---
 
+# Luật có phạm vi (Scoped Rules) (Anchors) - <span class="en">Scoped Rules (Anchors)</span>
 
-# Scoped Rules (Anchors)
+Nguồn: Ch. 16 của sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch16), [bản gốc](https://christophm.github.io/interpretable-ml-book/anchors.html))<br><span class="en">Source: Ch. 16 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch16), [original](https://christophm.github.io/interpretable-ml-book/anchors.html))</span>
 
-Source: Ch. 16 of the book ([raw](https://christophm.github.io/interpretable-ml-book/anchors.html), [original](https://christophm.github.io/interpretable-ml-book/anchors.html))
+## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 
-## Core idea
+Neo (anchor) (Ribeiro, Singh & Guestrin 2018 — cùng nhóm tác giả với [[lime]]) giải thích một dự đoán (prediction) bằng một luật IF-THEN **"neo"** nó lại: chừng nào các điều kiện của luật còn đúng, việc thay đổi bất kỳ đặc trưng (feature) *nào khác* cũng không nên làm thay đổi dự đoán. Giống như LIME, anchors *dựa trên nhiễu (perturbation)* — nó thăm dò mô hình bằng các biến thể của quan sát (instance) thay vì xem xét cấu trúc bên trong, nên hoàn toàn độc lập với mô hình (model-agnostic). Nhưng thay vì mô hình thay thế (surrogate) tuyến tính liên tục của LIME, lời giải thích (explanation) ở đây là một luật rời rạc, con người đọc được, với một **phạm vi** tường minh — chính xác là những quan sát nào khác, kể cả những quan sát có thể chưa thấy, mà nó cũng áp dụng — giúp nó có thể tái sử dụng theo cách mà một trọng số tuyến tính cho từng quan sát không làm được. Sách trực quan hoá trực tiếp sự khác biệt này: với cùng một không gian nhiễu, LIME vẽ bất kỳ ranh giới tuyến tính nào khớp tốt nhất cục bộ mà không có tín hiệu nào cho biết ranh giới đó đáng tin đến mức nào, trong khi anchors xây dựng một vùng có ranh giới *được điều chỉnh theo hành vi thực tế của mô hình* và được nêu rõ — neo "trung thực ngay từ thiết kế", còn LIME trung thực nhờ hy vọng.<br><span class="en">Anchors (Ribeiro, Singh & Guestrin 2018 — the same authors as [[lime]]) explain one prediction with an IF-THEN rule that **"anchors"** it: as long as the rule's conditions hold, changing any *other* feature shouldn't change the prediction. Like LIME, anchors is *perturbation-based* — it probes the model with variations of the instance rather than inspecting internals, so it stays fully model-agnostic. But instead of LIME's continuous linear surrogate, the explanation is a discrete, human-readable rule with an explicit **scope** — precisely which other, possibly unseen, instances it also applies to — making it reusable in a way a per-instance linear weight isn't. The book visualizes this difference directly: given the same perturbation space, LIME draws whatever linear boundary best fits locally with no signal of how trustworthy that boundary is, while anchors constructs a region whose boundary is *adapted to the model's actual behavior* and stated explicitly — anchors are "faithful by design," LIME is faithful by hope.</span>
 
-Anchors (Ribeiro, Singh & Guestrin 2018 — the same authors as [[lime]]) explain one prediction with an IF-THEN
-rule that **"anchors"** it: as long as the rule's conditions hold, changing any *other* feature shouldn't
-change the prediction. Like LIME, anchors is *perturbation-based* — it probes the model with variations of the
-instance rather than inspecting internals, so it stays fully model-agnostic. But instead of LIME's continuous
-linear surrogate, the explanation is a discrete, human-readable rule with an explicit **scope** — precisely
-which other, possibly unseen, instances it also applies to — making it reusable in a way a per-instance linear
-weight isn't. The book visualizes this difference directly: given the same perturbation space, LIME draws
-whatever linear boundary best fits locally with no signal of how trustworthy that boundary is, while anchors
-constructs a region whose boundary is *adapted to the model's actual behavior* and stated explicitly — anchors
-are "faithful by design," LIME is faithful by hope.
+**Ví dụ minh hoạ (sống sót trên tàu Titanic)**: với một hành khách nữ 20 tuổi, hạng nhất, có vé \$300 (kết quả thực tế: sống sót), anchors có thể trả về:<br><span class="en">**Worked example (Titanic survival)**: for a 20-year-old female, first-class passenger with a \$300 ticket (actual outcome: survived), anchors might return:</span>
 
-**Worked example (Titanic survival)**: for a 20-year-old female, first-class passenger with a $300 ticket
-(actual outcome: survived), anchors might return:
+> NẾU `Sex = female` VÀ `Class = first` THÌ DỰ ĐOÁN `Survived = true` VỚI ĐỘ CHÍNH XÁC 97% VÀ ĐỘ BAO PHỦ 15%<br><span class="en">IF `Sex = female` AND `Class = first` THEN PREDICT `Survived = true` WITH PRECISION 97% AND COVERAGE 15%</span>
 
-> IF `Sex = female` AND `Class = first` THEN PREDICT `Survived = true` WITH PRECISION 97% AND COVERAGE 15%
+Điều này cho bạn biết mô hình thực sự dựa vào những thuộc tính nào (giới tính và hạng vé), luật đáng tin cậy đến mức nào (97% số lân cận (neighbor) khớp với luật nhận cùng dự đoán), và phạm vi áp dụng của nó rộng đến đâu (15% không gian nhiễu).<br><span class="en">This tells you which attributes the model actually leaned on (sex and class), how trustworthy the rule is (97% of matching neighbors get the same prediction), and how broadly it applies (15% of the perturbation space).</span>
 
-This tells you which attributes the model actually leaned on (sex and class), how trustworthy the rule is
-(97% of matching neighbors get the same prediction), and how broadly it applies (15% of the perturbation
-space).
+## Cơ chế - <span class="en">Mechanics</span>
 
-## Mechanics
-
-An anchor $A$ is a set of feature predicates. Formally, for a precision threshold $\tau$:
+Một neo $A$ là một tập hợp các vị từ đặc trưng. Một cách hình thức, với ngưỡng độ chính xác (precision) $\tau$:<br><span class="en">An anchor $A$ is a set of feature predicates. Formally, for a precision threshold $\tau$:</span>
 
 $$
 \mathbb{E}_{\mathcal{D}_\mathbf{x}(\mathbf{z}|A)}\big[\mathbb{1}_{\hat{f}(\mathbf{x})=\hat{f}(\mathbf{z})}\big] \geq \tau,\quad A(\mathbf{x})=1
 $$
 
-In words: given instance $\mathbf{x}$, find a rule $A$ that applies to $\mathbf{x}$ ($A(\mathbf{x})=1$) such
-that, among neighbors $\mathbf{z}$ drawn from the perturbation distribution *conditional on also satisfying
-$A$*, at least a $\tau$ fraction get the same prediction as $\mathbf{x}$ does.
+Diễn đạt bằng lời: cho quan sát $\mathbf{x}$, tìm một luật $A$ áp dụng cho $\mathbf{x}$ ($A(\mathbf{x})=1$) sao cho, trong số các lân cận $\mathbf{z}$ được rút từ phân phối nhiễu *với điều kiện cũng thoả mãn $A$*, ít nhất một tỷ lệ $\tau$ nhận cùng dự đoán như $\mathbf{x}$.<br><span class="en">In words: given instance $\mathbf{x}$, find a rule $A$ that applies to $\mathbf{x}$ ($A(\mathbf{x})=1$) such that, among neighbors $\mathbf{z}$ drawn from the perturbation distribution *conditional on also satisfying $A$*, at least a $\tau$ fraction get the same prediction as $\mathbf{x}$ does.</span>
 
-**Why exact evaluation is infeasible, and the probabilistic fix.** Evaluating the expectation above exactly
-would require checking every neighbor $\mathbf{z}$ satisfying $A$ — infeasible in continuous or large input
-spaces. Anchors instead uses a **probabilistic relaxation** with confidence parameter $\delta$:
+**Vì sao không thể đánh giá chính xác, và cách khắc phục bằng xác suất.** Đánh giá chính xác kỳ vọng ở trên sẽ đòi hỏi kiểm tra mọi lân cận $\mathbf{z}$ thoả mãn $A$ — điều bất khả thi trong không gian đầu vào liên tục hoặc lớn. Thay vào đó, anchors dùng một **nới lỏng xác suất** với tham số độ tin cậy $\delta$:<br><span class="en">**Why exact evaluation is infeasible, and the probabilistic fix.** Evaluating the expectation above exactly would require checking every neighbor $\mathbf{z}$ satisfying $A$ — infeasible in continuous or large input spaces. Anchors instead uses a **probabilistic relaxation** with confidence parameter $\delta$:</span>
 
 $$
 \mathbb{P}(prec(A) \geq \tau) \geq 1-\delta, \qquad prec(A) = \mathbb{E}_{\mathcal{D}_\mathbf{x}(\mathbf{z}|A)}\big[\mathbb{1}_{\hat{f}(\mathbf{x})=\hat{f}(\mathbf{z})}\big]
 $$
 
-samples are drawn until there's statistical confidence $1-\delta$ that the precision estimate clears $\tau$.
+các mẫu được rút cho đến khi có độ tin cậy thống kê $1-\delta$ rằng ước lượng độ chính xác vượt qua $\tau$.<br><span class="en">samples are drawn until there's statistical confidence $1-\delta$ that the precision estimate clears $\tau$.</span>
 
-**Coverage** is then defined as the anchor's probability of applying at all, over the whole perturbation
-distribution: $cov(A) = \mathbb{E}_{\mathcal{D}(\mathbf{x})}[A(\mathbf{z})]$. Combining precision and coverage
-gives the anchor's actual optimization target — **among all rules clearing the precision bar, find the one
-with maximum coverage**:
+**Độ bao phủ (coverage)** sau đó được định nghĩa là xác suất để neo áp dụng được, trên toàn bộ phân phối nhiễu: $cov(A) = \mathbb{E}_{\mathcal{D}(\mathbf{x})}[A(\mathbf{z})]$. Kết hợp độ chính xác và độ bao phủ cho ra mục tiêu tối ưu thực sự của neo — **trong số tất cả các luật vượt ngưỡng độ chính xác, tìm luật có độ bao phủ lớn nhất**:<br><span class="en">**Coverage** is then defined as the anchor's probability of applying at all, over the whole perturbation distribution: $cov(A) = \mathbb{E}_{\mathcal{D}(\mathbf{x})}[A(\mathbf{z})]$. Combining precision and coverage gives the anchor's actual optimization target — **among all rules clearing the precision bar, find the one with maximum coverage**:</span>
 
 $$
 \underset{A \text{ s.t. } \mathbb{P}(prec(A)\geq\tau)\geq 1-\delta}{\arg\max}\; cov(A)
 $$
 
-More predicates in a rule → higher precision but lower coverage (a rule that pins every feature to $\mathbf{x}$'s
-exact values trivially reaches precision 1, but its "neighbors" are just copies of $\mathbf{x}$, so it covers
-almost nothing) — an explicit **precision/coverage trade-off** that must be tuned by hand via $\tau$.
+Càng nhiều vị từ trong một luật → độ chính xác càng cao nhưng độ bao phủ càng thấp (một luật cố định mọi đặc trưng theo đúng giá trị của $\mathbf{x}$ hiển nhiên đạt độ chính xác 1, nhưng các "lân cận" của nó chỉ là các bản sao của $\mathbf{x}$, nên nó gần như không bao phủ gì) — một **sự đánh đổi giữa độ chính xác và độ bao phủ** tường minh phải được điều chỉnh thủ công thông qua $\tau$.<br><span class="en">More predicates in a rule → higher precision but lower coverage (a rule that pins every feature to $\mathbf{x}$'s exact values trivially reaches precision 1, but its "neighbors" are just copies of $\mathbf{x}$, so it covers almost nothing) — an explicit **precision/coverage trade-off** that must be tuned by hand via $\tau$.</span>
 
-### The search: four components assembled into a beam search
+### Quá trình tìm kiếm: bốn thành phần ghép lại thành một phép tìm kiếm chùm (beam search) - <span class="en">The search: four components assembled into a beam search</span>
 
-1. **Candidate generation** — round 1 creates one candidate rule per feature (a single predicate each); every
-   later round extends each surviving candidate by one additional, not-yet-used predicate.
-2. **Best-candidate identification** — a pure-exploration **multi-armed bandit** (KL-LUCB, Kaufmann &
-   Kalyanakrishnan 2013) treats each candidate rule as a slot-machine "arm": pulling an arm means sampling more
-   perturbations matching that rule and observing whether the model's prediction matches $\mathbf{x}$'s. The
-   bandit adaptively decides which candidates deserve more samples, minimizing total model calls while still
-   converging on accurate precision estimates. This reinforcement-learning flavor — sequential,
-   budget-aware exploration rather than one-shot regression — is what structurally distinguishes anchors from
-   LIME's simpler weighted-regression fit.
-3. **Candidate precision validation** — draws additional samples for any candidate whose precision estimate
-   isn't yet statistically confident enough relative to $\tau$.
-4. **Modified beam search** — a breadth-first variant that carries the $B$ best candidates ($B$ = beam width)
-   from each round into the next, generating longer rules from them. Since each feature can enter a rule at
-   most once, the search runs at most $p$ rounds (one per feature). A larger $B$ makes the search less likely to
-   get stuck in a local optimum, at the cost of more model calls.
+1. **Sinh ứng viên** — vòng 1 tạo một luật ứng viên cho mỗi đặc trưng (mỗi luật một vị từ); mỗi vòng sau mở rộng mỗi ứng viên còn trụ lại thêm một vị từ chưa được dùng.<br><span class="en">**Candidate generation** — round 1 creates one candidate rule per feature (a single predicate each); every later round extends each surviving candidate by one additional, not-yet-used predicate.</span>
+2. **Xác định ứng viên tốt nhất** — một **bài toán máy đánh bạc nhiều tay (multi-armed bandit)** thuần khám phá (KL-LUCB, Kaufmann & Kalyanakrishnan 2013) coi mỗi luật ứng viên như một "tay" của máy đánh bạc: kéo một tay nghĩa là lấy mẫu thêm các nhiễu khớp với luật đó và quan sát xem dự đoán của mô hình có khớp với dự đoán cho $\mathbf{x}$ hay không. Bandit quyết định một cách thích nghi những ứng viên nào đáng được lấy thêm mẫu, giảm thiểu tổng số lần gọi mô hình trong khi vẫn hội tụ về các ước lượng độ chính xác chính xác. Chính màu sắc học tăng cường này — khám phá tuần tự, có tính đến ngân sách thay vì hồi quy một lần — là điều phân biệt về mặt cấu trúc anchors với phép khớp hồi quy có trọng số đơn giản hơn của LIME.<br><span class="en">**Best-candidate identification** — a pure-exploration **multi-armed bandit** (KL-LUCB, Kaufmann & Kalyanakrishnan 2013) treats each candidate rule as a slot-machine "arm": pulling an arm means sampling more perturbations matching that rule and observing whether the model's prediction matches $\mathbf{x}$'s. The bandit adaptively decides which candidates deserve more samples, minimizing total model calls while still converging on accurate precision estimates. This reinforcement-learning flavor — sequential, budget-aware exploration rather than one-shot regression — is what structurally distinguishes anchors from LIME's simpler weighted-regression fit.</span>
+3. **Kiểm chứng độ chính xác của ứng viên** — rút thêm mẫu cho bất kỳ ứng viên nào mà ước lượng độ chính xác chưa đủ tin cậy về mặt thống kê so với $\tau$.<br><span class="en">**Candidate precision validation** — draws additional samples for any candidate whose precision estimate isn't yet statistically confident enough relative to $\tau$.</span>
+4. **Tìm kiếm chùm cải biên** — một biến thể theo chiều rộng mang $B$ ứng viên tốt nhất ($B$ = độ rộng chùm) từ mỗi vòng sang vòng tiếp theo, rồi sinh ra các luật dài hơn từ chúng. Vì mỗi đặc trưng chỉ có thể vào một luật nhiều nhất một lần, phép tìm kiếm chạy nhiều nhất $p$ vòng (mỗi đặc trưng một vòng). $B$ lớn hơn giúp phép tìm kiếm ít bị mắc kẹt ở cực trị địa phương hơn, với cái giá là nhiều lần gọi mô hình hơn.<br><span class="en">**Modified beam search** — a breadth-first variant that carries the $B$ best candidates ($B$ = beam width) from each round into the next, generating longer rules from them. Since each feature can enter a rule at most once, the search runs at most $p$ rounds (one per feature). A larger $B$ makes the search less likely to get stuck in a local optimum, at the cost of more model calls.</span>
 
-### Complexity
+### Độ phức tạp - <span class="en">Complexity</span>
 
-With beam width $B$ and $p$ features, runtime is:
+Với độ rộng chùm $B$ và $p$ đặc trưng, thời gian chạy là:<br><span class="en">With beam width $B$ and $p$ features, runtime is:</span>
 
 $$
 \mathcal{O}(B \cdot p^2 + p^2 \cdot \mathcal{O}_{\text{MAB}[B\cdot p,\, B]})
 $$
 
-— because the bandit must repeatedly extract the top $B$ candidates out of $B\cdot p$ at each of $p$ rounds, the
-$p^2$ term dominates most bandit implementations' contribution to runtime. In short: efficiency degrades as the
-feature count grows.
+— vì bandit phải liên tục chọn ra $B$ ứng viên hàng đầu trong số $B\cdot p$ ở mỗi vòng trong $p$ vòng, số hạng $p^2$ chiếm ưu thế trong phần đóng góp vào thời gian chạy của hầu hết các bản cài đặt bandit. Tóm lại: hiệu quả giảm khi số lượng đặc trưng tăng.<br><span class="en">— because the bandit must repeatedly extract the top $B$ candidates out of $B\cdot p$ at each of $p$ rounds, the $p^2$ term dominates most bandit implementations' contribution to runtime. In short: efficiency degrades as the feature count grows.</span>
 
-### Worked example: bike rental classification
+### Ví dụ minh hoạ: phân loại thuê xe đạp - <span class="en">Worked example: bike rental classification</span>
 
-Turning the bike-rental regression into a binary "above/below trend" classification task, a random forest is
-explained with anchors built from an intuitive default perturbation space: sample from the training data,
-keeping the instance's fixed (anchor) predicate values and swapping in another randomly-sampled instance's
-values for everything else. With $\tau=0.9$, most confidently-classified instances get short, high-coverage
-anchors dominated by temperature (the model's biggest lever); instances sitting closer to a decision boundary
-get longer, lower-coverage anchors involving more features — a rule's length is itself a diagnostic signal for
-how close an instance sits to a decision boundary. Numeric features need **discretization** first (binning
-continuous ranges into intervals) so that predicates like "temperature > 20°C" are expressible at all; too
-little discretization yields overly specific, low-coverage rules, while overly coarse discretization can blur a
-real decision boundary.
+Chuyển bài toán hồi quy thuê xe đạp thành một bài toán phân loại nhị phân "trên/dưới xu hướng", một rừng ngẫu nhiên (random forest) được giải thích bằng các neo xây dựng từ một không gian nhiễu mặc định trực quan: lấy mẫu (sample) từ dữ liệu huấn luyện (training data), giữ nguyên các giá trị vị từ cố định (của neo) của quan sát và hoán đổi các giá trị của một quan sát khác được lấy mẫu ngẫu nhiên cho mọi thứ còn lại. Với $\tau=0.9$, hầu hết các quan sát được phân loại chắc chắn nhận các neo ngắn, độ bao phủ cao, do nhiệt độ chi phối (đòn bẩy lớn nhất của mô hình); các quan sát nằm gần ranh giới quyết định hơn nhận các neo dài hơn, độ bao phủ thấp hơn, liên quan đến nhiều đặc trưng hơn — bản thân độ dài của một luật đã là một tín hiệu chẩn đoán cho biết một quan sát nằm gần ranh giới quyết định đến mức nào. Các đặc trưng số cần được **rời rạc hoá** trước (chia các khoảng liên tục thành các đoạn) để các vị từ như "temperature > 20°C" có thể biểu đạt được; rời rạc hoá quá ít sẽ tạo ra các luật quá cụ thể, độ bao phủ thấp, còn rời rạc hoá quá thô có thể làm mờ một ranh giới quyết định thực sự.<br><span class="en">Turning the bike-rental regression into a binary "above/below trend" classification task, a random forest is explained with anchors built from an intuitive default perturbation space: sample from the training data, keeping the instance's fixed (anchor) predicate values and swapping in another randomly-sampled instance's values for everything else. With $\tau=0.9$, most confidently-classified instances get short, high-coverage anchors dominated by temperature (the model's biggest lever); instances sitting closer to a decision boundary get longer, lower-coverage anchors involving more features — a rule's length is itself a diagnostic signal for how close an instance sits to a decision boundary. Numeric features need **discretization** first (binning continuous ranges into intervals) so that predicates like "temperature > 20°C" are expressible at all; too little discretization yields overly specific, low-coverage rules, while overly coarse discretization can blur a real decision boundary.</span>
 
-**A caveat on the default perturbation space**: sampling from the training set inherits any class imbalance in
-it, skewing which rules get found and how precision is estimated. Fixes include a custom (e.g. balanced or
-normal) sampling distribution — at the cost of neighbors no longer being representative, which changes what
-"coverage" even means — or tightening the bandit's $\delta$/$\epsilon$ so it draws enough extra samples that
-minority-class neighbors show up in adequate absolute numbers.
+**Một lưu ý về không gian nhiễu mặc định**: lấy mẫu từ tập huấn luyện sẽ thừa hưởng mọi sự mất cân bằng lớp trong đó, làm lệch việc luật nào được tìm thấy và độ chính xác được ước lượng ra sao. Các cách khắc phục gồm một phân phối lấy mẫu tuỳ chỉnh (ví dụ cân bằng hoặc chuẩn) — với cái giá là các lân cận không còn mang tính đại diện, điều làm thay đổi chính ý nghĩa của "độ bao phủ" — hoặc siết chặt $\delta$/$\epsilon$ của bandit để nó rút đủ mẫu bổ sung sao cho các lân cận thuộc lớp thiểu số xuất hiện với số lượng tuyệt đối đủ lớn.<br><span class="en">**A caveat on the default perturbation space**: sampling from the training set inherits any class imbalance in it, skewing which rules get found and how precision is estimated. Fixes include a custom (e.g. balanced or normal) sampling distribution — at the cost of neighbors no longer being representative, which changes what "coverage" even means — or tightening the bandit's $\delta$/$\epsilon$ so it draws enough extra samples that minority-class neighbors show up in adequate absolute numbers.</span>
 
-## Strengths
+## Điểm mạnh - <span class="en">Strengths</span>
 
-- **Rules are easy to interpret even for laypeople**, and unlike LIME, come with a stated validity scope
-  (coverage) rather than an implicit, uncertain neighborhood.
-- **Subsettable and self-quantifying**: coverage doubles as an importance measure — high-coverage anchors
-  describe more of the model's behavior.
-- **Faithful by design**: because the precision guarantee is baked into the search objective itself, anchors
-  don't suffer LIME's silent-extrapolation problem.
-- **Works for non-linear or locally complex decision boundaries** — because it uses reinforcement-learning-style
-  search rather than fitting a surrogate, it's less prone to underfitting a genuinely non-linear local boundary.
-- **Model-agnostic**, applicable to any classifier.
-- **Shows robustness (or its absence)** directly, since the rule states exactly what can vary freely without
-  changing the outcome.
-- **Parallelizable**: bandits that support batch sampling (e.g. BatchSAR) let the search scale efficiently.
+- **Luật dễ diễn giải ngay cả với người không chuyên**, và không giống LIME, chúng đi kèm một phạm vi hiệu lực được nêu rõ (độ bao phủ) thay vì một lân cận ngầm định, không chắc chắn.<br><span class="en">**Rules are easy to interpret even for laypeople**, and unlike LIME, come with a stated validity scope (coverage) rather than an implicit, uncertain neighborhood.</span>
+- **Có thể lấy tập con và tự định lượng**: độ bao phủ đồng thời là một thước đo mức độ quan trọng — các neo có độ bao phủ cao mô tả được nhiều hơn hành vi của mô hình.<br><span class="en">**Subsettable and self-quantifying**: coverage doubles as an importance measure — high-coverage anchors describe more of the model's behavior.</span>
+- **Trung thực ngay từ thiết kế**: vì bảo đảm về độ chính xác được đưa sẵn vào chính mục tiêu tìm kiếm, neo không gặp vấn đề ngoại suy (extrapolation) âm thầm như LIME.<br><span class="en">**Faithful by design**: because the precision guarantee is baked into the search objective itself, anchors don't suffer LIME's silent-extrapolation problem.</span>
+- **Hoạt động được với các ranh giới quyết định phi tuyến hoặc phức tạp cục bộ** — vì nó dùng phép tìm kiếm kiểu học tăng cường thay vì khớp một mô hình thay thế, nó ít có xu hướng khớp thiếu một ranh giới cục bộ thực sự phi tuyến.<br><span class="en">**Works for non-linear or locally complex decision boundaries** — because it uses reinforcement-learning-style search rather than fitting a surrogate, it's less prone to underfitting a genuinely non-linear local boundary.</span>
+- **Độc lập với mô hình**, áp dụng được cho bất kỳ bộ phân loại nào.<br><span class="en">**Model-agnostic**, applicable to any classifier.</span>
+- **Cho thấy trực tiếp độ bền vững (robustness) (hoặc sự thiếu bền vững)**, vì luật nêu chính xác những gì có thể thay đổi tự do mà không làm đổi kết quả.<br><span class="en">**Shows robustness (or its absence)** directly, since the rule states exactly what can vary freely without changing the outcome.</span>
+- **Có thể song song hoá**: các bandit hỗ trợ lấy mẫu theo lô (ví dụ BatchSAR) cho phép phép tìm kiếm mở rộng quy mô một cách hiệu quả.<br><span class="en">**Parallelizable**: bandits that support batch sampling (e.g. BatchSAR) let the search scale efficiently.</span>
 
-## Limitations
+## Hạn chế - <span class="en">Limitations</span>
 
-- **Highly configurable, with real trade-offs to tune by hand** — beam width, precision threshold $\tau$, MAB
-  confidence $\delta$, and the perturbation function itself all need domain-specific tuning; there's no
-  one-size-fits-all default outside tabular data.
-- **Requires discretizing numeric features** and a domain-specific perturbation function — straightforward for
-  tabular data, but the book notes plainly that the concept doesn't transfer to some domains at all (e.g. images
-  have no natural analogue of "coverage" across superpixels the way tabular features do).
-- **Many model calls required**, like all perturbation-based explainers; despite the bandit's efficiency gains,
-  runtime still depends heavily on how expensive the underlying model is to query, and scales roughly
-  quadratically in the number of features.
-- **Inherits any class imbalance** in the default (training-data) perturbation space, biasing which rules get
-  found.
-- **Coverage is undefined in some domains** — there's no obvious universal definition of how one image's
-  superpixels compare in "coverage" to another's.
+- **Có rất nhiều tham số cấu hình, với những đánh đổi thực sự phải điều chỉnh thủ công** — độ rộng chùm, ngưỡng độ chính xác $\tau$, độ tin cậy của MAB $\delta$, và bản thân hàm nhiễu đều cần được điều chỉnh theo lĩnh vực cụ thể; không có mặc định nào phù hợp cho mọi trường hợp ngoài dữ liệu dạng bảng.<br><span class="en">**Highly configurable, with real trade-offs to tune by hand** — beam width, precision threshold $\tau$, MAB confidence $\delta$, and the perturbation function itself all need domain-specific tuning; there's no one-size-fits-all default outside tabular data.</span>
+- **Đòi hỏi rời rạc hoá các đặc trưng số** và một hàm nhiễu đặc thù theo lĩnh vực — đơn giản với dữ liệu dạng bảng, nhưng sách nói thẳng rằng khái niệm này hoàn toàn không chuyển được sang một số lĩnh vực (ví dụ hình ảnh không có cái tương tự tự nhiên của "độ bao phủ" trên các siêu điểm ảnh như các đặc trưng dạng bảng có).<br><span class="en">**Requires discretizing numeric features** and a domain-specific perturbation function — straightforward for tabular data, but the book notes plainly that the concept doesn't transfer to some domains at all (e.g. images have no natural analogue of "coverage" across superpixels the way tabular features do).</span>
+- **Cần nhiều lần gọi mô hình**, giống như mọi phương pháp giải thích dựa trên nhiễu; mặc dù bandit giúp tăng hiệu quả, thời gian chạy vẫn phụ thuộc nhiều vào chi phí truy vấn mô hình bên dưới, và tăng xấp xỉ theo bình phương số lượng đặc trưng.<br><span class="en">**Many model calls required**, like all perturbation-based explainers; despite the bandit's efficiency gains, runtime still depends heavily on how expensive the underlying model is to query, and scales roughly quadratically in the number of features.</span>
+- **Thừa hưởng mọi sự mất cân bằng lớp** trong không gian nhiễu mặc định (dữ liệu huấn luyện), gây thiên lệch (bias) cho việc luật nào được tìm thấy.<br><span class="en">**Inherits any class imbalance** in the default (training-data) perturbation space, biasing which rules get found.</span>
+- **Độ bao phủ không được định nghĩa trong một số lĩnh vực** — không có định nghĩa phổ quát hiển nhiên nào về cách so sánh "độ bao phủ" của các siêu điểm ảnh trong một ảnh với các siêu điểm ảnh trong ảnh khác.<br><span class="en">**Coverage is undefined in some domains** — there's no obvious universal definition of how one image's superpixels compare in "coverage" to another's.</span>
 
-## Anchors vs. LIME, and vs. Counterfactuals
+## Anchors so với LIME, và so với lời giải thích phản thực (counterfactual) - <span class="en">Anchors vs. LIME, and vs. Counterfactuals</span>
 
-Same lineage as [[lime]] (Ribeiro et al.), but a different explanation *shape*: LIME returns continuous
-per-feature weights from a linear surrogate; anchors returns a discrete, scoped rule from a search/bandit
-procedure. Anchors is also a natural counterpoint to [[counterfactual-explanations]]: an anchor states a
-**sufficient condition for the prediction to stay the same** (what can vary freely without changing the
-outcome), while a counterfactual states the **minimal change needed to flip the outcome** — two mirror-image,
-rule-like/contrastive ways of scoping a local explanation around an instance. The book explicitly frames
-anchors as "the opposite of counterfactuals" in this sense.
+Cùng dòng dõi với [[lime]] (Ribeiro et al.), nhưng *hình thức* lời giải thích khác: LIME trả về các trọng số liên tục cho từng đặc trưng từ một mô hình thay thế tuyến tính; anchors trả về một luật rời rạc, có phạm vi, từ một quy trình tìm kiếm/bandit. Anchors cũng là một đối trọng tự nhiên của [[counterfactual-explanations]]: một neo nêu một **điều kiện đủ để dự đoán giữ nguyên** (những gì có thể thay đổi tự do mà không làm đổi kết quả), trong khi một lời giải thích phản thực nêu **thay đổi tối thiểu cần thiết để lật ngược kết quả** — hai cách đối xứng như ảnh qua gương, mang tính luật/đối chiếu, để khoanh vùng một lời giải thích cục bộ quanh một quan sát. Sách mô tả rõ anchors là "mặt đối lập của lời giải thích phản thực" theo nghĩa này.<br><span class="en">Same lineage as [[lime]] (Ribeiro et al.), but a different explanation *shape*: LIME returns continuous per-feature weights from a linear surrogate; anchors returns a discrete, scoped rule from a search/bandit procedure. Anchors is also a natural counterpoint to [[counterfactual-explanations]]: an anchor states a **sufficient condition for the prediction to stay the same** (what can vary freely without changing the outcome), while a counterfactual states the **minimal change needed to flip the outcome** — two mirror-image, rule-like/contrastive ways of scoping a local explanation around an instance. The book explicitly frames anchors as "the opposite of counterfactuals" in this sense.</span>
 
-## Software
+## Phần mềm - <span class="en">Software</span>
 
-Two implementations exist: the original authors' Python `anchor` package (also integrated into **Alibi**), and
-a Java implementation with an R interface (`anchors` package) used for the tabular examples above. As of the
-book's writing, tooling supports tabular data only, though the method is theoretically extensible to other
-domains with a suitable perturbation function.
+Có hai bản cài đặt: gói Python `anchor` của chính các tác giả gốc (cũng được tích hợp vào **Alibi**), và một bản cài đặt Java có giao diện R (gói `anchors`) được dùng cho các ví dụ dữ liệu dạng bảng ở trên. Tại thời điểm sách được viết, công cụ chỉ hỗ trợ dữ liệu dạng bảng, mặc dù về lý thuyết phương pháp có thể mở rộng sang các lĩnh vực khác với một hàm nhiễu phù hợp.<br><span class="en">Two implementations exist: the original authors' Python `anchor` package (also integrated into **Alibi**), and a Java implementation with an R interface (`anchors` package) used for the tabular examples above. As of the book's writing, tooling supports tabular data only, though the method is theoretically extensible to other domains with a suitable perturbation function.</span>
 
-## Related
+## Liên quan - <span class="en">Related</span>
 
-- [[lime]] — predecessor method, same research group, rules vs. linear surrogate
-- [[counterfactual-explanations]] — the flip-side framing (sufficient condition to keep vs. minimal change to
-  alter the prediction)
-- [[interpretability]] — anchors' rule format directly matches the "selective, contrastive, general" criteria
-  for human-friendly explanations from Ch. 2
-- [[decision-rules]] — the interpretable-model counterpart: anchors produces IF-THEN rules as a post-hoc local
-  explanation, where decision-rule models are trained as inherently rule-based predictors from the start
-- [[fidelity]] — anchors' precision guarantee is a formalized, statistically-tested version of local fidelity
+- [[lime]] — phương pháp tiền nhiệm, cùng nhóm nghiên cứu, luật so với mô hình thay thế tuyến tính<br><span class="en">[[lime]] — predecessor method, same research group, rules vs. linear surrogate</span>
+- [[counterfactual-explanations]] — cách nhìn từ mặt ngược lại (điều kiện đủ để giữ nguyên so với thay đổi tối thiểu để làm thay đổi dự đoán)<br><span class="en">[[counterfactual-explanations]] — the flip-side framing (sufficient condition to keep vs. minimal change to alter the prediction)</span>
+- [[interpretability]] — định dạng luật của anchors khớp trực tiếp với các tiêu chí "có chọn lọc, mang tính đối chiếu, tổng quát" cho lời giải thích thân thiện với con người từ Ch. 2<br><span class="en">[[interpretability]] — anchors' rule format directly matches the "selective, contrastive, general" criteria for human-friendly explanations from Ch. 2</span>
+- [[decision-rules]] — đối tác thuộc nhóm mô hình diễn giải được: anchors tạo ra các luật IF-THEN như một lời giải thích cục bộ hậu kiểm (post-hoc), trong khi các mô hình luật quyết định (decision rule) được huấn luyện ngay từ đầu như những bộ dự đoán vốn dựa trên luật<br><span class="en">[[decision-rules]] — the interpretable-model counterpart: anchors produces IF-THEN rules as a post-hoc local explanation, where decision-rule models are trained as inherently rule-based predictors from the start</span>
+- [[fidelity]] — bảo đảm độ chính xác của anchors là một phiên bản được hình thức hoá, kiểm định thống kê của độ trung thực (fidelity) cục bộ<br><span class="en">[[fidelity]] — anchors' precision guarantee is a formalized, statistically-tested version of local fidelity</span>

@@ -82,9 +82,15 @@ def restore(s, ph):
     return re.sub(r"⟦[A-Z]\d+⟧", lambda m: ph.get(m.group(0), m.group(0)), s)
 
 
+def cur(s):
+    # a literal $ left after math was placeholdered is a currency sign; escape it so the VI and
+    # EN halves sharing one line cannot pair up into a bogus math span
+    return re.sub(r"(?<!\\)\$", r"\\$", s)
+
+
 def pair(units, vi, ph, sep="<br>"):
-    en = " ".join(restore(u["en"], ph) for u in units)
-    v = " ".join(restore(vi[u["id"]], ph) for u in units)
+    en = " ".join(restore(cur(u["en"]), ph) for u in units)
+    v = " ".join(restore(cur(vi[u["id"]]), ph) for u in units)
     return v, en
 
 

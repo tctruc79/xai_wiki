@@ -10,7 +10,7 @@ updated: 2026-07-23
 
 # The Future of Interpretability
 
-Source: Ch. 34 of the book ([raw](https://christophm.github.io/interpretable-ml-book/future.html), [original](https://christophm.github.io/interpretable-ml-book/future.html))
+Source: Ch. 34 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch34), [original](https://christophm.github.io/interpretable-ml-book/future.html))
 
 The book's closing, explicitly speculative chapter — Molnar frames it as a subjective mental exercise, not a
 forecast to be taken as settled fact. The argument rests on three premises and one mediating claim that

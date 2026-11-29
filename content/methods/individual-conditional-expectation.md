@@ -11,7 +11,7 @@ lang: vi
 
 # Kỳ vọng có điều kiện cá thể (ICE) - <span class="en">Individual Conditional Expectation (ICE)</span>
 
-Nguồn: Ch. 13 của sách ([bản gốc lưu trữ](https://christophm.github.io/interpretable-ml-book/ice.html), [bản trực tuyến](https://christophm.github.io/interpretable-ml-book/ice.html))<br><span class="en">Source: Ch. 13 of the book ([raw](https://christophm.github.io/interpretable-ml-book/ice.html), [original](https://christophm.github.io/interpretable-ml-book/ice.html))</span>
+Nguồn: Ch. 13 của sách ([bản gốc lưu trữ](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch13), [bản trực tuyến](https://christophm.github.io/interpretable-ml-book/ice.html))<br><span class="en">Source: Ch. 13 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch13), [original](https://christophm.github.io/interpretable-ml-book/ice.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

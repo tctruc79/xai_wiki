@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # RuleFit
 
-Source: Ch. 11 of the book ([raw](https://christophm.github.io/interpretable-ml-book/rulefit.html), [original](https://christophm.github.io/interpretable-ml-book/rulefit.html))
+Source: Ch. 11 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch11), [original](https://christophm.github.io/interpretable-ml-book/rulefit.html))
 
 ## Core idea
 

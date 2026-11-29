@@ -1,158 +1,92 @@
 ---
-title: Partial Dependence Plot (PDP)
+title: "Biểu đồ phụ thuộc riêng phần (Partial Dependence Plot, PDP)"
 category: methods
 subcategory: global-agnostic
 chapter: 19
 status: fleshed-out
 tags: [feature-effect, visualization, marginal-distribution, correlated-features]
 updated: 2026-07-23
+lang: vi
 ---
 
+# Biểu đồ phụ thuộc riêng phần (Partial Dependence Plot, PDP) - <span class="en">Partial Dependence Plot (PDP)</span>
 
-# Partial Dependence Plot (PDP)
+Nguồn: Chương 19 của cuốn sách ([bản gốc lưu trữ](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch19), [trang gốc](https://christophm.github.io/interpretable-ml-book/pdp.html))<br><span class="en">Source: Ch. 19 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch19), [original](https://christophm.github.io/interpretable-ml-book/pdp.html))</span>
 
-Source: Ch. 19 of the book ([raw](https://christophm.github.io/interpretable-ml-book/pdp.html), [original](https://christophm.github.io/interpretable-ml-book/pdp.html))
+## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 
-## Core idea
-
-A PDP shows the average effect of one (or two) features on a model's prediction, marginalizing over all
-other features. Formally,
+PDP thể hiện tác động trung bình của một (hoặc hai) đặc trưng (feature) lên dự đoán (prediction) của mô hình, bằng cách lấy biên (marginalize) theo tất cả các đặc trưng khác. Về mặt hình thức,<br><span class="en">A PDP shows the average effect of one (or two) features on a model's prediction, marginalizing over all other features. Formally,</span>
 
 $$\hat{f}_S(\mathbf{x}_S) = \mathbb{E}_{X_C}[\hat{f}(\mathbf{x}_S, X_C)] = \int \hat{f}(\mathbf{x}_S, X_C)\, d\mathbb{P}(X_C)$$
 
-$S$ is the feature (or pair) of interest, $C$ is everything else, treated as a random variable. Fix the
-feature(s) of interest at a grid value, let everything else vary according to its real distribution, and
-average the resulting predictions. Because the calculation intervenes on a feature and reads off the change
-in prediction, Molnar describes it as having a **causal interpretation for the model** (not necessarily for
-the real world) — it's the analogue of an intervention, not an observational correlation.
+$S$ là đặc trưng (hoặc cặp đặc trưng) quan tâm, $C$ là tất cả các đặc trưng còn lại, được xem là biến ngẫu nhiên. Cố định (các) đặc trưng quan tâm tại một giá trị lưới, để mọi đặc trưng khác biến thiên theo phân phối thực của chúng, rồi lấy trung bình các dự đoán thu được. Vì phép tính này can thiệp vào một đặc trưng và đọc ra sự thay đổi trong dự đoán, Molnar mô tả nó là có **cách diễn giải nhân quả đối với mô hình** (không nhất thiết đối với thế giới thực) — nó tương tự một phép can thiệp, chứ không phải một tương quan quan sát.<br><span class="en">$S$ is the feature (or pair) of interest, $C$ is everything else, treated as a random variable. Fix the feature(s) of interest at a grid value, let everything else vary according to its real distribution, and average the resulting predictions. Because the calculation intervenes on a feature and reads off the change in prediction, Molnar describes it as having a **causal interpretation for the model** (not necessarily for the real world) — it's the analogue of an intervention, not an observational correlation.</span>
 
-The partial function is estimated with a simple Monte Carlo average over the training data:
+Hàm riêng phần được ước lượng bằng một trung bình Monte Carlo đơn giản trên dữ liệu huấn luyện (training data):<br><span class="en">The partial function is estimated with a simple Monte Carlo average over the training data:</span>
 
 $$\hat{f}_S(\mathbf{x}_S) = \frac{1}{n}\sum_{i=1}^n \hat{f}(\mathbf{x}_S, \mathbf{x}_C^{(i)})$$
 
-which is exactly the pointwise average of all [[individual-conditional-expectation]] (ICE) curves in the
-dataset — PDP is the *global* summary, ICE is the *per-instance* disaggregation that reveals when the average
-hides heterogeneous effects.
+đây chính xác là trung bình theo từng điểm của tất cả các đường [[individual-conditional-expectation]] (ICE) trong bộ dữ liệu — PDP là bản tóm tắt *toàn cục* (global), còn ICE là phần tách nhỏ *theo từng quan sát* (instance), giúp phát hiện khi nào giá trị trung bình che khuất các tác động không đồng nhất.<br><span class="en">which is exactly the pointwise average of all [[individual-conditional-expectation]] (ICE) curves in the dataset — PDP is the *global* summary, ICE is the *per-instance* disaggregation that reveals when the average hides heterogeneous effects.</span>
 
-## Mechanics, step by step
+## Cơ chế, từng bước một - <span class="en">Mechanics, step by step</span>
 
-1. Pick feature(s) $S$ (almost always one, sometimes two — see below) and a grid of values to evaluate.
-2. For each grid value $v$: replace that feature's value for *every* instance in the dataset with $v$, keep
-   all other feature values exactly as observed, run the whole modified dataset through the model, and average
-   the predictions. This is the Monte Carlo estimate of the marginal expectation above.
-3. Plot grid value vs. average prediction. For classification with probability outputs, plot one curve per
-   class (or one plot per class).
-4. **Categorical features**: no grid needed — compute one number per category by forcing every instance to
-   that category and averaging. E.g. for the book's bike-rental data, forcing every day to "summer" and
-   averaging gives the PDP value at "summer"; repeat for the other three seasons.
+1. Chọn (các) đặc trưng $S$ (hầu như luôn là một, đôi khi là hai — xem bên dưới) và một lưới giá trị để đánh giá.<br><span class="en">Pick feature(s) $S$ (almost always one, sometimes two — see below) and a grid of values to evaluate.</span>
+2. Với mỗi giá trị lưới $v$: thay giá trị của đặc trưng đó ở *mọi* quan sát trong bộ dữ liệu bằng $v$, giữ nguyên tất cả các giá trị đặc trưng khác đúng như đã quan sát, đưa toàn bộ bộ dữ liệu đã chỉnh sửa qua mô hình, rồi lấy trung bình các dự đoán. Đây là ước lượng Monte Carlo cho kỳ vọng biên ở trên.<br><span class="en">For each grid value $v$: replace that feature's value for *every* instance in the dataset with $v$, keep all other feature values exactly as observed, run the whole modified dataset through the model, and average the predictions. This is the Monte Carlo estimate of the marginal expectation above.</span>
+3. Vẽ giá trị lưới theo dự đoán trung bình. Với bài toán phân loại có đầu ra là xác suất, vẽ một đường cho mỗi lớp (hoặc một biểu đồ cho mỗi lớp).<br><span class="en">Plot grid value vs. average prediction. For classification with probability outputs, plot one curve per class (or one plot per class).</span>
+4. **Đặc trưng phân loại**: không cần lưới — tính một con số cho mỗi hạng mục bằng cách buộc mọi quan sát nhận hạng mục đó rồi lấy trung bình. Ví dụ, với dữ liệu thuê xe đạp trong sách, buộc mọi ngày là "mùa hè" rồi lấy trung bình sẽ cho giá trị PDP tại "mùa hè"; lặp lại với ba mùa còn lại.<br><span class="en">**Categorical features**: no grid needed — compute one number per category by forcing every instance to that category and averaging. E.g. for the book's bike-rental data, forcing every day to "summer" and averaging gives the PDP value at "summer"; repeat for the other three seasons.</span>
 
-Because $S$ produces a 2D plot (one feature) or a 3D plot/heatmap (two features), and human perception maxes
-out around 3 dimensions, the effective ceiling is two features in $S$ — this is a visualization limit, not a
-mathematical one; higher-order PDPs are computable, just not interpretable.
+Vì $S$ tạo ra một biểu đồ 2D (một đặc trưng) hoặc một biểu đồ 3D/bản đồ nhiệt (hai đặc trưng), và nhận thức của con người chỉ đạt tối đa khoảng 3 chiều, nên giới hạn thực tế là hai đặc trưng trong $S$ — đây là giới hạn của việc trực quan hoá chứ không phải giới hạn toán học; các PDP bậc cao hơn vẫn tính được, chỉ là không diễn giải được.<br><span class="en">Because $S$ produces a 2D plot (one feature) or a 3D plot/heatmap (two features), and human perception maxes out around 3 dimensions, the effective ceiling is two features in $S$ — this is a visualization limit, not a mathematical one; higher-order PDPs are computable, just not interpretable.</span>
 
-## Worked examples from the book
+## Các ví dụ minh hoạ từ sách - <span class="en">Worked examples from the book</span>
 
-- **Bike rentals** (random forest, weather + calendar features): temperature's PDP rises steadily with
-  temperature, flattens around 20°C, and even dips slightly near 30°C. Humidity above ~60% depresses predicted
-  rentals; higher wind speed reduces rentals too, except for an odd flat/rising stretch between 25–35 km/h —
-  which the book attributes to sparse training data in that range rather than a real effect (a preview of the
-  extrapolation problem [[accumulated-local-effects]] addresses head-on).
-- **Season** (categorical): all four seasons give similar predicted counts except winter (clearly lower) and
-  spring (slightly lower) — a four-bar PDP rather than a curve.
-- **Penguin sex classification** (P(female) from body measurements, random forest vs. logistic regression):
-  heavier penguins and penguins with deeper bills are predicted less likely to be female. But this 2D PDP
-  pools all three penguin species together, which the book flags as a real problem — subsetting the data by
-  species and computing separate PDPs per species reveals a much more nuanced picture (e.g. weight barely
-  matters for Chinstrap but matters a lot for Adelie and Gentoo), illustrating how one aggregate PDP can average
-  away meaningfully different subgroup behavior. The random forest's PDP is also visibly "ruggeder" and pulled
-  toward the mean compared to the smoother logistic regression curve, a basis-function artifact of trees.
-- **Two-feature PDP** (bill depth × bill length, random forest): shows a genuine interaction — at small bill
-  depths, bill length barely changes the prediction, but at larger bill depths, longer bills push P(female)
-  down noticeably.
+- **Thuê xe đạp** (rừng ngẫu nhiên, các đặc trưng thời tiết + lịch): PDP của nhiệt độ tăng đều theo nhiệt độ, đi ngang ở khoảng 20°C, và thậm chí giảm nhẹ gần 30°C. Độ ẩm trên khoảng 60% làm giảm số lượt thuê được dự đoán; tốc độ gió cao hơn cũng làm giảm số lượt thuê, ngoại trừ một đoạn đi ngang/tăng lên bất thường trong khoảng 25–35 km/h — sách cho rằng điều này là do dữ liệu huấn luyện thưa thớt trong khoảng đó chứ không phải một tác động thực sự (một dấu hiệu báo trước vấn đề ngoại suy (extrapolation) mà [[accumulated-local-effects]] giải quyết trực diện).<br><span class="en">**Bike rentals** (random forest, weather + calendar features): temperature's PDP rises steadily with temperature, flattens around 20°C, and even dips slightly near 30°C. Humidity above ~60% depresses predicted rentals; higher wind speed reduces rentals too, except for an odd flat/rising stretch between 25–35 km/h — which the book attributes to sparse training data in that range rather than a real effect (a preview of the extrapolation problem [[accumulated-local-effects]] addresses head-on).</span>
+- **Mùa** (đặc trưng phân loại): cả bốn mùa cho số lượt thuê dự đoán tương tự nhau, ngoại trừ mùa đông (thấp hơn rõ rệt) và mùa xuân (thấp hơn một chút) — một PDP dạng bốn cột thay vì một đường cong.<br><span class="en">**Season** (categorical): all four seasons give similar predicted counts except winter (clearly lower) and spring (slightly lower) — a four-bar PDP rather than a curve.</span>
+- **Phân loại giới tính chim cánh cụt** (P(female) từ các số đo cơ thể, rừng ngẫu nhiên so với hồi quy logistic): chim cánh cụt nặng hơn và chim cánh cụt có mỏ sâu hơn được dự đoán là ít khả năng là con cái hơn. Nhưng PDP 2D này gộp cả ba loài chim cánh cụt lại với nhau, điều mà sách chỉ ra là một vấn đề thực sự — chia dữ liệu theo loài và tính PDP riêng cho từng loài sẽ cho thấy một bức tranh tinh tế hơn nhiều (ví dụ, cân nặng hầu như không quan trọng với loài Chinstrap nhưng lại rất quan trọng với Adelie và Gentoo), minh hoạ việc một PDP tổng hợp có thể xoá nhoà hành vi khác biệt đáng kể giữa các nhóm con. PDP của rừng ngẫu nhiên cũng "gồ ghề" hơn thấy rõ và bị kéo về phía giá trị trung bình so với đường cong mượt hơn của hồi quy logistic, một hệ quả từ hàm cơ sở của cây.<br><span class="en">**Penguin sex classification** (P(female) from body measurements, random forest vs. logistic regression): heavier penguins and penguins with deeper bills are predicted less likely to be female. But this 2D PDP pools all three penguin species together, which the book flags as a real problem — subsetting the data by species and computing separate PDPs per species reveals a much more nuanced picture (e.g. weight barely matters for Chinstrap but matters a lot for Adelie and Gentoo), illustrating how one aggregate PDP can average away meaningfully different subgroup behavior. The random forest's PDP is also visibly "ruggeder" and pulled toward the mean compared to the smoother logistic regression curve, a basis-function artifact of trees.</span>
+- **PDP hai đặc trưng** (độ sâu mỏ × chiều dài mỏ, rừng ngẫu nhiên): cho thấy một tương tác (interaction) thực sự — ở độ sâu mỏ nhỏ, chiều dài mỏ hầu như không làm thay đổi dự đoán, nhưng ở độ sâu mỏ lớn hơn, mỏ dài hơn kéo P(female) xuống rõ rệt.<br><span class="en">**Two-feature PDP** (bill depth × bill length, random forest): shows a genuine interaction — at small bill depths, bill length barely changes the prediction, but at larger bill depths, longer bills push P(female) down noticeably.</span>
 
-## PDP-based feature importance
+## Tầm quan trọng của đặc trưng dựa trên PDP - <span class="en">PDP-based feature importance</span>
 
-Greenwell, Boehmke & McCarthy (2018) proposed scoring importance from how much a PDP curve deviates from its
-own average. For numerical features (standard-deviation-like formula over the $K$ unique values):
+Greenwell, Boehmke & McCarthy (2018) đề xuất chấm điểm tầm quan trọng dựa trên mức độ đường PDP lệch khỏi giá trị trung bình của chính nó. Với đặc trưng số (công thức kiểu độ lệch chuẩn trên $K$ giá trị duy nhất):<br><span class="en">Greenwell, Boehmke & McCarthy (2018) proposed scoring importance from how much a PDP curve deviates from its own average. For numerical features (standard-deviation-like formula over the $K$ unique values):</span>
 
 $$I(\mathbf{x}_S) = \sqrt{\frac{1}{K-1}\sum_{k=1}^K \left(\hat{f}_S(\mathbf{x}_S^{(k)}) - \frac{1}{K}\sum_{k=1}^K \hat{f}_S(\mathbf{x}_S^{(k)})\right)^2}$$
 
-For categorical features, the simpler "range rule": range of the PDP values across categories, divided by 4
-(from the normal-distribution heuristic that ~95% of a distribution's mass sits within ±2 SD, so range/4
-roughly approximates one SD, generally an underestimate). This measure only captures the **main effect**: a
-feature can be very important via [[permutation-feature-importance]] yet have a nearly flat PDP if its
-influence is almost entirely interaction-driven — the PDP-importance number would then misleadingly read as
-"unimportant." It's also sensitive to how many unique values a feature has, since each unique value gets equal
-weight in the deviation sum regardless of how many instances share it.
+Với đặc trưng phân loại, dùng "quy tắc khoảng biến thiên" (range rule) đơn giản hơn: khoảng biến thiên của các giá trị PDP qua các hạng mục, chia cho 4 (từ kinh nghiệm với phân phối chuẩn rằng khoảng 95% khối lượng của phân phối nằm trong ±2 SD, nên khoảng biến thiên/4 xấp xỉ một SD, thường là đánh giá thấp). Thước đo này chỉ nắm bắt **tác động chính**: một đặc trưng có thể rất quan trọng theo [[permutation-feature-importance]] nhưng lại có PDP gần như phẳng nếu ảnh hưởng của nó gần như hoàn toàn do tương tác — khi đó con số tầm quan trọng dựa trên PDP sẽ gây hiểu lầm là "không quan trọng". Nó cũng nhạy cảm với số giá trị duy nhất mà một đặc trưng có, vì mỗi giá trị duy nhất nhận trọng số ngang nhau trong tổng độ lệch, bất kể có bao nhiêu quan sát cùng mang giá trị đó.<br><span class="en">For categorical features, the simpler "range rule": range of the PDP values across categories, divided by 4 (from the normal-distribution heuristic that ~95% of a distribution's mass sits within ±2 SD, so range/4 roughly approximates one SD, generally an underestimate). This measure only captures the **main effect**: a feature can be very important via [[permutation-feature-importance]] yet have a nearly flat PDP if its influence is almost entirely interaction-driven — the PDP-importance number would then misleadingly read as "unimportant." It's also sensitive to how many unique values a feature has, since each unique value gets equal weight in the deviation sum regardless of how many instances share it.</span>
 
-## Strengths
+## Điểm mạnh - <span class="en">Strengths</span>
 
-- **Intuitive**: "what would the model predict on average if everyone had this feature value" — the book notes
-  lay audiences pick this up quickly.
-- **Clear interpretation when uncorrelated**: if $S$ is independent of the rest, the PDP is exactly how the
-  average prediction changes as the feature changes.
-- **Easy to implement.**
-- **Causal interpretation for the model**: because computation is an intervention (force the value, don't
-  condition on it), the resulting curve describes a causal relationship between feature and prediction *inside
-  the model* — not automatically a causal claim about the real world.
+- **Trực quan**: "mô hình sẽ dự đoán trung bình bao nhiêu nếu mọi người đều có giá trị đặc trưng này" — sách ghi nhận rằng người không chuyên nắm được ý này khá nhanh.<br><span class="en">**Intuitive**: "what would the model predict on average if everyone had this feature value" — the book notes lay audiences pick this up quickly.</span>
+- **Diễn giải rõ ràng khi không có tương quan**: nếu $S$ độc lập với phần còn lại, PDP thể hiện chính xác dự đoán trung bình thay đổi như thế nào khi đặc trưng thay đổi.<br><span class="en">**Clear interpretation when uncorrelated**: if $S$ is independent of the rest, the PDP is exactly how the average prediction changes as the feature changes.</span>
+- **Dễ triển khai.**<br><span class="en">**Easy to implement.**</span>
+- **Diễn giải nhân quả đối với mô hình**: vì phép tính là một phép can thiệp (ép giá trị, chứ không lấy điều kiện theo nó), đường cong thu được mô tả một mối quan hệ nhân quả giữa đặc trưng và dự đoán *bên trong mô hình* — chứ không tự động là một khẳng định nhân quả về thế giới thực.<br><span class="en">**Causal interpretation for the model**: because computation is an intervention (force the value, don't condition on it), the resulting curve describes a causal relationship between feature and prediction *inside the model* — not automatically a causal claim about the real world.</span>
 
-## Weaknesses — the correlation problem
+## Điểm yếu — vấn đề tương quan - <span class="en">Weaknesses — the correlation problem</span>
 
-The **core flaw**, and the reason [[accumulated-local-effects]] (ALE) exists: PDP assumes independence between
-$X_S$ and $X_C$. Under correlation, forcing $X_S$ to a grid value while sampling $X_C$ from its full marginal
-distribution creates combinations that never occur in reality — the book's example is predicting walking speed
-from height and weight: computing the PDP at height = 200 cm averages over the *entire* marginal distribution of
-weight, including values like 50 kg, an impossible combination for a 2-meter person. The model gets queried on
-out-of-distribution, extrapolated inputs, and the resulting curve can be badly biased by however the model
-happens to behave in territory it never saw during training. ALE fixes this by differencing predictions over
-the *conditional* distribution instead of averaging over the marginal — see [[accumulated-local-effects]] for
-the full three-way contrast (PDP vs. M-plots vs. ALE) and the canonical "weird prediction in an unobserved
-region" worked example.
+**Khiếm khuyết cốt lõi**, và là lý do [[accumulated-local-effects]] (ALE) ra đời: PDP giả định tính độc lập giữa $X_S$ và $X_C$. Khi có tương quan (correlation), việc ép $X_S$ về một giá trị lưới trong khi lấy mẫu $X_C$ từ toàn bộ phân phối biên (marginal distribution) của nó sẽ tạo ra những tổ hợp không bao giờ xảy ra trong thực tế — ví dụ trong sách là dự đoán tốc độ đi bộ từ chiều cao và cân nặng: tính PDP tại chiều cao = 200 cm sẽ lấy trung bình trên *toàn bộ* phân phối biên của cân nặng, bao gồm cả những giá trị như 50 kg, một tổ hợp bất khả thi với người cao 2 mét. Mô hình bị truy vấn trên những đầu vào nằm ngoài phân phối, mang tính ngoại suy, và đường cong thu được có thể bị thiên lệch (bias) nặng nề bởi bất cứ hành vi nào mà mô hình tình cờ có ở vùng nó chưa từng thấy khi huấn luyện. ALE khắc phục điều này bằng cách lấy chênh lệch dự đoán theo phân phối *có điều kiện* (conditional distribution) thay vì lấy trung bình theo phân phối biên — xem [[accumulated-local-effects]] để thấy đầy đủ phép so sánh ba chiều (PDP so với M-plot so với ALE) và ví dụ minh hoạ kinh điển về "dự đoán kỳ lạ ở một vùng chưa được quan sát".<br><span class="en">The **core flaw**, and the reason [[accumulated-local-effects]] (ALE) exists: PDP assumes independence between $X_S$ and $X_C$. Under correlation, forcing $X_S$ to a grid value while sampling $X_C$ from its full marginal distribution creates combinations that never occur in reality — the book's example is predicting walking speed from height and weight: computing the PDP at height = 200 cm averages over the *entire* marginal distribution of weight, including values like 50 kg, an impossible combination for a 2-meter person. The model gets queried on out-of-distribution, extrapolated inputs, and the resulting curve can be badly biased by however the model happens to behave in territory it never saw during training. ALE fixes this by differencing predictions over the *conditional* distribution instead of averaging over the marginal — see [[accumulated-local-effects]] for the full three-way contrast (PDP vs. M-plots vs. ALE) and the canonical "weird prediction in an unobserved region" worked example.</span>
 
-Other limitations, in full:
+Các hạn chế khác, đầy đủ:<br><span class="en">Other limitations, in full:</span>
 
-- **Max ~2 visualizable features** — a limitation of 2D/3D display and human perception, not of the math;
-  higher-order PDPs are computable but not interpretable.
-- **Can hide the feature distribution.** A PDP with no rug/histogram overlay invites over-interpreting regions
-  with almost no supporting data (as in the bike-wind-speed example above). Overlaying a rug plot or histogram
-  is the recommended fix.
-- **Heterogeneous effects can be hidden.** If half the instances have a positive slope and half negative, the
-  averages can cancel to a flat line that looks like "no effect" when in fact the feature matters a lot, just
-  in opposite directions for different subgroups. ICE curves reveal *that* this is happening (curves fanning
-  out or crossing) but not *when* — i.e., they don't identify which subgroup flips sign. Regional/grouped PDP
-  variants (Herbinger et al. 2022/2024; Britton 2019) partition the data by a conditioning feature and compute
-  subgroup-specific PDPs, directly surfacing the condition under which the effect flips sign.
-- Model complexity interacts with PDP trustworthiness: the book suggests that reducing tree depth, adding
-  monotonicity constraints, or otherwise optimizing for lower interaction/sparsity (Molnar, Casalicchio & Bischl
-  2020) makes PDPs easier to interpret correctly, independent of the correlation issue.
+- **Tối đa khoảng 2 đặc trưng có thể trực quan hoá** — một giới hạn của hiển thị 2D/3D và nhận thức của con người, chứ không phải của toán học; các PDP bậc cao hơn tính được nhưng không diễn giải được.<br><span class="en">**Max ~2 visualizable features** — a limitation of 2D/3D display and human perception, not of the math; higher-order PDPs are computable but not interpretable.</span>
+- **Có thể che khuất phân phối của đặc trưng.** Một PDP không có lớp phủ dải vạch (rug)/biểu đồ tần suất dễ dẫn đến diễn giải quá mức những vùng hầu như không có dữ liệu hỗ trợ (như trong ví dụ tốc độ gió – xe đạp ở trên). Cách khắc phục được khuyến nghị là phủ thêm biểu đồ dải vạch hoặc biểu đồ tần suất.<br><span class="en">**Can hide the feature distribution.** A PDP with no rug/histogram overlay invites over-interpreting regions with almost no supporting data (as in the bike-wind-speed example above). Overlaying a rug plot or histogram is the recommended fix.</span>
+- **Các tác động không đồng nhất có thể bị che khuất.** Nếu một nửa số quan sát có độ dốc dương và một nửa có độ dốc âm, các giá trị trung bình có thể triệt tiêu thành một đường phẳng trông như "không có tác động", trong khi thực ra đặc trưng rất quan trọng, chỉ là theo các hướng ngược nhau với các nhóm con khác nhau. Đường ICE cho thấy *rằng* điều này đang xảy ra (các đường toả ra hoặc cắt nhau) nhưng không cho biết *khi nào* — tức là chúng không xác định được nhóm con nào đổi dấu. Các biến thể PDP theo vùng/theo nhóm (Herbinger et al. 2022/2024; Britton 2019) phân chia dữ liệu theo một đặc trưng điều kiện và tính các PDP riêng cho từng nhóm con, trực tiếp làm lộ ra điều kiện mà dưới đó tác động đổi dấu.<br><span class="en">**Heterogeneous effects can be hidden.** If half the instances have a positive slope and half negative, the averages can cancel to a flat line that looks like "no effect" when in fact the feature matters a lot, just in opposite directions for different subgroups. ICE curves reveal *that* this is happening (curves fanning out or crossing) but not *when* — i.e., they don't identify which subgroup flips sign. Regional/grouped PDP variants (Herbinger et al. 2022/2024; Britton 2019) partition the data by a conditioning feature and compute subgroup-specific PDPs, directly surfacing the condition under which the effect flips sign.</span>
+- Độ phức tạp của mô hình ảnh hưởng đến độ tin cậy của PDP: sách gợi ý rằng việc giảm độ sâu cây, thêm các ràng buộc đơn điệu, hoặc nói chung là tối ưu hoá theo hướng ít tương tác hơn/tính thưa (sparsity) cao hơn (Molnar, Casalicchio & Bischl 2020) giúp PDP dễ được diễn giải đúng hơn, độc lập với vấn đề tương quan.<br><span class="en">Model complexity interacts with PDP trustworthiness: the book suggests that reducing tree depth, adding monotonicity constraints, or otherwise optimizing for lower interaction/sparsity (Molnar, Casalicchio & Bischl 2020) makes PDPs easier to interpret correctly, independent of the correlation issue.</span>
 
-## Computational cost
+## Chi phí tính toán - <span class="en">Computational cost</span>
 
-$O(n \times k)$ predictions for $k$ grid points — cheap in absolute terms, but ALE is asymptotically *faster*
-still, since its number of "intervals" is capped by $n$ rather than by an arbitrary grid resolution multiplied
-by $n$ (see [[accumulated-local-effects]] for the exact comparison).
+$O(n \times k)$ dự đoán cho $k$ điểm lưới — rẻ nếu xét theo giá trị tuyệt đối, nhưng ALE còn *nhanh hơn* về mặt tiệm cận, vì số "khoảng" của nó bị giới hạn bởi $n$ thay vì bởi một độ phân giải lưới tuỳ ý nhân với $n$ (xem [[accumulated-local-effects]] để biết phép so sánh chính xác).<br><span class="en">$O(n \times k)$ predictions for $k$ grid points — cheap in absolute terms, but ALE is asymptotically *faster* still, since its number of "intervals" is capped by $n$ rather than by an arbitrary grid resolution multiplied by $n$ (see [[accumulated-local-effects]] for the exact comparison).</span>
 
-## Theoretical grounding
+## Cơ sở lý thuyết - <span class="en">Theoretical grounding</span>
 
-PDP is one instance of [[functional-decomposition]] — decomposing $\hat{f}$ into main effects and interactions
-— but PDP is notably **not** a valid orthogonal decomposition on its own: a 2D PDP for features $j,k$ still
-contains the 1D main effects baked into it, so summing PDPs over feature subsets double-counts and does not
-reconstruct $\hat{f}$. You would have to explicitly subtract the lower-order terms to turn it into a proper
-decomposition — which is essentially what functional ANOVA does.
+PDP là một trường hợp của [[functional-decomposition]] — phân rã $\hat{f}$ thành các tác động chính và các tương tác — nhưng đáng chú ý là PDP tự nó **không** phải một phép phân rã trực giao hợp lệ: một PDP 2D cho các đặc trưng $j,k$ vẫn chứa sẵn bên trong các tác động chính 1D, nên việc cộng các PDP trên các tập con đặc trưng sẽ đếm trùng và không tái tạo lại được $\hat{f}$. Bạn sẽ phải trừ đi các số hạng bậc thấp hơn một cách tường minh để biến nó thành một phép phân rã đúng nghĩa — về bản chất đó chính là điều mà ANOVA hàm (functional ANOVA) thực hiện.<br><span class="en">PDP is one instance of [[functional-decomposition]] — decomposing $\hat{f}$ into main effects and interactions — but PDP is notably **not** a valid orthogonal decomposition on its own: a 2D PDP for features $j,k$ still contains the 1D main effects baked into it, so summing PDPs over feature subsets double-counts and does not reconstruct $\hat{f}$. You would have to explicitly subtract the lower-order terms to turn it into a proper decomposition — which is essentially what functional ANOVA does.</span>
 
-## Software
+## Phần mềm - <span class="en">Software</span>
 
-R: `iml`, `pdp`, `DALEX`. Python: built into `scikit-learn`, plus `PDPBox`, `effector` (which also implements
-regional PDPs), and the PiML toolbox.
+R: `iml`, `pdp`, `DALEX`. Python: tích hợp sẵn trong `scikit-learn`, cùng với `PDPBox`, `effector` (cũng triển khai PDP theo vùng), và bộ công cụ PiML.<br><span class="en">R: `iml`, `pdp`, `DALEX`. Python: built into `scikit-learn`, plus `PDPBox`, `effector` (which also implements regional PDPs), and the PiML toolbox.</span>
 
-## Related
+## Liên quan - <span class="en">Related</span>
 
-- [[accumulated-local-effects]] — the corrected, correlation-robust alternative; read this pairing first
-- [[individual-conditional-expectation]] — the per-instance curves PDP averages over
-- [[functional-decomposition]] — the theoretical umbrella; PDP is a non-orthogonal instance of it
-- [[feature-interaction]] — H-statistic, built on the same partial-dependence decomposition
-- [[permutation-feature-importance]] — a rival importance measure that does capture interactions, unlike
-  PDP-based importance
-- [[fidelity]] — a PDP's fidelity degrades exactly when the independence assumption breaks
-- [[glm-gam]] — a linear model's PDP is always linear by construction; a useful sanity check for how PDP
-  behaves on a model you already understand
+- [[accumulated-local-effects]] — lựa chọn thay thế đã được hiệu chỉnh, bền vững trước tương quan; hãy đọc cặp này trước<br><span class="en">[[accumulated-local-effects]] — the corrected, correlation-robust alternative; read this pairing first</span>
+- [[individual-conditional-expectation]] — các đường theo từng quan sát mà PDP lấy trung bình<br><span class="en">[[individual-conditional-expectation]] — the per-instance curves PDP averages over</span>
+- [[functional-decomposition]] — khung lý thuyết bao trùm; PDP là một trường hợp không trực giao của nó<br><span class="en">[[functional-decomposition]] — the theoretical umbrella; PDP is a non-orthogonal instance of it</span>
+- [[feature-interaction]] — thống kê H, được xây dựng trên cùng phép phân rã phụ thuộc riêng phần<br><span class="en">[[feature-interaction]] — H-statistic, built on the same partial-dependence decomposition</span>
+- [[permutation-feature-importance]] — một thước đo tầm quan trọng cạnh tranh có nắm bắt được các tương tác, khác với tầm quan trọng dựa trên PDP<br><span class="en">[[permutation-feature-importance]] — a rival importance measure that does capture interactions, unlike PDP-based importance</span>
+- [[fidelity]] — độ trung thực (fidelity) của PDP suy giảm đúng vào lúc giả định độc lập bị phá vỡ<br><span class="en">[[fidelity]] — a PDP's fidelity degrades exactly when the independence assumption breaks</span>
+- [[glm-gam]] — PDP của một mô hình tuyến tính luôn tuyến tính theo cách xây dựng; một phép kiểm tra hợp lý hữu ích để xem PDP hoạt động thế nào trên một mô hình mà bạn đã hiểu rõ<br><span class="en">[[glm-gam]] — a linear model's PDP is always linear by construction; a useful sanity check for how PDP behaves on a model you already understand</span>

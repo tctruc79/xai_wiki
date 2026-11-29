@@ -1,148 +1,90 @@
 ---
-title: Feature Interaction
+title: "Tương tác đặc trưng"
 category: methods
 subcategory: global-agnostic
 chapter: 21
 status: fleshed-out
 tags: [h-statistic, interaction, variance-decomposition, friedman-popescu]
 updated: 2026-07-23
+lang: vi
 ---
 
+# Tương tác đặc trưng - <span class="en">Feature Interaction</span>
 
-# Feature Interaction
+Nguồn: Ch. 21 của cuốn sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch21), [bản gốc](https://christophm.github.io/interpretable-ml-book/interaction.html))<br><span class="en">Source: Ch. 21 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch21), [original](https://christophm.github.io/interpretable-ml-book/interaction.html))</span>
 
-Source: Ch. 21 of the book ([raw](https://christophm.github.io/interpretable-ml-book/interaction.html), [original](https://christophm.github.io/interpretable-ml-book/interaction.html))
+## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 
-## Core idea
+Hai đặc trưng (feature) "tương tác" (interaction) với nhau khi tác động của đặc trưng này lên dự đoán (prediction) phụ thuộc vào giá trị của đặc trưng kia — khi đó dự đoán không thể được viết dưới dạng tổng các tác động độc lập của từng đặc trưng đơn lẻ. Molnar diễn đạt điều này qua câu của Aristotle: "cái toàn thể lớn hơn tổng các bộ phận của nó" mỗi khi có mặt tương tác.<br><span class="en">Two features "interact" when the effect of one on the prediction depends on the value of the other — the prediction can't be written as a sum of independent single-feature effects. Molnar frames this with Aristotle: "the whole is greater than the sum of its parts" whenever interactions are present.</span>
 
-Two features "interact" when the effect of one on the prediction depends on the value of the other — the
-prediction can't be written as a sum of independent single-feature effects. Molnar frames this with Aristotle:
-"the whole is greater than the sum of its parts" whenever interactions are present.
+**Ví dụ minh họa đơn giản (giá nhà, hai đặc trưng nhị phân):** Khi không có tương tác, diện tích (+100,000 nếu lớn) và vị trí (+50,000 nếu tốt) chỉ đơn giản cộng thêm vào mức cơ sở 150,000 — một ngôi nhà lớn ở vị trí tốt có giá 150,000+100,000+50,000 = 300,000, và tác động của diện tích (+100,000) là như nhau bất kể vị trí. Khi có tương tác, cùng bảng đó có thể lại cho thấy một ngôi nhà lớn ở vị trí tốt có giá 400,000: phân rã vẫn cho cùng mức cơ sở và các hiệu ứng chính, nhưng giờ cần thêm một số hạng "tương tác" +100,000 chỉ áp dụng khi *cả* "lớn" và "vị trí tốt" cùng đúng — tác động của việc làm cho ngôi nhà lớn hơn giờ phụ thuộc vào việc vị trí có tốt hay không, và đó chính là định nghĩa của tương tác.<br><span class="en">**Worked toy example (house price, two binary features):** Without interaction, size (+100,000 if big) and location (+50,000 if good) simply add on top of a base of 150,000 — a big house in a good location is 150,000+100,000+50,000 = 300,000, and the size effect (+100,000) is the same regardless of location. With interaction, the same table might instead show a big house in a good location at 400,000: decomposing gives the same base and main effects, but now needs an extra +100,000 "interaction" term that only applies when *both* "big" and "good location" hold simultaneously — the effect of making a house big now depends on whether the location is good, which is the definition of an interaction.</span>
 
-**Worked toy example (house price, two binary features):** Without interaction, size (+100,000 if big) and
-location (+50,000 if good) simply add on top of a base of 150,000 — a big house in a good location is
-150,000+100,000+50,000 = 300,000, and the size effect (+100,000) is the same regardless of location. With
-interaction, the same table might instead show a big house in a good location at 400,000: decomposing gives the
-same base and main effects, but now needs an extra +100,000 "interaction" term that only applies when *both*
-"big" and "good location" hold simultaneously — the effect of making a house big now depends on whether the
-location is good, which is the definition of an interaction.
-
-Friedman & Popescu's **H-statistic** (2008) quantifies interaction strength by building directly on the same
-[[partial-dependence-plot]] decomposition that underlies [[functional-decomposition]]: if features $j$ and $k$
-don't interact, the 2D partial dependence factors as a sum of the two 1D partial dependencies (assuming they're
-centered at zero):
+**Thống kê H (H-statistic)** của Friedman & Popescu (2008) định lượng cường độ tương tác bằng cách xây dựng trực tiếp trên cùng phép phân rã [[partial-dependence-plot]] làm nền tảng cho [[functional-decomposition]]: nếu các đặc trưng $j$ và $k$ không tương tác, hàm phụ thuộc riêng phần (partial dependence) hai chiều sẽ tách thành tổng của hai hàm phụ thuộc riêng phần một chiều (giả sử chúng được trung tâm hóa về 0):<br><span class="en">Friedman & Popescu's **H-statistic** (2008) quantifies interaction strength by building directly on the same [[partial-dependence-plot]] decomposition that underlies [[functional-decomposition]]: if features $j$ and $k$ don't interact, the 2D partial dependence factors as a sum of the two 1D partial dependencies (assuming they're centered at zero):</span>
 
 $$PD_{jk}(x_j,x_k) = PD_j(x_j) + PD_k(x_k)$$
 
-and likewise, if feature $j$ doesn't interact with *anything*, the whole prediction function factors as
-$\hat f(\mathbf{x}) = PD_j(x_j) + PD_{-j}(\mathbf{x}_{-j})$.
+và tương tự, nếu đặc trưng $j$ không tương tác với *bất kỳ đặc trưng nào*, toàn bộ hàm dự đoán sẽ tách thành $\hat f(\mathbf{x}) = PD_j(x_j) + PD_{-j}(\mathbf{x}_{-j})$.<br><span class="en">and likewise, if feature $j$ doesn't interact with *anything*, the whole prediction function factors as $\hat f(\mathbf{x}) = PD_j(x_j) + PD_{-j}(\mathbf{x}_{-j})$.</span>
 
-## The H-statistic formula, explained term by term
+## Công thức thống kê H, giải thích từng số hạng - <span class="en">The H-statistic formula, explained term by term</span>
 
-The two-way H-statistic measures how much of the variance in the joint 2D partial dependence is **not**
-explained by the additive (no-interaction) approximation:
+Thống kê H hai chiều đo xem bao nhiêu phần phương sai trong hàm phụ thuộc riêng phần đồng thời hai chiều **không** được giải thích bởi phép xấp xỉ cộng tính (không có tương tác):<br><span class="en">The two-way H-statistic measures how much of the variance in the joint 2D partial dependence is **not** explained by the additive (no-interaction) approximation:</span>
 
 $$H^2_{jk} = \frac{\sum_i \left[PD_{jk}(x_j^{(i)},x_k^{(i)}) - PD_j(x_j^{(i)}) - PD_k(x_k^{(i)})\right]^2}{\sum_i PD_{jk}(x_j^{(i)},x_k^{(i)})^2}$$
 
-- **Numerator**: at every data point, take the *actual* joint partial dependence and subtract what it would be
-  if $j$ and $k$ didn't interact (sum of the two marginal PDs); square and sum this "leftover" across all $n$
-  points. This is literally the sum-of-squared-residuals from fitting an additive model to the joint PD surface.
-- **Denominator**: sum of squared values of the actual joint PD itself — a normalizer that puts the leftover on
-  a 0-to-1-ish scale, expressing it as a *share of variance*.
+- **Tử số**: tại mỗi điểm dữ liệu (data point), lấy hàm phụ thuộc riêng phần đồng thời *thực tế* trừ đi giá trị nó sẽ có nếu $j$ và $k$ không tương tác (tổng của hai PD biên); bình phương rồi cộng phần "dư" này trên toàn bộ $n$ điểm. Đây đúng nghĩa đen là tổng bình phương phần dư khi khớp một mô hình cộng tính lên bề mặt PD đồng thời.<br><span class="en">**Numerator**: at every data point, take the *actual* joint partial dependence and subtract what it would be if $j$ and $k$ didn't interact (sum of the two marginal PDs); square and sum this "leftover" across all $n$ points. This is literally the sum-of-squared-residuals from fitting an additive model to the joint PD surface.</span>
+- **Mẫu số**: tổng bình phương các giá trị của chính PD đồng thời thực tế — một đại lượng chuẩn hóa đưa phần dư về thang đo xấp xỉ từ 0 đến 1, biểu diễn nó dưới dạng *tỷ lệ phương sai*.<br><span class="en">**Denominator**: sum of squared values of the actual joint PD itself — a normalizer that puts the leftover on a 0-to-1-ish scale, expressing it as a *share of variance*.</span>
 
-The analogous **total interaction statistic** $H_j^2$ compares the full prediction function $\hat f(\mathbf x)$
-against $PD_j(x_j) + PD_{-j}(\mathbf{x}_{-j})$, i.e. asks whether feature $j$ interacts with *anything else at
-all*, not just one specific partner.
+**Thống kê tương tác toàn phần** tương tự $H_j^2$ so sánh toàn bộ hàm dự đoán $\hat f(\mathbf x)$ với $PD_j(x_j) + PD_{-j}(\mathbf{x}_{-j})$, tức là hỏi xem đặc trưng $j$ có tương tác với *bất kỳ thứ gì khác* hay không, chứ không chỉ với một đặc trưng cụ thể.<br><span class="en">The analogous **total interaction statistic** $H_j^2$ compares the full prediction function $\hat f(\mathbf x)$ against $PD_j(x_j) + PD_{-j}(\mathbf{x}_{-j})$, i.e. asks whether feature $j$ interacts with *anything else at all*, not just one specific partner.</span>
 
-## Reading the numbers
+## Đọc các con số - <span class="en">Reading the numbers</span>
 
-$H^2=0$ means no interaction (the additive approximation perfectly matches the joint PD). $H^2=1$ means the
-*entire* joint effect comes from the interaction — each individual $PD_j$ and $PD_k$ is flat/constant, and all
-of the variation in the joint surface is interaction-driven. $H^2$ **can exceed 1** in pathological cases (when
-the 2-way interaction's own variance is larger than the variance of the 2D joint PD itself) — a known
-interpretability wrinkle the book flags without a clean fix. Because it's a variance ratio, it's dimensionless
-and comparable across features and even across different models, unlike a raw prediction-scale quantity.
+$H^2=0$ nghĩa là không có tương tác (phép xấp xỉ cộng tính khớp hoàn hảo với PD đồng thời). $H^2=1$ nghĩa là *toàn bộ* tác động đồng thời đến từ tương tác — từng $PD_j$ và $PD_k$ riêng lẻ đều phẳng/hằng số, và toàn bộ biến thiên trên bề mặt đồng thời đều do tương tác gây ra. $H^2$ **có thể vượt quá 1** trong các trường hợp bệnh lý (khi phương sai của bản thân tương tác hai chiều lớn hơn phương sai của chính PD đồng thời hai chiều) — một điểm vướng mắc về khả năng diễn giải (interpretability) đã được biết đến, mà cuốn sách nêu ra nhưng không có cách khắc phục gọn gàng. Vì là một tỷ số phương sai, thống kê này không có thứ nguyên và có thể so sánh được giữa các đặc trưng, thậm chí giữa các mô hình khác nhau, khác với một đại lượng thô ở thang đo của dự đoán.<br><span class="en">$H^2=0$ means no interaction (the additive approximation perfectly matches the joint PD). $H^2=1$ means the *entire* joint effect comes from the interaction — each individual $PD_j$ and $PD_k$ is flat/constant, and all of the variation in the joint surface is interaction-driven. $H^2$ **can exceed 1** in pathological cases (when the 2-way interaction's own variance is larger than the variance of the 2D joint PD itself) — a known interpretability wrinkle the book flags without a clean fix. Because it's a variance ratio, it's dimensionless and comparable across features and even across different models, unlike a raw prediction-scale quantity.</span>
 
-## Worked example: penguin sex classification
+## Ví dụ minh họa: phân loại giới tính chim cánh cụt - <span class="en">Worked example: penguin sex classification</span>
 
-Random forest predicting P(female) from body measurements: body mass has the *highest total* interaction
-strength ($H^2_j$) of any feature. Drilling into body mass's pairwise interactions specifically shows it
-interacts most with bill depth and with species. Splitting the analysis by species further reveals the
-interaction strengths themselves differ noticeably across species — a reminder that "interaction strength"
-computed on pooled data can itself be an average hiding species-specific structure, echoing the same
-pooling-vs-subgroup lesson that shows up repeatedly in [[partial-dependence-plot]] and
-[[permutation-feature-importance]].
+Rừng ngẫu nhiên (random forest) dự đoán P(female) từ các số đo cơ thể: khối lượng cơ thể có cường độ tương tác *toàn phần cao nhất* ($H^2_j$) trong tất cả các đặc trưng. Đi sâu vào riêng các tương tác theo cặp của khối lượng cơ thể cho thấy nó tương tác nhiều nhất với độ sâu mỏ và với loài. Tách phân tích theo loài còn cho thấy bản thân cường độ tương tác khác nhau rõ rệt giữa các loài — một lời nhắc rằng "cường độ tương tác" tính trên dữ liệu gộp có thể chính là một giá trị trung bình che giấu cấu trúc riêng của từng loài, giống như bài học gộp chung so với nhóm con xuất hiện lặp đi lặp lại trong [[partial-dependence-plot]] và [[permutation-feature-importance]].<br><span class="en">Random forest predicting P(female) from body measurements: body mass has the *highest total* interaction strength ($H^2_j$) of any feature. Drilling into body mass's pairwise interactions specifically shows it interacts most with bill depth and with species. Splitting the analysis by species further reveals the interaction strengths themselves differ noticeably across species — a reminder that "interaction strength" computed on pooled data can itself be an average hiding species-specific structure, echoing the same pooling-vs-subgroup lesson that shows up repeatedly in [[partial-dependence-plot]] and [[permutation-feature-importance]].</span>
 
-## Mechanical cost
+## Chi phí tính toán - <span class="en">Mechanical cost</span>
 
-Expensive: computing $PD_{jk}$ at every one of the $n$ data points, where each PD estimate itself averages over
-all $n$ points, gives roughly $2n^2$ predict calls for the pairwise statistic and $3n^2$ for the total
-statistic. Sampling a subset of points reduces cost but increases variance in the PD estimates, which
-destabilizes the H-statistic — the book recommends repeating the computation to check stability whenever
-sampling is used. Friedman & Popescu also proposed a significance test (null hypothesis: no interaction), but
-it requires being able to force a model to have no interaction between two given features for comparison, which
-isn't possible for arbitrary model types — so the test is **model-specific**, not model-agnostic, and isn't
-covered in depth. The statistic generalizes to classification whenever the prediction is a probability, and in
-principle to interactions among 3+ features, though those are rarely computed in practice.
+Tốn kém: việc tính $PD_{jk}$ tại mỗi điểm trong số $n$ điểm dữ liệu, trong đó bản thân mỗi ước lượng PD lại lấy trung bình trên toàn bộ $n$ điểm, dẫn đến khoảng $2n^2$ lần gọi hàm dự đoán cho thống kê theo cặp và $3n^2$ lần cho thống kê toàn phần. Lấy mẫu (sampling) một tập con các điểm giúp giảm chi phí nhưng làm tăng phương sai của các ước lượng PD, khiến thống kê H mất ổn định — cuốn sách khuyên nên lặp lại phép tính để kiểm tra độ ổn định (stability) mỗi khi dùng lấy mẫu. Friedman & Popescu cũng đề xuất một kiểm định ý nghĩa thống kê (giả thuyết không: không có tương tác), nhưng nó đòi hỏi phải ép được mô hình không có tương tác giữa hai đặc trưng cho trước để so sánh, điều không khả thi với các loại mô hình tùy ý — vì vậy kiểm định này là **đặc thù cho mô hình (model-specific)**, không độc lập với mô hình (model-agnostic), và không được trình bày sâu. Thống kê này mở rộng được cho bài toán phân loại mỗi khi dự đoán là một xác suất, và về nguyên tắc mở rộng được cho tương tác giữa 3 đặc trưng trở lên, dù trong thực tế những tương tác đó hiếm khi được tính.<br><span class="en">Expensive: computing $PD_{jk}$ at every one of the $n$ data points, where each PD estimate itself averages over all $n$ points, gives roughly $2n^2$ predict calls for the pairwise statistic and $3n^2$ for the total statistic. Sampling a subset of points reduces cost but increases variance in the PD estimates, which destabilizes the H-statistic — the book recommends repeating the computation to check stability whenever sampling is used. Friedman & Popescu also proposed a significance test (null hypothesis: no interaction), but it requires being able to force a model to have no interaction between two given features for comparison, which isn't possible for arbitrary model types — so the test is **model-specific**, not model-agnostic, and isn't covered in depth. The statistic generalizes to classification whenever the prediction is a probability, and in principle to interactions among 3+ features, though those are rarely computed in practice.</span>
 
-## Worked pitfall: spurious interactions
+## Cạm bẫy minh họa: tương tác giả tạo - <span class="en">Worked pitfall: spurious interactions</span>
 
-If two features' total joint effect is weak — i.e. the denominator (variance of $PD_{jk}$) is small — then even
-small amounts of noise in the numerator can inflate $H^2$ into looking like a "strong" interaction between two
-features that barely matter to the model at all. This gets worse under correlation. Fix: inspect the
-**unnormalized** statistic, the square root of the numerator alone,
+Nếu tác động đồng thời tổng của hai đặc trưng yếu — tức là mẫu số (phương sai của $PD_{jk}$) nhỏ — thì ngay cả một lượng nhiễu nhỏ ở tử số cũng có thể thổi phồng $H^2$ khiến nó trông như một tương tác "mạnh" giữa hai đặc trưng hầu như chẳng có vai trò gì đối với mô hình. Tình trạng này càng tệ hơn khi có tương quan (correlation). Cách khắc phục: xem xét thống kê **chưa chuẩn hóa**, tức căn bậc hai của riêng tử số,<br><span class="en">If two features' total joint effect is weak — i.e. the denominator (variance of $PD_{jk}$) is small — then even small amounts of noise in the numerator can inflate $H^2$ into looking like a "strong" interaction between two features that barely matter to the model at all. This gets worse under correlation. Fix: inspect the **unnormalized** statistic, the square root of the numerator alone,</span>
 
 $$H^*_{jk} = \sqrt{\sum_i \left[PD_{jk}(x_j^{(i)},x_k^{(i)}) - PD_j(x_j^{(i)}) - PD_k(x_k^{(i)})\right]^2}$$
 
-(Inglis, Parnell & Hurley 2022), which puts the interaction magnitude on the scale of the response itself
-rather than as a ratio that can blow up when the denominator is tiny.
+(Inglis, Parnell & Hurley 2022), cách này đặt độ lớn tương tác lên thang đo của chính biến phản hồi thay vì dưới dạng một tỷ số có thể bùng nổ khi mẫu số rất nhỏ.<br><span class="en">(Inglis, Parnell & Hurley 2022), which puts the interaction magnitude on the scale of the response itself rather than as a ratio that can blow up when the denominator is tiny.</span>
 
-## Strengths
+## Điểm mạnh - <span class="en">Strengths</span>
 
-- **Grounded in the same decomposition theory as PDP/ALE** — not an ad hoc heuristic.
-- **Meaningful, comparable, scale-free interpretation** as "share of variance," usable across features and
-  across models.
-- **Detects any functional form of interaction**, regardless of its particular shape, and generalizes in
-  principle to 3+ features.
+- **Dựa trên cùng lý thuyết phân rã như PDP/ALE** — không phải một heuristic tùy tiện.<br><span class="en">**Grounded in the same decomposition theory as PDP/ALE** — not an ad hoc heuristic.</span>
+- **Cách diễn giải có ý nghĩa, so sánh được, không phụ thuộc thang đo** dưới dạng "tỷ lệ phương sai", dùng được giữa các đặc trưng và giữa các mô hình.<br><span class="en">**Meaningful, comparable, scale-free interpretation** as "share of variance," usable across features and across models.</span>
+- **Phát hiện được tương tác ở bất kỳ dạng hàm nào**, bất kể hình dạng cụ thể của nó, và về nguyên tắc mở rộng được cho 3 đặc trưng trở lên.<br><span class="en">**Detects any functional form of interaction**, regardless of its particular shape, and generalizes in principle to 3+ features.</span>
 
-## Weaknesses (complete list)
+## Điểm yếu (danh sách đầy đủ) - <span class="en">Weaknesses (complete list)</span>
 
-- **Computationally expensive** ($O(n^2)$ predict calls); sampling trades cost for instability.
-- **Estimates carry sampling variance** whenever not all data points are used — repeat runs to check stability.
-- **No model-agnostic significance test** — "how big is big enough to call a real interaction" is left
-  subjective.
-- **$H^2$ can exceed 1**, complicating interpretation.
-- **Spurious/inflated values** when the total effect of two features is weak (small denominator) — worse under
-  correlated features; use the unnormalized $H^*$ as a check.
-- **Same independence assumption as PDP**: correlated features cause the same extrapolation problem, since the
-  statistic is implicitly built on marginal PD's independent-shuffling assumption — correlated features can
-  drive up the H-statistic even absent a "real" interaction.
-- **Tells you that features interact, not how** — pair the H-statistic with a 2D [[partial-dependence-plot]]
-  (or 2D ALE, correlation-robust) to actually see the shape of the interaction.
-- Occasionally gives counter-intuitive results on small simulated examples — an anecdotal observation in the
-  book, not a formal proof of a flaw, but worth keeping in mind before over-trusting a single run.
+- **Tốn kém về tính toán** ($O(n^2)$ lần gọi hàm dự đoán); lấy mẫu đánh đổi chi phí lấy sự mất ổn định.<br><span class="en">**Computationally expensive** ($O(n^2)$ predict calls); sampling trades cost for instability.</span>
+- **Các ước lượng mang phương sai do lấy mẫu** mỗi khi không dùng tất cả các điểm dữ liệu — hãy chạy lặp lại để kiểm tra độ ổn định.<br><span class="en">**Estimates carry sampling variance** whenever not all data points are used — repeat runs to check stability.</span>
+- **Không có kiểm định ý nghĩa thống kê độc lập với mô hình** — câu hỏi "lớn đến mức nào thì đủ để gọi là một tương tác thật" vẫn mang tính chủ quan.<br><span class="en">**No model-agnostic significance test** — "how big is big enough to call a real interaction" is left subjective.</span>
+- **$H^2$ có thể vượt quá 1**, làm việc diễn giải phức tạp hơn.<br><span class="en">**$H^2$ can exceed 1**, complicating interpretation.</span>
+- **Giá trị giả tạo/bị thổi phồng** khi tác động tổng của hai đặc trưng yếu (mẫu số nhỏ) — tệ hơn khi các đặc trưng tương quan với nhau; hãy dùng $H^*$ chưa chuẩn hóa để kiểm tra.<br><span class="en">**Spurious/inflated values** when the total effect of two features is weak (small denominator) — worse under correlated features; use the unnormalized $H^*$ as a check.</span>
+- **Cùng giả định độc lập như PDP**: các đặc trưng tương quan với nhau gây ra cùng vấn đề ngoại suy (extrapolation), vì thống kê này ngầm được xây dựng trên giả định xáo trộn độc lập của PD biên — các đặc trưng tương quan có thể đẩy thống kê H lên cao ngay cả khi không có tương tác "thật".<br><span class="en">**Same independence assumption as PDP**: correlated features cause the same extrapolation problem, since the statistic is implicitly built on marginal PD's independent-shuffling assumption — correlated features can drive up the H-statistic even absent a "real" interaction.</span>
+- **Cho biết các đặc trưng có tương tác, nhưng không cho biết tương tác như thế nào** — hãy kết hợp thống kê H với một [[partial-dependence-plot]] hai chiều (hoặc ALE hai chiều, bền vững trước tương quan) để thực sự thấy được hình dạng của tương tác.<br><span class="en">**Tells you that features interact, not how** — pair the H-statistic with a 2D [[partial-dependence-plot]] (or 2D ALE, correlation-robust) to actually see the shape of the interaction.</span>
+- Đôi khi cho kết quả phản trực giác trên các ví dụ mô phỏng nhỏ — đây là một quan sát mang tính giai thoại trong cuốn sách, không phải bằng chứng chính thức về một khiếm khuyết, nhưng đáng ghi nhớ trước khi tin tưởng quá mức vào một lần chạy duy nhất.<br><span class="en">Occasionally gives counter-intuitive results on small simulated examples — an anecdotal observation in the book, not a formal proof of a flaw, but worth keeping in mind before over-trusting a single run.</span>
 
-## Alternatives mentioned
+## Các lựa chọn thay thế được đề cập - <span class="en">Alternatives mentioned</span>
 
-- **Variable Interaction Networks** (VIN; Hooker 2004): decomposes the prediction function into a network of
-  main effects and interactions, visualized as a graph — no maintained software exists for it.
-- **Greenwell/Boehmke/McCarthy's PD-variance approach**: measures one feature's importance (defined as PD
-  variance) *conditional on* fixed values of another feature; if that conditional importance varies a lot
-  across the other feature's values, the two interact. Implemented in the R `vip` package, which also covers
-  PDPs and permutation-style feature importance.
+- **Mạng tương tác biến (Variable Interaction Networks)** (VIN; Hooker 2004): phân rã hàm dự đoán thành một mạng gồm các hiệu ứng chính và các tương tác, được trực quan hóa dưới dạng đồ thị — hiện không có phần mềm nào được duy trì cho phương pháp này.<br><span class="en">**Variable Interaction Networks** (VIN; Hooker 2004): decomposes the prediction function into a network of main effects and interactions, visualized as a graph — no maintained software exists for it.</span>
+- **Cách tiếp cận dựa trên phương sai PD của Greenwell/Boehmke/McCarthy**: đo tầm quan trọng của một đặc trưng (feature importance) (được định nghĩa là phương sai PD) *có điều kiện trên* các giá trị cố định của một đặc trưng khác; nếu tầm quan trọng có điều kiện này thay đổi nhiều theo các giá trị của đặc trưng kia, thì hai đặc trưng tương tác với nhau. Được triển khai trong gói R `vip`, gói này cũng hỗ trợ PDP và tầm quan trọng của đặc trưng kiểu hoán vị (permutation).<br><span class="en">**Greenwell/Boehmke/McCarthy's PD-variance approach**: measures one feature's importance (defined as PD variance) *conditional on* fixed values of another feature; if that conditional importance varies a lot across the other feature's values, the two interact. Implemented in the R `vip` package, which also covers PDPs and permutation-style feature importance.</span>
 
-## Software
+## Phần mềm - <span class="en">Software</span>
 
-R: `iml` (used for the book's examples), `pre` (RuleFit + H-statistic), `gbm` (gradient boosted models). Python:
-PiML.
+R: `iml` (được dùng cho các ví dụ trong sách), `pre` (RuleFit + thống kê H), `gbm` (các mô hình gradient boosting). Python: PiML.<br><span class="en">R: `iml` (used for the book's examples), `pre` (RuleFit + H-statistic), `gbm` (gradient boosted models). Python: PiML.</span>
 
-## Related
+## Liên quan - <span class="en">Related</span>
 
-- [[partial-dependence-plot]] — the H-statistic is literally computed from PD functions, and inherits PDP's
-  correlation/extrapolation assumption
-- [[functional-decomposition]] — the general theory of decomposing $\hat{f}$ into main effects + interactions
-  that the H-statistic operationalizes for pairs and singles
-- [[accumulated-local-effects]] — 2D ALE plots are a correlation-robust alternative way to see (and isolate)
-  interaction shape, without the PD independence assumption
-- [[rulefit]] — an interpretable model class explicitly designed to capture interactions as rules, a modeling
-  alternative to detecting interactions post hoc
+- [[partial-dependence-plot]] — thống kê H đúng nghĩa đen được tính từ các hàm PD, và thừa hưởng giả định về tương quan/ngoại suy của PDP<br><span class="en">[[partial-dependence-plot]] — the H-statistic is literally computed from PD functions, and inherits PDP's correlation/extrapolation assumption</span>
+- [[functional-decomposition]] — lý thuyết tổng quát về việc phân rã $\hat{f}$ thành các hiệu ứng chính + tương tác, mà thống kê H hiện thực hóa cho các cặp đặc trưng và từng đặc trưng đơn lẻ<br><span class="en">[[functional-decomposition]] — the general theory of decomposing $\hat{f}$ into main effects + interactions that the H-statistic operationalizes for pairs and singles</span>
+- [[accumulated-local-effects]] — các biểu đồ ALE hai chiều là một cách thay thế bền vững trước tương quan để thấy (và tách riêng) hình dạng của tương tác, không cần giả định độc lập của PD<br><span class="en">[[accumulated-local-effects]] — 2D ALE plots are a correlation-robust alternative way to see (and isolate) interaction shape, without the PD independence assumption</span>
+- [[rulefit]] — một lớp mô hình diễn giải được, được thiết kế rõ ràng để nắm bắt tương tác dưới dạng các luật, là một lựa chọn mô hình hóa thay thế cho việc phát hiện tương tác theo kiểu hậu kiểm (post-hoc)<br><span class="en">[[rulefit]] — an interpretable model class explicitly designed to capture interactions as rules, a modeling alternative to detecting interactions post hoc</span>

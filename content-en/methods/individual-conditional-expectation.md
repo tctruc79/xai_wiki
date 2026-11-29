@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Individual Conditional Expectation (ICE)
 
-Source: Ch. 13 of the book ([raw](https://christophm.github.io/interpretable-ml-book/ice.html), [original](https://christophm.github.io/interpretable-ml-book/ice.html))
+Source: Ch. 13 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch13), [original](https://christophm.github.io/interpretable-ml-book/ice.html))
 
 ## Core idea
 

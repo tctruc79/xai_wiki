@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Scoped Rules (Anchors)
 
-Source: Ch. 16 of the book ([raw](https://christophm.github.io/interpretable-ml-book/anchors.html), [original](https://christophm.github.io/interpretable-ml-book/anchors.html))
+Source: Ch. 16 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch16), [original](https://christophm.github.io/interpretable-ml-book/anchors.html))
 
 ## Core idea
 

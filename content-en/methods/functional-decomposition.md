@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Functional Decomposition
 
-Source: Ch. 22 of the book ([raw](https://christophm.github.io/interpretable-ml-book/decomposition.html), [original](https://christophm.github.io/interpretable-ml-book/decomposition.html))
+Source: Ch. 22 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch22), [original](https://christophm.github.io/interpretable-ml-book/decomposition.html))
 
 ## The unifying idea
 

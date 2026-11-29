@@ -1,130 +1,70 @@
 ---
-title: Surrogate Models
+title: "Mô hình thay thế (Surrogate Models)"
 category: methods
 subcategory: global-agnostic
 chapter: 25
 status: fleshed-out
 tags: [global-surrogate, approximation, model-distillation, r-squared]
 updated: 2026-07-23
+lang: vi
 ---
 
+# Mô hình thay thế (Surrogate Models) - <span class="en">Surrogate Models</span>
 
-# Surrogate Models
+Nguồn: Chương 25 của sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch25), [bản gốc](https://christophm.github.io/interpretable-ml-book/global.html))<br><span class="en">Source: Ch. 25 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch25), [original](https://christophm.github.io/interpretable-ml-book/global.html))</span>
 
-Source: Ch. 25 of the book ([raw](https://christophm.github.io/interpretable-ml-book/global.html), [original](https://christophm.github.io/interpretable-ml-book/global.html))
+## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 
-## Core idea
+Huấn luyện một mô hình diễn giải được (interpretable) về bản chất (hồi quy tuyến tính, cây quyết định (decision tree), ...) để dự đoán **các dự đoán (prediction) của mô hình [[black-box]]**, chứ không phải các nhãn (label) thật. Diễn giải mô hình thay thế (surrogate model) thay vì hộp đen. "Giải quyết bài toán khả năng diễn giải của học máy bằng thêm học máy," như Molnar nói — chiến lược này được vay mượn trực tiếp từ kỹ thuật, nơi một **mô hình xấp xỉ / bộ mô phỏng (emulator) / mô hình mặt đáp ứng / siêu mô hình (metamodel)** rẻ và nhanh đứng thay cho một mô phỏng tốn kém khi đánh giá. Khác biệt duy nhất ở đây: thay vì xấp xỉ một quá trình vật lý, mô hình thay thế xấp xỉ hàm dự đoán của một mô hình học máy.<br><span class="en">Train an inherently interpretable model (linear regression, decision tree, ...) to predict the **[[black-box]] model's predictions**, not the real labels. Interpret the surrogate instead of the black box. "Solving machine learning interpretability with more machine learning," as Molnar puts it — the strategy is borrowed directly from engineering, where a cheap, fast **approximation model / emulator / response-surface model / metamodel** stands in for an expensive-to-evaluate simulation. The one difference here: instead of approximating a physical process, the surrogate approximates a machine learning model's prediction function.</span>
 
-Train an inherently interpretable model (linear regression, decision tree, ...) to predict the **[[black-box]]
-model's predictions**, not the real labels. Interpret the surrogate instead of the black box. "Solving machine
-learning interpretability with more machine learning," as Molnar puts it — the strategy is borrowed directly
-from engineering, where a cheap, fast **approximation model / emulator / response-surface model / metamodel**
-stands in for an expensive-to-evaluate simulation. The one difference here: instead of approximating a physical
-process, the surrogate approximates a machine learning model's prediction function.
+Đây là một cách tiếp cận **hậu kiểm (post-hoc), độc lập với mô hình (model-agnostic)** thuần tuý theo nghĩa mạnh nhất: nó chỉ cần một tập dữ liệu và hàm dự đoán của hộp đen, không bao giờ cần cơ chế bên trong, nên việc chọn loại mô hình hộp đen và loại mô hình thay thế hoàn toàn **tách rời** — thay hộp đen nền bằng một lớp mô hình hoàn toàn khác thì bản thân phương pháp thay thế vẫn không hề thay đổi.<br><span class="en">This is a purely **post-hoc, model-agnostic** approach in the strongest sense: it needs only a dataset and the black box's prediction function, never its internals, so the choice of black-box model type and surrogate model type are fully **decoupled** — swap the underlying black box for a completely different model class and the surrogate method itself doesn't change at all.</span>
 
-This is a purely **post-hoc, model-agnostic** approach in the strongest sense: it needs only a dataset and the
-black box's prediction function, never its internals, so the choice of black-box model type and surrogate model
-type are fully **decoupled** — swap the underlying black box for a completely different model class and the
-surrogate method itself doesn't change at all.
+## Cơ chế, từng bước - <span class="en">Mechanics, step by step</span>
 
-## Mechanics, step by step
+1. **Chọn một tập dữ liệu $\mathbf X$.** Có thể là chính dữ liệu huấn luyện (training data) của hộp đen, dữ liệu mới từ cùng phân phối, một tập con, hoặc thậm chí một lưới điểm tổng hợp — lựa chọn này trực tiếp quyết định vùng nào của không gian đầu vào mà mô hình thay thế cuối cùng sẽ trung thực với.<br><span class="en">**Choose a dataset $\mathbf X$.** Could be the black box's own training data, fresh data from the same distribution, a subset, or even a synthetic grid of points — this choice directly controls which region of input space the surrogate ends up being faithful to.</span>
+2. **Lấy các dự đoán của hộp đen** trên $\mathbf X$ — chính các dự đoán này, *không phải* các nhãn thật, trở thành mục tiêu huấn luyện của mô hình thay thế.<br><span class="en">**Get the black box's predictions** on $\mathbf X$ — these predictions, *not* the real labels, become the surrogate's training target.</span>
+3. **Chọn một lớp mô hình diễn giải được** cho $g$: ví dụ một mô hình tuyến tính $g(\mathbf x)=\beta_0+\beta_1x_1+\ldots+ \beta_px_p$, hoặc một cây quyết định $g(\mathbf x)=\sum_m c_m\, \mathbb 1\{\mathbf x\in R_m\}$.<br><span class="en">**Pick an interpretable model class** for $g$: e.g. a linear model $g(\mathbf x)=\beta_0+\beta_1x_1+\ldots+ \beta_px_p$, or a decision tree $g(\mathbf x)=\sum_m c_m\, \mathbb 1\{\mathbf x\in R_m\}$.</span>
+4. **Khớp $g$** trên $\mathbf X$ để dự đoán các dự đoán của hộp đen (không bao giờ là $y$ thật).<br><span class="en">**Fit $g$** on $\mathbf X$ to predict the black box's predictions (never the true $y$).</span>
+5. **Đo độ trung thực (fidelity)** — mức độ đầu ra của $g$ khớp với đầu ra của hộp đen, thường qua $R^2$ (công thức bên dưới).<br><span class="en">**Measure fidelity** — how well $g$'s outputs match the black box's outputs, typically via $R^2$ (formula below).</span>
+6. **Diễn giải $g$** bằng bất kỳ công cụ diễn giải nào áp dụng được cho lớp mô hình đó (hệ số (coefficient) cho mô hình tuyến tính, cấu trúc cây cho cây quyết định, v.v.).<br><span class="en">**Interpret $g$** using whatever interpretation tools apply to that model class (coefficients for a linear model, the tree structure for a decision tree, etc.).</span>
 
-1. **Choose a dataset $\mathbf X$.** Could be the black box's own training data, fresh data from the same
-   distribution, a subset, or even a synthetic grid of points — this choice directly controls which region of
-   input space the surrogate ends up being faithful to.
-2. **Get the black box's predictions** on $\mathbf X$ — these predictions, *not* the real labels, become the
-   surrogate's training target.
-3. **Pick an interpretable model class** for $g$: e.g. a linear model $g(\mathbf x)=\beta_0+\beta_1x_1+\ldots+
-   \beta_px_p$, or a decision tree $g(\mathbf x)=\sum_m c_m\, \mathbb 1\{\mathbf x\in R_m\}$.
-4. **Fit $g$** on $\mathbf X$ to predict the black box's predictions (never the true $y$).
-5. **Measure fidelity** — how well $g$'s outputs match the black box's outputs, typically via $R^2$ (formula
-   below).
-6. **Interpret $g$** using whatever interpretation tools apply to that model class (coefficients for a linear
-   model, the tree structure for a decision tree, etc.).
+Vì kết quả (outcome) thật không bao giờ đi vào mục tiêu huấn luyện của mô hình thay thế, cách diễn giải một mô hình thay thế là một nhận định về **hộp đen**, chứ không phải về hiện tượng trong thế giới thực — ngay cả một hộp đen có hiệu năng kém cũng có được một mô hình thay thế "trung thực" nếu $R^2$ cao trên chính các dự đoán của hộp đen, và khi đó độ trung thực ấy hoàn toàn không liên quan đến việc có gì thực sự phản ánh đúng thực tế hay không. Ngược lại, tính hợp lệ của mô hình thay thế không phụ thuộc vào việc hộp đen có *tốt* hay không — chỉ phụ thuộc vào việc nó bám sát đến đâu những gì hộp đen làm, dù tốt hay tồi; nhưng tất nhiên nếu bản thân hộp đen tồi, thì một mô hình thay thế chính xác của nó là mô tả trung thực về một thứ không có ý nghĩa.<br><span class="en">Because the true outcome never enters the surrogate's training target, a surrogate model's interpretation is a claim about **the black box**, not about the real-world phenomenon — even a poorly-performing black box gets a "faithful" surrogate if $R^2$ is high on the black box's own predictions, and that faithfulness is then completely irrelevant to how well anything actually reflects reality. Conversely, the surrogate's validity doesn't depend on the black box being *good* — only on how closely it tracks whatever the black box does, good or bad; but of course if the black box itself is bad, an accurate surrogate of it is a faithful description of something irrelevant.</span>
 
-Because the true outcome never enters the surrogate's training target, a surrogate model's interpretation is a
-claim about **the black box**, not about the real-world phenomenon — even a poorly-performing black box gets a
-"faithful" surrogate if $R^2$ is high on the black box's own predictions, and that faithfulness is then
-completely irrelevant to how well anything actually reflects reality. Conversely, the surrogate's validity
-doesn't depend on the black box being *good* — only on how closely it tracks whatever the black box does,
-good or bad; but of course if the black box itself is bad, an accurate surrogate of it is a faithful
-description of something irrelevant.
+Giới hạn hoặc đánh lại trọng số cho tập dữ liệu — ví dụ, đánh trọng số các quan sát (instance) theo mức độ gần với một quan sát cụ thể cần quan tâm — sẽ biến đúng công thức này thành một mô hình thay thế **cục bộ (local)**, không còn mô tả toàn bộ không gian đầu vào mà chỉ mô tả lân cận (neighborhood) quanh một dự đoán. Phiên bản cục bộ hoá này chính là ý tưởng nằm bên dưới [[lime]].<br><span class="en">Restricting or reweighting the dataset — e.g., weighting instances by proximity to one specific instance of interest — turns this exact same recipe into a **local** surrogate model, no longer describing the whole input space but just the neighborhood around one prediction. This localized version is precisely the idea underlying [[lime]].</span>
 
-Restricting or reweighting the dataset — e.g., weighting instances by proximity to one specific instance of
-interest — turns this exact same recipe into a **local** surrogate model, no longer describing the whole input
-space but just the neighborhood around one prediction. This localized version is precisely the idea underlying
-[[lime]].
-
-## The fidelity metric, spelled out
+## Thước đo độ trung thực, viết rõ ra - <span class="en">The fidelity metric, spelled out</span>
 
 $$R^2 = 1 - \frac{SSE}{SST} = 1 - \frac{\sum_{i=1}^n (\hat y_*^{(i)} - \hat y^{(i)})^2}{\sum_{i=1}^n (\hat y^{(i)} - \bar{\hat y})^2}$$
 
-where $\hat y_*^{(i)}$ is the surrogate's prediction for instance $i$, $\hat y^{(i)}$ is the **black box's**
-prediction (the surrogate's actual target, not the ground truth), and $\bar{\hat y}$ is the mean of the black
-box's predictions. SSE is the sum of squared errors between surrogate and black box; SST is the total variance
-in the black box's own predictions. $R^2$ close to 1 (low SSE) means the surrogate tracks the black box's
-output variance almost perfectly — a genuinely faithful stand-in. $R^2$ close to 0 (high SSE) means the
-surrogate fails to capture the black box's behavior at all.
+trong đó $\hat y_*^{(i)}$ là dự đoán của mô hình thay thế cho quan sát $i$, $\hat y^{(i)}$ là dự đoán của **hộp đen** (mục tiêu thực sự của mô hình thay thế, không phải giá trị thật (ground truth)), và $\bar{\hat y}$ là trung bình các dự đoán của hộp đen. SSE là tổng bình phương sai số (error) giữa mô hình thay thế và hộp đen; SST là tổng phương sai trong chính các dự đoán của hộp đen. $R^2$ gần 1 (SSE thấp) nghĩa là mô hình thay thế bám theo phương sai đầu ra của hộp đen gần như hoàn hảo — một vật thay thế thực sự trung thực. $R^2$ gần 0 (SSE cao) nghĩa là mô hình thay thế hoàn toàn không nắm bắt được hành vi của hộp đen.<br><span class="en">where $\hat y_*^{(i)}$ is the surrogate's prediction for instance $i$, $\hat y^{(i)}$ is the **black box's** prediction (the surrogate's actual target, not the ground truth), and $\bar{\hat y}$ is the mean of the black box's predictions. SSE is the sum of squared errors between surrogate and black box; SST is the total variance in the black box's own predictions. $R^2$ close to 1 (low SSE) means the surrogate tracks the black box's output variance almost perfectly — a genuinely faithful stand-in. $R^2$ close to 0 (high SSE) means the surrogate fails to capture the black box's behavior at all.</span>
 
-## The explicit fidelity trade-off
+## Sự đánh đổi độ trung thực một cách tường minh - <span class="en">The explicit fidelity trade-off</span>
 
-This is the clearest instance in the whole book of trading [[fidelity]] for simplicity: high $R^2$ means the
-interpretable model is a trustworthy stand-in for the black box, but the book is explicit that **there's no
-principled cutoff** for "close enough" — is 80% variance explained fine? 50%? Do you need 99%? And a single
-global $R^2$ number can be actively misleading: the surrogate could be excellent on one subset of the data and
-badly divergent on another, with the aggregate $R^2$ masking exactly where it breaks down — so a single fidelity
-number is itself an incomplete summary of fidelity, not just an imperfect one.
+Đây là ví dụ rõ ràng nhất trong cả cuốn sách về việc đánh đổi [[fidelity]] lấy sự đơn giản: $R^2$ cao nghĩa là mô hình diễn giải được là một vật thay thế đáng tin cho hộp đen, nhưng sách nói rõ rằng **không có ngưỡng nào có cơ sở nguyên tắc** cho "đủ gần" — 80% phương sai được giải thích là ổn? 50%? Bạn có cần 99%? Và một con số $R^2$ toàn cục (global) duy nhất có thể gây hiểu lầm thực sự: mô hình thay thế có thể xuất sắc trên một tập con của dữ liệu và lệch tệ trên một tập con khác, trong khi $R^2$ tổng hợp lại che khuất đúng chỗ nó hỏng — nên một con số độ trung thực duy nhất tự nó đã là một bản tóm tắt chưa đầy đủ về độ trung thực, chứ không chỉ là một bản tóm tắt chưa hoàn hảo.<br><span class="en">This is the clearest instance in the whole book of trading [[fidelity]] for simplicity: high $R^2$ means the interpretable model is a trustworthy stand-in for the black box, but the book is explicit that **there's no principled cutoff** for "close enough" — is 80% variance explained fine? 50%? Do you need 99%? And a single global $R^2$ number can be actively misleading: the surrogate could be excellent on one subset of the data and badly divergent on another, with the aggregate $R^2$ masking exactly where it breaks down — so a single fidelity number is itself an incomplete summary of fidelity, not just an imperfect one.</span>
 
-## Worked examples from the book
+## Các ví dụ minh hoạ từ sách - <span class="en">Worked examples from the book</span>
 
-- **Bike rentals**: a CART decision tree trained as a surrogate for a support vector machine (SVM) achieves
-  $R^2=0.76$ on test data — a reasonably good, but not perfect, approximation. The surrogate tree's terminal
-  nodes show it predicts more rentals when temperature is above 13°C and when the count from two days prior was
-  higher — genuinely useful, human-readable structure extracted from an otherwise opaque SVM. Since $R^2$
-  isn't 1, the book is explicit that you could *not* simply throw away the SVM and use the tree instead without
-  losing something.
-- **Penguin sex classification**: a decision tree surrogate for a random forest classifier reaches $R^2=0.71$
-  — again a decent but imperfect fit, illustrating the same "somewhat but not perfectly faithful" middle ground
-  that's typical in practice, not just a hypothetical edge case.
+- **Thuê xe đạp**: một cây quyết định CART được huấn luyện làm mô hình thay thế cho một máy vector hỗ trợ (support vector machine, SVM) đạt $R^2=0.76$ trên dữ liệu kiểm tra (test data) — một xấp xỉ khá tốt, nhưng không hoàn hảo. Các nút (node) cuối của cây thay thế cho thấy nó dự đoán nhiều lượt thuê hơn khi nhiệt độ trên 13°C và khi số lượt thuê hai ngày trước đó cao hơn — một cấu trúc thực sự hữu ích, con người đọc được, được rút ra từ một SVM vốn mờ đục. Vì $R^2$ không bằng 1, sách nói rõ rằng bạn *không* thể đơn giản vứt SVM đi và dùng cây thay vào mà không mất mát gì.<br><span class="en">**Bike rentals**: a CART decision tree trained as a surrogate for a support vector machine (SVM) achieves $R^2=0.76$ on test data — a reasonably good, but not perfect, approximation. The surrogate tree's terminal nodes show it predicts more rentals when temperature is above 13°C and when the count from two days prior was higher — genuinely useful, human-readable structure extracted from an otherwise opaque SVM. Since $R^2$ isn't 1, the book is explicit that you could *not* simply throw away the SVM and use the tree instead without losing something.</span>
+- **Phân loại giới tính chim cánh cụt**: một cây quyết định làm mô hình thay thế cho một bộ phân loại rừng ngẫu nhiên (random forest) đạt $R^2=0.71$ — một lần nữa là mức khớp khá nhưng chưa hoàn hảo, minh hoạ cùng vùng trung gian "trung thực phần nào nhưng không hoàn toàn" vốn điển hình trong thực tế, chứ không chỉ là một trường hợp biên giả định.<br><span class="en">**Penguin sex classification**: a decision tree surrogate for a random forest classifier reaches $R^2=0.71$ — again a decent but imperfect fit, illustrating the same "somewhat but not perfectly faithful" middle ground that's typical in practice, not just a hypothetical edge case.</span>
 
-## Strengths (complete list)
+## Điểm mạnh (danh sách đầy đủ) - <span class="en">Strengths (complete list)</span>
 
-- **Flexible**: any interpretable model class works as $g$, and the black box can be swapped freely without
-  changing the method — the choice of black box and surrogate are fully decoupled. Practically, this means you
-  can produce *multiple* explanations of the same black box for different audiences from the exact same
-  starting point (e.g. a linear surrogate for a team familiar with regression coefficients, a tree surrogate
-  for a team that reads decision trees more naturally) — and if you later swap in a better-performing black
-  box, you don't have to change your interpretation method at all.
-- **Very intuitive**: easy to implement, and — per the book — easy to explain even to people without a data
-  science or ML background.
-- **$R^2$ gives a simple, checkable fidelity metric** for how good the approximation is.
+- **Linh hoạt**: bất kỳ lớp mô hình diễn giải được nào cũng dùng được làm $g$, và hộp đen có thể được hoán đổi tự do mà không cần đổi phương pháp — việc chọn hộp đen và mô hình thay thế hoàn toàn tách rời. Về mặt thực tiễn, điều này có nghĩa là bạn có thể tạo ra *nhiều* lời giải thích (explanation) cho cùng một hộp đen dành cho các đối tượng khác nhau từ đúng cùng một điểm xuất phát (ví dụ, một mô hình thay thế tuyến tính cho một nhóm quen với hệ số hồi quy, một mô hình thay thế dạng cây cho một nhóm đọc cây quyết định tự nhiên hơn) — và nếu sau này bạn thay vào một hộp đen có hiệu năng tốt hơn, bạn hoàn toàn không phải đổi phương pháp diễn giải.<br><span class="en">**Flexible**: any interpretable model class works as $g$, and the black box can be swapped freely without changing the method — the choice of black box and surrogate are fully decoupled. Practically, this means you can produce *multiple* explanations of the same black box for different audiences from the exact same starting point (e.g. a linear surrogate for a team familiar with regression coefficients, a tree surrogate for a team that reads decision trees more naturally) — and if you later swap in a better-performing black box, you don't have to change your interpretation method at all.</span>
+- **Rất trực quan**: dễ triển khai, và — theo sách — dễ giải thích ngay cả cho những người không có nền tảng khoa học dữ liệu hay học máy.<br><span class="en">**Very intuitive**: easy to implement, and — per the book — easy to explain even to people without a data science or ML background.</span>
+- **$R^2$ cung cấp một thước đo độ trung thực đơn giản, kiểm tra được** cho chất lượng của phép xấp xỉ.<br><span class="en">**$R^2$ gives a simple, checkable fidelity metric** for how good the approximation is.</span>
 
-## Weaknesses (complete list)
+## Điểm yếu (danh sách đầy đủ) - <span class="en">Weaknesses (complete list)</span>
 
-- **Conclusions are strictly about the model, never validated against the true outcome** — the surrogate never
-  sees real labels, so its interpretation says nothing directly about the real-world phenomenon the black box
-  was trained to predict.
-- **No agreed-upon fidelity threshold** for $R^2$ — 80%? 50%? 99%? The book leaves this genuinely unresolved.
-- **A globally acceptable $R^2$ can mask locally poor approximation** in specific data regions — the surrogate
-  might nail one subset of the data and diverge badly on another, invisibly, behind one aggregate number.
-- **Inherits every limitation of whatever interpretable model class you pick** for $g$ (a linear surrogate
-  inherits linear regression's limitations, a tree surrogate inherits decision trees' limitations, etc.).
-- **Contested premise**: some practitioners argue no model is "intrinsically interpretable" in the first place
-  — not even linear models or decision trees — and that surrogate modeling can create a dangerous *illusion* of
-  interpretability rather than real insight. If you hold this view, the book concedes the whole approach isn't
-  for you.
+- **Kết luận chỉ thuần tuý về mô hình, không bao giờ được kiểm chứng với kết quả thật** — mô hình thay thế không bao giờ thấy nhãn thật, nên cách diễn giải của nó không nói gì trực tiếp về hiện tượng thế giới thực mà hộp đen được huấn luyện để dự đoán.<br><span class="en">**Conclusions are strictly about the model, never validated against the true outcome** — the surrogate never sees real labels, so its interpretation says nothing directly about the real-world phenomenon the black box was trained to predict.</span>
+- **Không có ngưỡng độ trung thực được thống nhất** cho $R^2$ — 80%? 50%? 99%? Sách thực sự để ngỏ vấn đề này.<br><span class="en">**No agreed-upon fidelity threshold** for $R^2$ — 80%? 50%? 99%? The book leaves this genuinely unresolved.</span>
+- **Một $R^2$ chấp nhận được trên toàn cục có thể che giấu việc xấp xỉ kém cục bộ** ở những vùng dữ liệu cụ thể — mô hình thay thế có thể khớp rất đúng một tập con của dữ liệu và lệch tệ trên một tập con khác, một cách vô hình, đằng sau một con số tổng hợp duy nhất.<br><span class="en">**A globally acceptable $R^2$ can mask locally poor approximation** in specific data regions — the surrogate might nail one subset of the data and diverge badly on another, invisibly, behind one aggregate number.</span>
+- **Thừa hưởng mọi hạn chế của bất kỳ lớp mô hình diễn giải được nào bạn chọn** cho $g$ (mô hình thay thế tuyến tính thừa hưởng hạn chế của hồi quy tuyến tính, mô hình thay thế dạng cây thừa hưởng hạn chế của cây quyết định, v.v.).<br><span class="en">**Inherits every limitation of whatever interpretable model class you pick** for $g$ (a linear surrogate inherits linear regression's limitations, a tree surrogate inherits decision trees' limitations, etc.).</span>
+- **Tiền đề còn gây tranh cãi**: một số người làm thực tế cho rằng ngay từ đầu không có mô hình nào "diễn giải được về bản chất" — kể cả mô hình tuyến tính hay cây quyết định — và rằng mô hình hoá thay thế có thể tạo ra một *ảo tưởng* nguy hiểm về khả năng diễn giải thay vì hiểu biết thực sự. Nếu bạn giữ quan điểm này, sách thừa nhận rằng toàn bộ cách tiếp cận này không dành cho bạn.<br><span class="en">**Contested premise**: some practitioners argue no model is "intrinsically interpretable" in the first place — not even linear models or decision trees — and that surrogate modeling can create a dangerous *illusion* of interpretability rather than real insight. If you hold this view, the book concedes the whole approach isn't for you.</span>
 
-## Related
+## Liên quan - <span class="en">Related</span>
 
-- [[lime]] — the local counterpart to this global surrogate strategy: the same "fit an interpretable model to a
-  black box's predictions" idea, applied to perturbations around a single instance instead of the whole input
-  space
-- [[prototypes-and-criticisms]] — a different "explain the whole model simply" strategy: instead of fitting a
-  simpler model, it selects representative and poorly-represented *instances* to characterize model/data
-  behavior. Both are global, model-agnostic simplification strategies, but one distills a function and the
-  other curates examples.
-- [[fidelity]] — surrogate models make the fidelity/simplicity trade-off completely explicit via the $R^2$
-  metric; this page is the clearest worked example of that tension in the book
-- [[interpretability]] — surrogate modeling is essentially interpretability-by-substitution
-- [[black-box]] — the object being approximated; surrogate models are one of the main strategies the book
-  offers for making a black box tractable without opening it up
+- [[lime]] — phiên bản cục bộ tương ứng với chiến lược thay thế toàn cục này: cùng ý tưởng "khớp một mô hình diễn giải được vào các dự đoán của hộp đen", nhưng áp dụng trên các nhiễu (perturbation) quanh một quan sát duy nhất thay vì toàn bộ không gian đầu vào<br><span class="en">[[lime]] — the local counterpart to this global surrogate strategy: the same "fit an interpretable model to a black box's predictions" idea, applied to perturbations around a single instance instead of the whole input space</span>
+- [[prototypes-and-criticisms]] — một chiến lược "giải thích toàn bộ mô hình một cách đơn giản" khác: thay vì khớp một mô hình đơn giản hơn, nó chọn ra các *quan sát* tiêu biểu và các quan sát được biểu diễn kém để mô tả hành vi của mô hình/dữ liệu. Cả hai đều là chiến lược đơn giản hoá toàn cục, độc lập với mô hình, nhưng một bên chưng cất một hàm còn bên kia tuyển chọn các ví dụ.<br><span class="en">[[prototypes-and-criticisms]] — a different "explain the whole model simply" strategy: instead of fitting a simpler model, it selects representative and poorly-represented *instances* to characterize model/data behavior. Both are global, model-agnostic simplification strategies, but one distills a function and the other curates examples.</span>
+- [[fidelity]] — mô hình thay thế làm cho sự đánh đổi giữa độ trung thực và sự đơn giản trở nên hoàn toàn tường minh qua thước đo $R^2$; trang này là ví dụ minh hoạ rõ ràng nhất về sự căng thẳng đó trong sách<br><span class="en">[[fidelity]] — surrogate models make the fidelity/simplicity trade-off completely explicit via the $R^2$ metric; this page is the clearest worked example of that tension in the book</span>
+- [[interpretability]] — mô hình hoá thay thế về bản chất là khả năng diễn giải bằng cách thay thế<br><span class="en">[[interpretability]] — surrogate modeling is essentially interpretability-by-substitution</span>
+- [[black-box]] — đối tượng được xấp xỉ; mô hình thay thế là một trong những chiến lược chính mà sách đưa ra để làm cho một hộp đen trở nên dễ xử lý mà không cần mở nó ra<br><span class="en">[[black-box]] — the object being approximated; surrogate models are one of the main strategies the book offers for making a black box tractable without opening it up</span>

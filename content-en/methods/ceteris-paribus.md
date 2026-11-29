@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Ceteris Paribus Plots
 
-Source: Ch. 12 of the book ([raw](https://christophm.github.io/interpretable-ml-book/ceteris-paribus.html), [original](https://christophm.github.io/interpretable-ml-book/ceteris-paribus.html))
+Source: Ch. 12 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch12), [original](https://christophm.github.io/interpretable-ml-book/ceteris-paribus.html))
 
 ## Core idea
 

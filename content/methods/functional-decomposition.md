@@ -1,194 +1,108 @@
 ---
-title: Functional Decomposition
+title: "Phân rã hàm"
 category: methods
 subcategory: global-agnostic
 chapter: 22
 status: fleshed-out
 tags: [theory, unifying-framework, functional-anova, orthogonality, main-effects, interactions]
 updated: 2026-07-23
+lang: vi
 ---
 
+# Phân rã hàm - <span class="en">Functional Decomposition</span>
 
-# Functional Decomposition
+Nguồn: Ch. 22 của cuốn sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch22), [bản gốc](https://christophm.github.io/interpretable-ml-book/decomposition.html))<br><span class="en">Source: Ch. 22 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch22), [original](https://christophm.github.io/interpretable-ml-book/decomposition.html))</span>
 
-Source: Ch. 22 of the book ([raw](https://christophm.github.io/interpretable-ml-book/decomposition.html), [original](https://christophm.github.io/interpretable-ml-book/decomposition.html))
+## Ý tưởng thống nhất - <span class="en">The unifying idea</span>
 
-## The unifying idea
-
-This chapter is the **theoretical umbrella beneath [[partial-dependence-plot]], [[accumulated-local-effects]],
-and [[feature-interaction]]** (and beyond — [[permutation-feature-importance]], [[shapley-values]],
-[[glm-gam]]s all make more sense once seen through this lens). Any prediction function
-$\hat{f}: \mathbb{R}^p \to \mathbb{R}$ can, in principle, be written as a sum of components indexed by feature
-subsets $S \subseteq \{1,\ldots,p\}$:
+Chương này là **chiếc ô lý thuyết bao trùm [[partial-dependence-plot]], [[accumulated-local-effects]] và [[feature-interaction]]** (và còn nhiều hơn thế — [[permutation-feature-importance]], [[shapley-values]], [[glm-gam]] đều trở nên dễ hiểu hơn khi nhìn qua lăng kính này). Về nguyên tắc, mọi hàm dự đoán (prediction) $\hat{f}: \mathbb{R}^p \to \mathbb{R}$ đều có thể được viết dưới dạng tổng các thành phần được đánh chỉ số theo các tập con đặc trưng (feature) $S \subseteq \{1,\ldots,p\}$:<br><span class="en">This chapter is the **theoretical umbrella beneath [[partial-dependence-plot]], [[accumulated-local-effects]], and [[feature-interaction]]** (and beyond — [[permutation-feature-importance]], [[shapley-values]], [[glm-gam]]s all make more sense once seen through this lens). Any prediction function $\hat{f}: \mathbb{R}^p \to \mathbb{R}$ can, in principle, be written as a sum of components indexed by feature subsets $S \subseteq \{1,\ldots,p\}$:</span>
 
 $$\hat{f}(\mathbf{x}) = \sum_{S \subseteq \{1,\ldots,p\}} \hat{f}_S(\mathbf{x}_S)$$
 
-— an intercept ($S=\emptyset$), $p$ main effects ($|S|=1$), $\binom{p}{2}$ pairwise interactions, and so on up
-to the single full $p$-way interaction term. There are $2^p$ possible components in total (e.g. 10 features
-give 1,024 components: 1 intercept, 10 main effects, 90 two-way interactions, 720 three-way interactions, ...),
-which is also why decomposition is only practically useful up to 2-way interactions: beyond that it's both
-computationally infeasible and un-visualizable.
+— một hệ số chặn (intercept) ($S=\emptyset$), $p$ hiệu ứng chính ($|S|=1$), $\binom{p}{2}$ tương tác (interaction) theo cặp, và cứ thế cho đến số hạng tương tác đầy đủ $p$ chiều duy nhất. Tổng cộng có $2^p$ thành phần khả dĩ (ví dụ 10 đặc trưng cho 1,024 thành phần: 1 hệ số chặn, 10 hiệu ứng chính, 90 tương tác hai chiều, 720 tương tác ba chiều, ...), đó cũng là lý do vì sao phân rã chỉ hữu ích trong thực tế đến mức tương tác hai chiều: vượt quá mức đó thì vừa không khả thi về tính toán vừa không thể trực quan hóa.<br><span class="en">— an intercept ($S=\emptyset$), $p$ main effects ($|S|=1$), $\binom{p}{2}$ pairwise interactions, and so on up to the single full $p$-way interaction term. There are $2^p$ possible components in total (e.g. 10 features give 1,024 components: 1 intercept, 10 main effects, 90 two-way interactions, 720 three-way interactions, ...), which is also why decomposition is only practically useful up to 2-way interactions: beyond that it's both computationally infeasible and un-visualizable.</span>
 
-## Worked motivating example
+## Ví dụ minh họa tạo động lực - <span class="en">Worked motivating example</span>
 
-Take $\hat f(x_1,x_2) = 2 + e^{x_1} - x_2 + x_1 x_2$. Reading the formula directly, you'd say: main effect of
-$X_1$ is $e^{x_1}$, main effect of $X_2$ is $-x_2$, interaction is $x_1 x_2$, intercept $\approx 3.18$ (the
-mean-adjustment constant that falls out of centering, not simply the "2" in the formula). This looks obviously
-correct — but the book uses it to expose two problems with "just read the formula":
+Xét $\hat f(x_1,x_2) = 2 + e^{x_1} - x_2 + x_1 x_2$. Đọc trực tiếp công thức, bạn sẽ nói: hiệu ứng chính của $X_1$ là $e^{x_1}$, hiệu ứng chính của $X_2$ là $-x_2$, tương tác là $x_1 x_2$, hệ số chặn $\approx 3.18$ (hằng số điều chỉnh trung bình xuất hiện khi trung tâm hóa, chứ không đơn giản là số "2" trong công thức). Điều này trông rõ ràng là đúng — nhưng cuốn sách dùng nó để vạch ra hai vấn đề của cách "cứ đọc công thức là xong":<br><span class="en">Take $\hat f(x_1,x_2) = 2 + e^{x_1} - x_2 + x_1 x_2$. Reading the formula directly, you'd say: main effect of $X_1$ is $e^{x_1}$, main effect of $X_2$ is $-x_2$, interaction is $x_1 x_2$, intercept $\approx 3.18$ (the mean-adjustment constant that falls out of centering, not simply the "2" in the formula). This looks obviously correct — but the book uses it to expose two problems with "just read the formula":</span>
 
-- **Problem 1**: real machine-learning models (random forests, neural nets) don't come with a neat closed-form
-  formula to read off in the first place — you need a *method* that works from only the prediction function.
-- **Problem 2**, the deeper one: what counts as "interaction" isn't obvious even with a clean formula. Take
-  $\hat f(x_1,x_2)=x_1\cdot x_2$ with both features independent and positive. Naively "reading the formula"
-  says this is pure interaction with zero main effects. But fix $x_2=1$: the function is just $x_1$ — increasing
-  $x_1$ increases the prediction, *regardless* of what $x_2$ is. That's a genuine main effect of $X_1$, not
-  nothing. So a multiplicative-looking term can still contain real main-effect content, and "look at the
-  formula" doesn't reliably separate main effects from interactions.
+- **Vấn đề 1**: các mô hình học máy thực tế (rừng ngẫu nhiên, mạng nơ-ron) ngay từ đầu đã không đi kèm một công thức dạng đóng gọn gàng để đọc ra — bạn cần một *phương pháp* chỉ dựa vào hàm dự đoán.<br><span class="en">**Problem 1**: real machine-learning models (random forests, neural nets) don't come with a neat closed-form formula to read off in the first place — you need a *method* that works from only the prediction function.</span>
+- **Vấn đề 2**, vấn đề sâu xa hơn: thế nào được coi là "tương tác" không hề hiển nhiên ngay cả khi có một công thức rõ ràng. Xét $\hat f(x_1,x_2)=x_1\cdot x_2$ với cả hai đặc trưng độc lập và dương. "Đọc công thức" một cách ngây thơ sẽ nói đây là tương tác thuần túy, không có hiệu ứng chính nào. Nhưng hãy cố định $x_2=1$: hàm khi đó chỉ là $x_1$ — tăng $x_1$ thì dự đoán tăng, *bất kể* $x_2$ là gì. Đó là một hiệu ứng chính thực sự của $X_1$, chứ không phải không có gì. Vì vậy một số hạng trông như dạng nhân vẫn có thể chứa nội dung hiệu ứng chính thực sự, và cách "nhìn vào công thức" không tách được một cách đáng tin cậy hiệu ứng chính khỏi tương tác.<br><span class="en">**Problem 2**, the deeper one: what counts as "interaction" isn't obvious even with a clean formula. Take $\hat f(x_1,x_2)=x_1\cdot x_2$ with both features independent and positive. Naively "reading the formula" says this is pure interaction with zero main effects. But fix $x_2=1$: the function is just $x_1$ — increasing $x_1$ increases the prediction, *regardless* of what $x_2$ is. That's a genuine main effect of $X_1$, not nothing. So a multiplicative-looking term can still contain real main-effect content, and "look at the formula" doesn't reliably separate main effects from interactions.</span>
 
-## The catch: components aren't unique without added constraints
+## Điểm mấu chốt: các thành phần không duy nhất nếu không thêm ràng buộc - <span class="en">The catch: components aren't unique without added constraints</span>
 
-Given only "the components must sum back to $\hat f$," you can shuffle effect between a main effect and an
-interaction arbitrarily. The book's most extreme illustration: for any 3-feature function, set
-$\hat f_0 = 0.12$, $\hat f_1(\mathbf x) = 2x_1 + (\text{your shoe count})$ (an arbitrary, meaningless function),
-zero out every other main effect and 2-way interaction, and then **define** the 3-way interaction term as
-whatever is left over: $\hat f_{1,2,3} = \hat f(\mathbf x) - \sum_{S\subset P}\hat f_S(\mathbf x_S)$. This
-"decomposition" is mathematically valid — it sums back to $\hat f$ — and completely useless as an
-interpretation. Different decomposition methods differ precisely in *which extra constraints* they impose to
-rule this out and make the components unique and meaningful.
+Nếu chỉ có điều kiện "các thành phần phải cộng lại bằng $\hat f$", bạn có thể tùy ý dịch chuyển tác động giữa một hiệu ứng chính và một tương tác. Minh họa cực đoan nhất của cuốn sách: với bất kỳ hàm 3 đặc trưng nào, đặt $\hat f_0 = 0.12$, $\hat f_1(\mathbf x) = 2x_1 + (\text{your shoe count})$ (một hàm tùy ý, vô nghĩa), cho mọi hiệu ứng chính và tương tác hai chiều khác bằng 0, rồi **định nghĩa** số hạng tương tác ba chiều là bất cứ thứ gì còn lại: $\hat f_{1,2,3} = \hat f(\mathbf x) - \sum_{S\subset P}\hat f_S(\mathbf x_S)$. "Phép phân rã" này hợp lệ về mặt toán học — nó cộng lại bằng $\hat f$ — nhưng hoàn toàn vô dụng như một lời diễn giải. Các phương pháp phân rã khác nhau chính ở chỗ chúng áp đặt *những ràng buộc bổ sung nào* để loại trừ trường hợp này và làm cho các thành phần trở nên duy nhất và có ý nghĩa.<br><span class="en">Given only "the components must sum back to $\hat f$," you can shuffle effect between a main effect and an interaction arbitrarily. The book's most extreme illustration: for any 3-feature function, set $\hat f_0 = 0.12$, $\hat f_1(\mathbf x) = 2x_1 + (\text{your shoe count})$ (an arbitrary, meaningless function), zero out every other main effect and 2-way interaction, and then **define** the 3-way interaction term as whatever is left over: $\hat f_{1,2,3} = \hat f(\mathbf x) - \sum_{S\subset P}\hat f_S(\mathbf x_S)$. This "decomposition" is mathematically valid — it sums back to $\hat f$ — and completely useless as an interpretation. Different decomposition methods differ precisely in *which extra constraints* they impose to rule this out and make the components unique and meaningful.</span>
 
-| Method | Constraint / definition | Correlated-feature behavior |
+| Phương pháp<br><span class="en">Method</span> | Ràng buộc / định nghĩa<br><span class="en">Constraint / definition</span> | Hành vi với đặc trưng tương quan<br><span class="en">Correlated-feature behavior</span> |
 |---|---|---|
-| Functional ANOVA (Hooker 2004) | integrate over marginal (uniform) distribution; enforces zero-mean + full orthogonality | breaks down — extrapolates like PDP |
-| Generalized functional ANOVA (Hooker 2007) | projects onto additive functions under a weight function; only *hierarchical* orthogonality | works, but entangles marginal effects (like an M-plot) |
-| [[accumulated-local-effects]] | conditional-distribution differencing | robust; "pseudo-orthogonal" (applying the same ALE operator twice is a no-op; different operators annihilate each other), and hierarchically estimable without needing the joint distribution |
-| Statistical regression models (linear regression, GAMs) | restrict *which* components are even fit (e.g. no interactions, or only additive splines) | a bottom-up alternative to top-down decomposition |
-| Tree-ensemble decomposition (Yang et al. 2024) | aggregate leaf rules by which features they touch, then "purify" for zero-mean/orthogonality | attribution step reduces to [[shapley-values]]-like per-instance contributions |
+| ANOVA hàm (Hooker 2004)<br><span class="en">Functional ANOVA (Hooker 2004)</span> | tích phân theo phân phối biên (đều); áp đặt trung bình bằng không + trực giao đầy đủ<br><span class="en">integrate over marginal (uniform) distribution; enforces zero-mean + full orthogonality</span> | thất bại — ngoại suy (extrapolation) giống PDP<br><span class="en">breaks down — extrapolates like PDP</span> |
+| ANOVA hàm tổng quát hóa (Hooker 2007)<br><span class="en">Generalized functional ANOVA (Hooker 2007)</span> | chiếu lên các hàm cộng tính dưới một hàm trọng số; chỉ trực giao *phân cấp*<br><span class="en">projects onto additive functions under a weight function; only *hierarchical* orthogonality</span> | hoạt động được, nhưng làm vướng víu các tác động biên (giống M-plot)<br><span class="en">works, but entangles marginal effects (like an M-plot)</span> |
+| [[accumulated-local-effects]]<br><span class="en">[[accumulated-local-effects]]</span> | lấy hiệu theo phân phối có điều kiện (conditional distribution)<br><span class="en">conditional-distribution differencing</span> | bền vững; "giả trực giao" (áp dụng cùng một toán tử ALE hai lần không làm thay đổi gì; các toán tử khác nhau triệt tiêu lẫn nhau), và ước lượng được theo thứ tự phân cấp mà không cần phân phối đồng thời<br><span class="en">robust; "pseudo-orthogonal" (applying the same ALE operator twice is a no-op; different operators annihilate each other), and hierarchically estimable without needing the joint distribution</span> |
+| Các mô hình hồi quy thống kê (hồi quy tuyến tính, GAM)<br><span class="en">Statistical regression models (linear regression, GAMs)</span> | giới hạn *những* thành phần nào được phép khớp (ví dụ không có tương tác, hoặc chỉ có spline cộng tính)<br><span class="en">restrict *which* components are even fit (e.g. no interactions, or only additive splines)</span> | một lựa chọn từ dưới lên thay cho phân rã từ trên xuống<br><span class="en">a bottom-up alternative to top-down decomposition</span> |
+| Phân rã tập hợp cây (Yang et al. 2024)<br><span class="en">Tree-ensemble decomposition (Yang et al. 2024)</span> | gom các luật lá theo các đặc trưng mà chúng sử dụng, rồi "tinh lọc" để đạt trung bình bằng không/trực giao<br><span class="en">aggregate leaf rules by which features they touch, then "purify" for zero-mean/orthogonality</span> | bước phân bổ quy về các đóng góp theo từng quan sát tương tự [[shapley-values]]<br><span class="en">attribution step reduces to [[shapley-values]]-like per-instance contributions</span> |
 
-## Functional ANOVA in detail
+## Chi tiết về ANOVA hàm - <span class="en">Functional ANOVA in detail</span>
 
-Requires $\hat f$ square-integrable. Each component is defined recursively:
+Đòi hỏi $\hat f$ khả tích bình phương. Mỗi thành phần được định nghĩa một cách đệ quy:<br><span class="en">Requires $\hat f$ square-integrable. Each component is defined recursively:</span>
 
 $$\hat{f}_S(\mathbf{x}) = \int_{X_{-S}} \left(\hat{f}(\mathbf{x}) - \sum_{V \subset S}\hat{f}_V(\mathbf{x})\right) d\mathbb{P}(X_{-S})$$
 
-Read right-to-left: integrate the prediction function over everything *not* in $S$ (assuming uniform
-distributions from min to max), then subtract off every lower-order component that's a subset of $S$ (this
-recursion is why you must compute the intercept first, then main effects, then pairs, in hierarchy order). The
-intercept is simply $\hat f_0 = \int_X \hat f(\mathbf x)\, d\mathbb P(X)$ — the prediction function integrated
-over the whole uniform input space. Hooker (2004) proves this construction satisfies three properties:
+Đọc từ phải sang trái: tích phân hàm dự đoán theo mọi thứ *không* thuộc $S$ (giả định phân phối đều từ giá trị nhỏ nhất đến lớn nhất), rồi trừ đi mọi thành phần bậc thấp hơn ứng với tập con của $S$ (chính tính đệ quy này là lý do bạn phải tính hệ số chặn trước, rồi các hiệu ứng chính, rồi các cặp, theo thứ tự phân cấp). Hệ số chặn đơn giản là $\hat f_0 = \int_X \hat f(\mathbf x)\, d\mathbb P(X)$ — hàm dự đoán được tích phân trên toàn bộ không gian đầu vào phân phối đều. Hooker (2004) chứng minh rằng cách xây dựng này thỏa mãn ba tính chất:<br><span class="en">Read right-to-left: integrate the prediction function over everything *not* in $S$ (assuming uniform distributions from min to max), then subtract off every lower-order component that's a subset of $S$ (this recursion is why you must compute the intercept first, then main effects, then pairs, in hierarchy order). The intercept is simply $\hat f_0 = \int_X \hat f(\mathbf x)\, d\mathbb P(X)$ — the prediction function integrated over the whole uniform input space. Hooker (2004) proves this construction satisfies three properties:</span>
 
-- **Zero means**: $\int \hat f_S(\mathbf x_S)\, d\mathbb P(X_S) = 0$ for every non-empty $S$ — every component
-  is centered, so interpretation at a point is relative to the centered prediction, not the raw value.
-- **Orthogonality**: $\int \hat f_S(\mathbf x_S)\hat f_V(\mathbf x_V)\, d\mathbb P(X)=0$ for $S\neq V$ —
-  components share no information; e.g. $X_1$'s main effect and the $X_1$-$X_2$ interaction are uncorrelated,
-  even though one is a subset of the other's feature index.
-- **Variance decomposition**: total prediction variance splits exactly into the sum of each component's own
-  variance, $\sigma^2(\hat f) = \sum_S \sigma^2_S(\hat f_S)$ — the "ANOVA" in the name, since classic ANOVA
-  divides target-variable variance among predictor variables the same way.
+- **Trung bình bằng không**: $\int \hat f_S(\mathbf x_S)\, d\mathbb P(X_S) = 0$ với mọi $S$ khác rỗng — mọi thành phần đều được trung tâm hóa, vì vậy việc diễn giải tại một điểm là tương đối so với dự đoán đã trung tâm hóa, chứ không phải giá trị thô.<br><span class="en">**Zero means**: $\int \hat f_S(\mathbf x_S)\, d\mathbb P(X_S) = 0$ for every non-empty $S$ — every component is centered, so interpretation at a point is relative to the centered prediction, not the raw value.</span>
+- **Tính trực giao**: $\int \hat f_S(\mathbf x_S)\hat f_V(\mathbf x_V)\, d\mathbb P(X)=0$ với $S\neq V$ — các thành phần không chia sẻ thông tin; ví dụ hiệu ứng chính của $X_1$ và tương tác $X_1$-$X_2$ không tương quan (correlation) với nhau, dù chỉ số đặc trưng của thành phần này là tập con của thành phần kia.<br><span class="en">**Orthogonality**: $\int \hat f_S(\mathbf x_S)\hat f_V(\mathbf x_V)\, d\mathbb P(X)=0$ for $S\neq V$ — components share no information; e.g. $X_1$'s main effect and the $X_1$-$X_2$ interaction are uncorrelated, even though one is a subset of the other's feature index.</span>
+- **Phân rã phương sai**: tổng phương sai của dự đoán tách chính xác thành tổng phương sai riêng của từng thành phần, $\sigma^2(\hat f) = \sum_S \sigma^2_S(\hat f_S)$ — đây là phần "ANOVA" trong tên gọi, vì ANOVA cổ điển cũng chia phương sai của biến mục tiêu (target) cho các biến dự báo theo cách tương tự.<br><span class="en">**Variance decomposition**: total prediction variance splits exactly into the sum of each component's own variance, $\sigma^2(\hat f) = \sum_S \sigma^2_S(\hat f_S)$ — the "ANOVA" in the name, since classic ANOVA divides target-variable variance among predictor variables the same way.</span>
 
-The catch: integrating over an assumed *uniform* distribution when features are actually correlated creates the
-same extrapolation problem as PDP — you evaluate combinations that don't occur in the real joint distribution.
+Điểm vướng mắc: tích phân theo một phân phối *đều* giả định trong khi các đặc trưng thực ra tương quan với nhau sẽ gây ra cùng vấn đề ngoại suy như PDP — bạn đánh giá những tổ hợp không xuất hiện trong phân phối đồng thời thực tế.<br><span class="en">The catch: integrating over an assumed *uniform* distribution when features are actually correlated creates the same extrapolation problem as PDP — you evaluate combinations that don't occur in the real joint distribution.</span>
 
-## Generalized functional ANOVA
+## ANOVA hàm tổng quát hóa - <span class="en">Generalized functional ANOVA</span>
 
-Hooker's 2007 fix for dependent features: instead of the strict integral formula above, define each component
-as the solution to a least-squares projection of $\hat f$ onto the space of additive functions, weighted by
-some function $w(\mathbf x)$:
+Cách khắc phục năm 2007 của Hooker cho các đặc trưng phụ thuộc nhau: thay vì công thức tích phân chặt chẽ ở trên, định nghĩa mỗi thành phần là nghiệm của một phép chiếu bình phương tối thiểu của $\hat f$ lên không gian các hàm cộng tính, có trọng số theo một hàm $w(\mathbf x)$ nào đó:<br><span class="en">Hooker's 2007 fix for dependent features: instead of the strict integral formula above, define each component as the solution to a least-squares projection of $\hat f$ onto the space of additive functions, weighted by some function $w(\mathbf x)$:</span>
 
 $$\hat{f}_S(\mathbf{x}_S) = \arg\min_{g_S} \int \left(\hat{f}(\mathbf{x}) - \sum_{S \subset P} g_S(\mathbf{x}_S)\right)^2 w(\mathbf{x})\,d\mathbf{x}$$
 
-This relaxes strict orthogonality to **hierarchical orthogonality**: for $S\subset U$, $\hat f_S$ must be
-orthogonal to $\hat f_U$, but two feature sets that are *not* subsets of one another (e.g. $\{1,2\}$ and
-$\{2,3\}$) need not be orthogonal to each other. Choosing $w$ as the uniform measure recovers plain functional
-ANOVA; choosing $w$ as the true joint distribution would be ideal but that distribution is usually unknown and
-hard to estimate — practically, one often starts from a uniform measure and simply cuts out regions with no
-data. Estimation requires solving a coupled system of equations across components (not independently, not
-hierarchically), making it computationally heavy.
+Điều này nới lỏng tính trực giao chặt chẽ thành **tính trực giao phân cấp**: với $S\subset U$, $\hat f_S$ phải trực giao với $\hat f_U$, nhưng hai tập đặc trưng *không* là tập con của nhau (ví dụ $\{1,2\}$ và $\{2,3\}$) thì không nhất thiết phải trực giao với nhau. Chọn $w$ là độ đo đều sẽ cho lại ANOVA hàm thông thường; chọn $w$ là phân phối đồng thời thật sẽ là lý tưởng, nhưng phân phối đó thường chưa biết và khó ước lượng — trong thực tế, người ta thường bắt đầu từ một độ đo đều rồi đơn giản cắt bỏ những vùng không có dữ liệu. Việc ước lượng đòi hỏi giải một hệ phương trình liên kết giữa các thành phần (không độc lập, không theo thứ tự phân cấp), khiến nó rất nặng về tính toán.<br><span class="en">This relaxes strict orthogonality to **hierarchical orthogonality**: for $S\subset U$, $\hat f_S$ must be orthogonal to $\hat f_U$, but two feature sets that are *not* subsets of one another (e.g. $\{1,2\}$ and $\{2,3\}$) need not be orthogonal to each other. Choosing $w$ as the uniform measure recovers plain functional ANOVA; choosing $w$ as the true joint distribution would be ideal but that distribution is usually unknown and hard to estimate — practically, one often starts from a uniform measure and simply cuts out regions with no data. Estimation requires solving a coupled system of equations across components (not independently, not hierarchically), making it computationally heavy.</span>
 
-## ALE as a decomposition, in detail
+## Chi tiết về ALE như một phép phân rã - <span class="en">ALE as a decomposition, in detail</span>
 
-ALE gives a valid functional decomposition too — summing the intercept, all 1D ALE plots, all 2D ALE plots,
-etc. reconstructs $\hat f$ — but with a different, weaker-than-full-orthogonality property Apley & Zhu call
-**pseudo-orthogonality**. Define the operator $H_S$ that maps a function to its ALE component for feature
-subset $S$ (e.g. $H_{1,2}(\hat f) = \hat f_{ALE,12}$). Two facts define pseudo-orthogonality: (1) applying the
-*same* operator twice is a no-op — $H_{1,2}$ applied to $\hat f_{ALE,12}$ just returns $\hat f_{ALE,12}$
-again; (2) applying two *different* operators in sequence annihilates to zero — $H_1$ applied to
-$\hat f_{ALE,12}$ (or any $H_U$ applied to any $H_S(\hat f)$ with $S\neq U$) gives zero. In plain terms: the
-ALE component for a feature set contains no trace of any other feature set's ALE component. Apley & Zhu argue
-this is arguably *more* desirable than strict orthogonality because it doesn't require estimating the joint
-distribution, and components can be computed hierarchically (the 2D ALE for features 1,2 only needs the two 1D
-ALEs and the intercept, not a joint density).
+ALE cũng cho một phép phân rã hàm hợp lệ — cộng hệ số chặn, tất cả các biểu đồ ALE 1D, tất cả các biểu đồ ALE 2D, v.v. sẽ tái tạo lại $\hat f$ — nhưng với một tính chất khác, yếu hơn trực giao đầy đủ, mà Apley & Zhu gọi là **tính giả trực giao**. Định nghĩa toán tử $H_S$ ánh xạ một hàm thành thành phần ALE của nó cho tập con đặc trưng $S$ (ví dụ $H_{1,2}(\hat f) = \hat f_{ALE,12}$). Hai sự kiện định nghĩa tính giả trực giao: (1) áp dụng *cùng một* toán tử hai lần không làm thay đổi gì — $H_{1,2}$ áp dụng lên $\hat f_{ALE,12}$ chỉ trả lại $\hat f_{ALE,12}$; (2) áp dụng liên tiếp hai toán tử *khác nhau* sẽ triệt tiêu về 0 — $H_1$ áp dụng lên $\hat f_{ALE,12}$ (hoặc bất kỳ $H_U$ nào áp dụng lên bất kỳ $H_S(\hat f)$ nào với $S\neq U$) cho kết quả bằng 0. Nói đơn giản: thành phần ALE của một tập đặc trưng không chứa dấu vết nào của thành phần ALE của bất kỳ tập đặc trưng nào khác. Apley & Zhu lập luận rằng điều này có thể còn đáng mong muốn *hơn* tính trực giao chặt chẽ vì nó không đòi hỏi ước lượng phân phối đồng thời, và các thành phần có thể được tính theo thứ tự phân cấp (ALE 2D cho đặc trưng 1,2 chỉ cần hai ALE 1D và hệ số chặn, không cần một mật độ đồng thời).<br><span class="en">ALE gives a valid functional decomposition too — summing the intercept, all 1D ALE plots, all 2D ALE plots, etc. reconstructs $\hat f$ — but with a different, weaker-than-full-orthogonality property Apley & Zhu call **pseudo-orthogonality**. Define the operator $H_S$ that maps a function to its ALE component for feature subset $S$ (e.g. $H_{1,2}(\hat f) = \hat f_{ALE,12}$). Two facts define pseudo-orthogonality: (1) applying the *same* operator twice is a no-op — $H_{1,2}$ applied to $\hat f_{ALE,12}$ just returns $\hat f_{ALE,12}$ again; (2) applying two *different* operators in sequence annihilates to zero — $H_1$ applied to $\hat f_{ALE,12}$ (or any $H_U$ applied to any $H_S(\hat f)$ with $S\neq U$) gives zero. In plain terms: the ALE component for a feature set contains no trace of any other feature set's ALE component. Apley & Zhu argue this is arguably *more* desirable than strict orthogonality because it doesn't require estimating the joint distribution, and components can be computed hierarchically (the 2D ALE for features 1,2 only needs the two 1D ALEs and the intercept, not a joint density).</span>
 
-## Does PDP give a valid decomposition?
+## PDP có cho một phép phân rã hợp lệ không? - <span class="en">Does PDP give a valid decomposition?</span>
 
-No.
+Không.<br><span class="en">No.</span>
 
-A PDP for feature subset $S$ always contains **all** lower-order effects baked in — the 2D PDP for
-$\{1,2\}$ contains both main effects plus the interaction, all mixed together. Summing PDPs across subsets
-therefore double-counts and doesn't reconstruct $\hat f$; it's not a valid decomposition as-is. You could fix
-this by explicitly subtracting lower-order PD terms — but doing so is essentially reinventing functional ANOVA,
-just using the marginal distribution (Monte Carlo estimated) instead of a uniform one.
+Một PDP cho tập con đặc trưng $S$ luôn chứa sẵn **tất cả** các tác động bậc thấp hơn — PDP 2D cho $\{1,2\}$ chứa cả hai hiệu ứng chính cộng với tương tác, tất cả trộn lẫn với nhau. Do đó, cộng các PDP trên các tập con sẽ bị tính trùng và không tái tạo lại $\hat f$; nó không phải là một phép phân rã hợp lệ như vốn có. Bạn có thể khắc phục bằng cách trừ đi một cách tường minh các số hạng PD bậc thấp hơn — nhưng làm vậy về cơ bản là phát minh lại ANOVA hàm, chỉ khác là dùng phân phối biên (marginal distribution) (ước lượng bằng Monte Carlo) thay vì phân phối đều.<br><span class="en">A PDP for feature subset $S$ always contains **all** lower-order effects baked in — the 2D PDP for $\{1,2\}$ contains both main effects plus the interaction, all mixed together. Summing PDPs across subsets therefore double-counts and doesn't reconstruct $\hat f$; it's not a valid decomposition as-is. You could fix this by explicitly subtracting lower-order PD terms — but doing so is essentially reinventing functional ANOVA, just using the marginal distribution (Monte Carlo estimated) instead of a uniform one.</span>
 
-## Decomposing tree ensembles (Yang et al. 2024)
+## Phân rã các tập hợp cây (Yang et al. 2024) - <span class="en">Decomposing tree ensembles (Yang et al. 2024)</span>
 
-A three-step recipe for e.g. XGBoost models: (1) **aggregation** — decompose each tree into per-leaf decision
-rules, then sort all rules across all trees by which features they reference, collecting all rules touching
-only $X_1$ to estimate $\hat f_1$, and so on; (2) **purification** — since this raw sorting isn't unique (a
-rule's effect could be pushed into a higher-order interaction instead), apply zero-mean and orthogonality
-constraints to pin the components down, the same axioms functional ANOVA uses; (3) **attribution** — compute
-each data point's per-feature contribution from the purified components and aggregate for global importance;
-these per-instance contributions turn out to be the same as [[shapley-values]]. The paper also proposes
-training-time constraints (shallow max depth to cap interaction order, monotonicity constraints, fewer bins,
-explicit interaction constraints) that make the resulting decomposition easier to interpret from the start,
-plus a post-hoc pruning step for the decomposition itself.
+Một quy trình ba bước cho, chẳng hạn, các mô hình XGBoost: (1) **tổng hợp** — phân rã mỗi cây thành các luật quyết định (decision rule) theo từng lá, rồi sắp xếp tất cả các luật trên mọi cây theo các đặc trưng mà chúng tham chiếu, gom tất cả các luật chỉ liên quan đến $X_1$ để ước lượng $\hat f_1$, và cứ thế; (2) **tinh lọc** — vì cách sắp xếp thô này không duy nhất (tác động của một luật có thể bị đẩy vào một tương tác bậc cao hơn), áp dụng các ràng buộc trung bình bằng không và trực giao để cố định các thành phần, chính là các tiên đề mà ANOVA hàm sử dụng; (3) **phân bổ** — tính đóng góp theo từng đặc trưng của mỗi điểm dữ liệu (data point) từ các thành phần đã tinh lọc và tổng hợp lại để có tầm quan trọng toàn cục; các đóng góp theo từng quan sát này hóa ra giống với [[shapley-values]]. Bài báo cũng đề xuất các ràng buộc khi huấn luyện (độ sâu tối đa nông để giới hạn bậc tương tác, ràng buộc đơn điệu, ít bin hơn, ràng buộc tương tác tường minh) giúp phép phân rã thu được dễ diễn giải hơn ngay từ đầu, cùng với một bước cắt tỉa hậu kiểm (post-hoc) cho chính phép phân rã.<br><span class="en">A three-step recipe for e.g. XGBoost models: (1) **aggregation** — decompose each tree into per-leaf decision rules, then sort all rules across all trees by which features they reference, collecting all rules touching only $X_1$ to estimate $\hat f_1$, and so on; (2) **purification** — since this raw sorting isn't unique (a rule's effect could be pushed into a higher-order interaction instead), apply zero-mean and orthogonality constraints to pin the components down, the same axioms functional ANOVA uses; (3) **attribution** — compute each data point's per-feature contribution from the purified components and aggregate for global importance; these per-instance contributions turn out to be the same as [[shapley-values]]. The paper also proposes training-time constraints (shallow max depth to cap interaction order, monotonicity constraints, fewer bins, explicit interaction constraints) that make the resulting decomposition easier to interpret from the start, plus a post-hoc pruning step for the decomposition itself.</span>
 
-## Statistical regression models: the bottom-up alternative
+## Các mô hình hồi quy thống kê: lựa chọn từ dưới lên - <span class="en">Statistical regression models: the bottom-up alternative</span>
 
-[[glm-gam]]s tie in here as a **bottom-up** counterpart to decomposition's top-down approach: instead of
-decomposing a complex fitted function after the fact, restrict the model class up front so only some
-components can exist at all. Plain linear regression, $\hat f(\mathbf x)=\beta_0+\beta_1 x_1+\ldots+\beta_p
-x_p$, is a functional decomposition under two strong extra assumptions: no interaction terms whatsoever, and
-each main effect constrained to be linear ($\hat f_j(x_j)=\beta_j x_j$). GAMs relax the linearity assumption via
-splines while still excluding interactions by default (adding them back in, as in GA2M, is comparatively manual).
-A subtlety worth flagging: a GAM's fitted components can genuinely disagree with what generalized functional
-ANOVA or ALE would compute from a black-box model fit to the same data, whenever correlated features are
-involved — the two families split main-effect vs. interaction credit differently, so don't expect them to
-match just because both call something a "main effect."
+[[glm-gam]] gắn vào đây như một đối trọng **từ dưới lên** cho cách tiếp cận từ trên xuống của phân rã: thay vì phân rã một hàm phức tạp đã khớp sau khi huấn luyện, hãy giới hạn lớp mô hình ngay từ đầu để chỉ một số thành phần được phép tồn tại. Hồi quy tuyến tính thông thường, $\hat f(\mathbf x)=\beta_0+\beta_1 x_1+\ldots+\beta_p x_p$, là một phép phân rã hàm với hai giả định bổ sung mạnh: hoàn toàn không có số hạng tương tác nào, và mỗi hiệu ứng chính bị ràng buộc phải tuyến tính ($\hat f_j(x_j)=\beta_j x_j$). GAM nới lỏng giả định tuyến tính thông qua spline nhưng theo mặc định vẫn loại trừ tương tác (việc thêm chúng trở lại, như trong GA2M, tương đối thủ công). Một điểm tinh tế đáng lưu ý: các thành phần đã khớp của một GAM thực sự có thể khác với những gì ANOVA hàm tổng quát hóa hay ALE tính được từ một mô hình hộp đen (black box) khớp trên cùng dữ liệu, mỗi khi có các đặc trưng tương quan với nhau — hai họ phương pháp này phân chia phần đóng góp giữa hiệu ứng chính và tương tác theo cách khác nhau, vì vậy đừng kỳ vọng chúng khớp nhau chỉ vì cả hai đều gọi một thứ gì đó là "hiệu ứng chính".<br><span class="en">[[glm-gam]]s tie in here as a **bottom-up** counterpart to decomposition's top-down approach: instead of decomposing a complex fitted function after the fact, restrict the model class up front so only some components can exist at all. Plain linear regression, $\hat f(\mathbf x)=\beta_0+\beta_1 x_1+\ldots+\beta_p x_p$, is a functional decomposition under two strong extra assumptions: no interaction terms whatsoever, and each main effect constrained to be linear ($\hat f_j(x_j)=\beta_j x_j$). GAMs relax the linearity assumption via splines while still excluding interactions by default (adding them back in, as in GA2M, is comparatively manual). A subtlety worth flagging: a GAM's fitted components can genuinely disagree with what generalized functional ANOVA or ALE would compute from a black-box model fit to the same data, whenever correlated features are involved — the two families split main-effect vs. interaction credit differently, so don't expect them to match just because both call something a "main effect."</span>
 
-## Why this framing matters for other methods
+## Vì sao cách nhìn này quan trọng đối với các phương pháp khác - <span class="en">Why this framing matters for other methods</span>
 
-- [[permutation-feature-importance]]: permuting a feature destroys *every* component it appears in — main
-  effect and all interaction terms containing it — which functional decomposition names as exactly why
-  permutation importance conflates main-effect and interaction-driven importance into a single number.
-- [[shapley-values]]: fairly redistribute all interaction components among the individual features involved in
-  them — functional decomposition is the theory that explains *where* the interaction terms implied by the
-  decomposition actually end up (spread across the relevant features' Shapley values) rather than sitting
-  separately.
-- [[feature-interaction]] (H-statistic): directly built on the PDP decomposition — it measures the share of
-  variance attributable to the interaction component relative to the joint 2D partial dependence.
+- [[permutation-feature-importance]]: hoán vị (permutation) một đặc trưng phá hủy *mọi* thành phần mà đặc trưng đó xuất hiện — hiệu ứng chính và tất cả các số hạng tương tác chứa nó — và phân rã hàm chỉ ra chính xác đây là lý do tầm quan trọng theo hoán vị gộp tầm quan trọng do hiệu ứng chính và do tương tác vào một con số duy nhất.<br><span class="en">[[permutation-feature-importance]]: permuting a feature destroys *every* component it appears in — main effect and all interaction terms containing it — which functional decomposition names as exactly why permutation importance conflates main-effect and interaction-driven importance into a single number.</span>
+- [[shapley-values]]: phân bổ lại một cách công bằng tất cả các thành phần tương tác cho các đặc trưng riêng lẻ tham gia vào chúng — phân rã hàm là lý thuyết giải thích các số hạng tương tác mà phép phân rã hàm ý thực sự đi *đâu* (được trải ra trên các giá trị Shapley của những đặc trưng liên quan) thay vì đứng tách riêng.<br><span class="en">[[shapley-values]]: fairly redistribute all interaction components among the individual features involved in them — functional decomposition is the theory that explains *where* the interaction terms implied by the decomposition actually end up (spread across the relevant features' Shapley values) rather than sitting separately.</span>
+- [[feature-interaction]] (thống kê H): được xây dựng trực tiếp trên phép phân rã PDP — nó đo tỷ lệ phương sai quy cho thành phần tương tác so với hàm phụ thuộc riêng phần (partial dependence) đồng thời hai chiều.<br><span class="en">[[feature-interaction]] (H-statistic): directly built on the PDP decomposition — it measures the share of variance attributable to the interaction component relative to the joint 2D partial dependence.</span>
 
-## Strengths
+## Điểm mạnh - <span class="en">Strengths</span>
 
-- The conceptual key that makes many other methods click into place — "interpretability infrastructure" more
-  than a method you'd run on its own.
-- Gives a principled, falsifiable definition of what an "interaction" even is, resolving the ambiguity the
-  worked $x_1\cdot x_2$ example exposes.
-- Viewed as a decomposition, ALE is fast, has software, and behaves well under correlation.
+- Chìa khóa khái niệm giúp nhiều phương pháp khác trở nên sáng tỏ — mang tính "hạ tầng cho khả năng diễn giải (interpretability)" nhiều hơn là một phương pháp bạn tự chạy riêng.<br><span class="en">The conceptual key that makes many other methods click into place — "interpretability infrastructure" more than a method you'd run on its own.</span>
+- Đưa ra một định nghĩa có nguyên tắc, có thể kiểm chứng về việc "tương tác" thực ra là gì, giải quyết sự mơ hồ mà ví dụ minh họa $x_1\cdot x_2$ đã vạch ra.<br><span class="en">Gives a principled, falsifiable definition of what an "interaction" even is, resolving the ambiguity the worked $x_1\cdot x_2$ example exposes.</span>
+- Khi xem như một phép phân rã, ALE tính nhanh, có phần mềm và hoạt động tốt khi có tương quan.<br><span class="en">Viewed as a decomposition, ALE is fast, has software, and behaves well under correlation.</span>
 
-## Weaknesses
+## Điểm yếu - <span class="en">Weaknesses</span>
 
-- **Exponential blowup** ($2^p$ components) makes anything beyond 2-way interactions computationally and
-  visually intractable.
-- **Each concrete method has its own failure mode**: functional ANOVA needs independence; generalized
-  functional ANOVA is hard to estimate (coupled system of equations); ALE gives no variance decomposition;
-  bottom-up regression models are manual and constrain predictive performance.
-- **Better suited to tabular data** than text or image feature spaces.
+- **Bùng nổ theo cấp số mũ** ($2^p$ thành phần) khiến mọi thứ vượt quá tương tác hai chiều trở nên bất khả thi cả về tính toán lẫn trực quan hóa.<br><span class="en">**Exponential blowup** ($2^p$ components) makes anything beyond 2-way interactions computationally and visually intractable.</span>
+- **Mỗi phương pháp cụ thể có kiểu thất bại riêng**: ANOVA hàm cần tính độc lập; ANOVA hàm tổng quát hóa khó ước lượng (hệ phương trình liên kết); ALE không cho phép phân rã phương sai; các mô hình hồi quy từ dưới lên mang tính thủ công và hạn chế hiệu năng dự đoán.<br><span class="en">**Each concrete method has its own failure mode**: functional ANOVA needs independence; generalized functional ANOVA is hard to estimate (coupled system of equations); ALE gives no variance decomposition; bottom-up regression models are manual and constrain predictive performance.</span>
+- **Phù hợp hơn với dữ liệu dạng bảng** so với không gian đặc trưng văn bản hay hình ảnh.<br><span class="en">**Better suited to tabular data** than text or image feature spaces.</span>
 
-## Related
+## Liên quan - <span class="en">Related</span>
 
-- [[partial-dependence-plot]] — a non-orthogonal global-effect method built on this idea; contrast with why it
-  fails to be a valid decomposition on its own
-- [[accumulated-local-effects]] — the pseudo-orthogonal decomposition Molnar recommends in practice
-- [[feature-interaction]] — H-statistic, quantifies the interaction components directly
-- [[permutation-feature-importance]] — reinterpreted here as "destroying all components containing feature j"
-- [[shapley-values]] — the per-instance fair-attribution answer to "where did the interaction terms go"
-- [[glm-gam]] — the bottom-up, constrain-the-model-class alternative to top-down decomposition
+- [[partial-dependence-plot]] — một phương pháp tác động toàn cục (global) không trực giao xây dựng trên ý tưởng này; đối chiếu với lý do vì sao bản thân nó không phải là một phép phân rã hợp lệ<br><span class="en">[[partial-dependence-plot]] — a non-orthogonal global-effect method built on this idea; contrast with why it fails to be a valid decomposition on its own</span>
+- [[accumulated-local-effects]] — phép phân rã giả trực giao mà Molnar khuyến nghị dùng trong thực tế<br><span class="en">[[accumulated-local-effects]] — the pseudo-orthogonal decomposition Molnar recommends in practice</span>
+- [[feature-interaction]] — thống kê H, định lượng trực tiếp các thành phần tương tác<br><span class="en">[[feature-interaction]] — H-statistic, quantifies the interaction components directly</span>
+- [[permutation-feature-importance]] — được diễn giải lại ở đây là "phá hủy mọi thành phần chứa đặc trưng j"<br><span class="en">[[permutation-feature-importance]] — reinterpreted here as "destroying all components containing feature j"</span>
+- [[shapley-values]] — câu trả lời phân bổ công bằng theo từng quan sát cho câu hỏi "các số hạng tương tác đã đi đâu"<br><span class="en">[[shapley-values]] — the per-instance fair-attribution answer to "where did the interaction terms go"</span>
+- [[glm-gam]] — lựa chọn từ dưới lên, giới hạn lớp mô hình, thay cho phân rã từ trên xuống<br><span class="en">[[glm-gam]] — the bottom-up, constrain-the-model-class alternative to top-down decomposition</span>

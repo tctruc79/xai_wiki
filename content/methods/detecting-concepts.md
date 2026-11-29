@@ -1,124 +1,54 @@
 ---
-title: Detecting Concepts
+title: "Phát hiện khái niệm (Detecting Concepts)"
 category: methods
 subcategory: neural-network
 chapter: 29
 status: fleshed-out
 tags: [tcav, concept-activation-vector, global-explanation, concept-based, concept-bottleneck-models]
 updated: 2026-07-23
+lang: vi
 ---
 
+# Phát hiện khái niệm (Detecting Concepts) - <span class="en">Detecting Concepts</span>
 
-# Detecting Concepts
+Nguồn: Chương 29 của cuốn sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch29), [bản gốc](https://christophm.github.io/interpretable-ml-book/detecting-concepts.html))<br><span class="en">Source: Ch. 29 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch29), [original](https://christophm.github.io/interpretable-ml-book/detecting-concepts.html))</span>
 
-Source: Ch. 29 of the book ([raw](https://christophm.github.io/interpretable-ml-book/detecting-concepts.html), [original](https://christophm.github.io/interpretable-ml-book/detecting-concepts.html))
+## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 
-## Core idea
+Các phương pháp phân bổ đặc trưng (feature attribution) — [[saliency-maps]], [[shap]], [[lime]] — giải thích các dự đoán (prediction) theo chính các đặc trưng (feature) đầu vào của mô hình. Với ảnh, điều đó có nghĩa là từng điểm ảnh riêng lẻ, mà từng điểm ảnh riêng lẻ hiếm khi tự nó có ý nghĩa đối với con người; tổng quát hơn, một lời giải thích (explanation) phân bổ đặc trưng không bao giờ có thể nhắc đến một khái niệm (concept) không phải là một trong các chiều đầu vào của mô hình theo đúng nghĩa đen. TCAV (Testing with Concept Activation Vectors; Kim et al. 2018) là bậc cao nhất trên thang trừu tượng ba bậc của cuốn sách — [[learned-features]] hỏi một *đơn vị* (unit) phát hiện điều gì, [[saliency-maps]] hỏi những *điểm ảnh* nào quan trọng đối với một ảnh — còn TCAV hỏi liệu hành vi của mạng trên cả một lớp có tương ứng về mặt thống kê với một **khái niệm tùy ý do con người định nghĩa** hay không: "có sọc", "màu đỏ", "nam giới", hay bất cứ thứ gì khác mà bạn có thể thu thập ảnh ví dụ, kể cả một khái niệm mà mạng chưa bao giờ được huấn luyện tường minh để đưa ra. Điều này cùng lúc né được cả hai hạn chế: các khái niệm do con người chọn bằng vốn từ mà con người hiểu, và chúng không cần tương ứng với bất kỳ đặc trưng đầu vào hay đơn vị đơn lẻ nào.<br><span class="en">Feature attribution methods — [[saliency-maps]], [[shap]], [[lime]] — explain predictions in terms of the model's own input features. For images that means individual pixels, and individual pixels are rarely meaningful to a person on their own; more generally, a feature-attribution explanation can never mention a concept that isn't literally one of the model's input dimensions. TCAV (Testing with Concept Activation Vectors; Kim et al. 2018) is the top rung of this book's three-step abstraction ladder — [[learned-features]] asks what a *unit* detects, [[saliency-maps]] asks which *pixels* mattered for one image — and TCAV asks whether the network's behavior on a whole class statistically aligns with a **human-defined, arbitrary concept**: "striped," "red," "male," or anything else you can assemble example images for, even a concept the network was never explicitly trained to output. This sidesteps both limitations at once: concepts are chosen by a person in vocabulary a person understands, and they need not correspond to any single input feature or unit.</span>
 
-Feature attribution methods — [[saliency-maps]], [[shap]], [[lime]] — explain predictions in terms of the
-model's own input features. For images that means individual pixels, and individual pixels are rarely
-meaningful to a person on their own; more generally, a feature-attribution explanation can never mention a
-concept that isn't literally one of the model's input dimensions. TCAV (Testing with Concept Activation Vectors;
-Kim et al. 2018) is the top rung of this book's three-step abstraction ladder — [[learned-features]] asks what a
-*unit* detects, [[saliency-maps]] asks which *pixels* mattered for one image — and TCAV asks whether the
-network's behavior on a whole class statistically aligns with a **human-defined, arbitrary concept**: "striped,"
-"red," "male," or anything else you can assemble example images for, even a concept the network was never
-explicitly trained to output. This sidesteps both limitations at once: concepts are chosen by a person in
-vocabulary a person understands, and they need not correspond to any single input feature or unit.
+## Cơ chế - <span class="en">Mechanics</span>
 
-## Mechanics
+**Bước 1 — xây dựng một vector kích hoạt khái niệm (Concept Activation Vector, CAV).** Chọn một lớp nút thắt cổ chai (bottleneck) $l$. Tập hợp một *bộ dữ liệu khái niệm* đại diện cho khái niệm $C$ (ví dụ ảnh các kết cấu có sọc) và một *bộ dữ liệu ngẫu nhiên* gồm các ảnh không liên quan. Đưa cả hai qua mạng đến lớp $l$, thu thập vector kích hoạt (activation) của mỗi ảnh. Huấn luyện một bộ phân loại tuyến tính nhị phân (hồi quy logistic hoặc SVM đều được) để tách các kích hoạt của bộ dữ liệu khái niệm khỏi các kích hoạt của bộ dữ liệu ngẫu nhiên. Vector hệ số (coefficient) của bộ phân loại, được chuẩn hoá về độ dài đơn vị, **chính là** CAV $\mathbf{v}_l^C$ — theo đúng nghĩa đen, là hướng trong không gian kích hoạt của lớp $l$ "chỉ về phía" khái niệm $C$.<br><span class="en">**Step 1 — build a Concept Activation Vector (CAV).** Pick a bottleneck layer $l$. Assemble a *concept dataset* representing concept $C$ (e.g. images of striped textures) and a *random dataset* of unrelated images. Run both through the network up to layer $l$, collecting each image's activation vector. Train a binary linear classifier (logistic regression or an SVM both work) to separate concept-dataset activations from random-dataset activations. The classifier's coefficient vector, normalized to unit length, **is** the CAV $\mathbf{v}_l^C$ — literally, the direction in layer $l$'s activation space that "points toward" concept $C$.</span>
 
-**Step 1 — build a Concept Activation Vector (CAV).** Pick a bottleneck layer $l$. Assemble a *concept dataset*
-representing concept $C$ (e.g. images of striped textures) and a *random dataset* of unrelated images. Run both
-through the network up to layer $l$, collecting each image's activation vector. Train a binary linear classifier
-(logistic regression or an SVM both work) to separate concept-dataset activations from random-dataset
-activations. The classifier's coefficient vector, normalized to unit length, **is** the CAV
-$\mathbf{v}_l^C$ — literally, the direction in layer $l$'s activation space that "points toward" concept $C$.
+**Bước 2 — độ nhạy khái niệm cho một đầu vào đơn lẻ.** Với một ảnh $\mathbf{x}$, lấy đạo hàm theo hướng của logit lớp $k$ dọc theo CAV: $$S_{C,k,l}(\mathbf{x}) = \nabla h_{l,k}(\hat f_l(\mathbf{x})) \cdot \mathbf{v}_l^C$$ trong đó $\hat f_l$ ánh xạ đầu vào thành các kích hoạt của lớp $l$ và $h_{l,k}$ ánh xạ tiếp các kích hoạt đó thành logit của lớp $k$. Vì gradient $\nabla h_{l,k}$ chỉ theo hướng làm tăng điểm số của lớp $k$ nhanh nhất, và dấu của tích vô hướng chỉ phụ thuộc vào góc giữa gradient đó và CAV, nên $S_{C,k,l}>0$ nghĩa là CAV chỉ theo hướng lệch không quá 90° so với hướng "làm cho giống lớp $k$ hơn" — nói nôm na, "khái niệm $C$ đẩy dự đoán này về phía lớp $k$ một cách cục bộ (local)".<br><span class="en">**Step 2 — conceptual sensitivity for a single input.** For an image $\mathbf{x}$, take the directional derivative of the class-$k$ logit along the CAV: $$S_{C,k,l}(\mathbf{x}) = \nabla h_{l,k}(\hat f_l(\mathbf{x})) \cdot \mathbf{v}_l^C$$ where $\hat f_l$ maps input to layer-$l$ activations and $h_{l,k}$ maps those activations onward to class $k$'s logit. Since the gradient $\nabla h_{l,k}$ points in the direction that would most rapidly increase class $k$'s score, and the dot product's sign depends only on the angle between that gradient and the CAV, $S_{C,k,l}>0$ means the CAV points within 90° of the "make this more like class $k$" direction — informally, "concept $C$ locally pushes this prediction toward class $k$."</span>
 
-**Step 2 — conceptual sensitivity for a single input.** For an image $\mathbf{x}$, take the directional
-derivative of the class-$k$ logit along the CAV:
-$$S_{C,k,l}(\mathbf{x}) = \nabla h_{l,k}(\hat f_l(\mathbf{x})) \cdot \mathbf{v}_l^C$$
-where $\hat f_l$ maps input to layer-$l$ activations and $h_{l,k}$ maps those activations onward to class $k$'s
-logit. Since the gradient $\nabla h_{l,k}$ points in the direction that would most rapidly increase class $k$'s
-score, and the dot product's sign depends only on the angle between that gradient and the CAV, $S_{C,k,l}>0$
-means the CAV points within 90° of the "make this more like class $k$" direction — informally, "concept $C$
-locally pushes this prediction toward class $k$."
+**Bước 3 — điểm TCAV, một con số toàn cục (global).** Thay vì báo cáo độ nhạy theo từng ảnh, hãy tổng hợp trên cả một lớp: điểm TCAV là *tỷ lệ* các quan sát (instance) thuộc lớp $k$ có độ nhạy khái niệm dương, $$TCAV_{Q,C,k,l} = \frac{|\{\mathbf{x}\in \mathbf{X}_k : S_{C,k,l}(\mathbf{x})>0\}|}{|\mathbf{X}_k|}.$$ Điểm số 0.8 cho khái niệm "có sọc" và lớp "ngựa vằn" nghĩa là 80% ảnh ngựa vằn có khái niệm "có sọc" đẩy dự đoán về phía "ngựa vằn" một cách cục bộ — một đại lượng định lượng, mang tính thống kê thay cho nhận định "bộ phân loại này dùng sọc để nhận ra ngựa vằn", thay vì một ấn tượng mang tính giai thoại từ một vài ví dụ.<br><span class="en">**Step 3 — TCAV score, a global number.** Rather than reporting per-image sensitivities, aggregate over an entire class: the TCAV score is the *fraction* of class-$k$ instances with positive conceptual sensitivity, $$TCAV_{Q,C,k,l} = \frac{|\{\mathbf{x}\in \mathbf{X}_k : S_{C,k,l}(\mathbf{x})>0\}|}{|\mathbf{X}_k|}.$$ A score of 0.8 for concept "striped" and class "zebra" means 80% of zebra images have the striped concept locally pushing the prediction toward "zebra" — a quantitative, statistical stand-in for "this classifier uses stripes to recognize zebras," rather than an anecdotal impression from a handful of examples.</span>
 
-**Step 3 — TCAV score, a global number.** Rather than reporting per-image sensitivities, aggregate over an
-entire class: the TCAV score is the *fraction* of class-$k$ instances with positive conceptual sensitivity,
-$$TCAV_{Q,C,k,l} = \frac{|\{\mathbf{x}\in \mathbf{X}_k : S_{C,k,l}(\mathbf{x})>0\}|}{|\mathbf{X}_k|}.$$
-A score of 0.8 for concept "striped" and class "zebra" means 80% of zebra images have the striped concept
-locally pushing the prediction toward "zebra" — a quantitative, statistical stand-in for "this classifier uses
-stripes to recognize zebras," rather than an anecdotal impression from a handful of examples.
+**Bước 4 — kiểm định ý nghĩa.** Một CAV đơn lẻ được huấn luyện so với một bộ dữ liệu ngẫu nhiên tùy ý, nên một lần chia không may có thể tạo ra một khái niệm trông có vẻ giả từ nhiễu. TCAV giải quyết điều này bằng cách lặp lại toàn bộ quy trình: thu thập $N$ bộ dữ liệu ngẫu nhiên khác nhau (khuyến nghị ít nhất 10), huấn luyện $N$ CAV riêng biệt cho cùng một bộ dữ liệu khái niệm so với từng bộ, và tính $N$ điểm TCAV. Sau đó chạy kiểm định t hai phía so sánh phân phối điểm TCAV này với phân phối thu được từ các **CAV ngẫu nhiên** (các CAV được huấn luyện bằng một bộ dữ liệu ngẫu nhiên thay cho bộ dữ liệu khái niệm) — một khái niệm thực sự sẽ cho ra các điểm số cao một cách nhất quán, phương sai thấp qua các lựa chọn bộ dữ liệu ngẫu nhiên, trong khi một khái niệm giả sẽ trông không khác biệt về mặt thống kê so với nhiễu. Khi kiểm định nhiều khái niệm cùng lúc, hãy áp dụng hiệu chỉnh kiểm định bội (Bonferroni trong bài báo gốc) theo số giả thuyết (= số khái niệm được kiểm định), nếu không, một p-value may rủi một-trên-hai-mươi rốt cuộc sẽ tạo ra một khái niệm "có ý nghĩa" từ hư không.<br><span class="en">**Step 4 — significance testing.** A single CAV is trained against one arbitrary random dataset, so an unlucky split could manufacture a spurious-looking concept out of noise. TCAV addresses this by repeating the whole procedure: collect $N$ different random datasets (at least 10 recommended), train $N$ separate CAVs for the same concept dataset against each, and compute $N$ TCAV scores. Then run a two-sided t-test comparing this distribution of TCAV scores against the distribution obtained from **random CAVs** (CAVs trained using a random dataset in place of the concept dataset) — a genuine concept should produce consistently high, low-variance scores across random-dataset choices, while a spurious one should look statistically indistinguishable from noise. When testing several concepts at once, apply a multiple-testing correction (Bonferroni in the original paper) to the number of hypotheses (= number of concepts tested), or an unlucky one-in-twenty p-value will eventually manufacture a "significant" concept out of nothing.</span>
 
-**Step 4 — significance testing.** A single CAV is trained against one arbitrary random dataset, so an unlucky
-split could manufacture a spurious-looking concept out of noise. TCAV addresses this by repeating the whole
-procedure: collect $N$ different random datasets (at least 10 recommended), train $N$ separate CAVs for the same
-concept dataset against each, and compute $N$ TCAV scores. Then run a two-sided t-test comparing this
-distribution of TCAV scores against the distribution obtained from **random CAVs** (CAVs trained using a random
-dataset in place of the concept dataset) — a genuine concept should produce consistently high, low-variance
-scores across random-dataset choices, while a spurious one should look statistically indistinguishable from
-noise. When testing several concepts at once, apply a multiple-testing correction (Bonferroni in the original
-paper) to the number of hypotheses (= number of concepts tested), or an unlucky one-in-twenty p-value will
-eventually manufacture a "significant" concept out of nothing.
+**Ví dụ minh hoạ.** Với một bộ phân loại ngựa vằn InceptionV3, dùng lớp nút thắt cổ chai "mixed4c", các bộ dữ liệu khái niệm và ngẫu nhiên gồm 50 ảnh, và 10 bộ dữ liệu ngẫu nhiên cho kiểm định ý nghĩa ở mức $\alpha=0.05$: "có sọc" và "zíc zắc" đều vượt qua với điểm TCAV cao, trong khi "chấm bi" không vượt qua kiểm định ý nghĩa (p > 0.05) — một xác nhận định lượng cho nhận định trực giác rằng bộ phân loại này nhận ra ngựa vằn nhờ các sọc chứ không phải nhờ các hoa văn chấm.<br><span class="en">**Worked example.** For an InceptionV3 zebra classifier, using the "mixed4c" bottleneck layer, 50-image concept and random datasets, and 10 random datasets for the significance test at $\alpha=0.05$: "striped" and "zigzagged" both pass, with high TCAV scores, while "dotted" fails the significance test (p > 0.05) — a quantitative confirmation of the intuitive claim that this classifier recognizes zebras by their stripes rather than by dot patterns.</span>
 
-**Worked example.** For an InceptionV3 zebra classifier, using the "mixed4c" bottleneck layer, 50-image concept
-and random datasets, and 10 random datasets for the significance test at $\alpha=0.05$: "striped" and
-"zigzagged" both pass, with high TCAV scores, while "dotted" fails the significance test (p > 0.05) — a
-quantitative confirmation of the intuitive claim that this classifier recognizes zebras by their stripes rather
-than by dot patterns.
+## Điểm mạnh - <span class="en">Strengths</span>
 
-## Strengths
+- **Người định nghĩa khái niệm không cần chuyên môn về học máy.** Một chuyên gia lĩnh vực chỉ cần tập hợp các ảnh ví dụ đại diện cho một bộ dữ liệu khái niệm — họ không bao giờ phải động đến kiến trúc, trọng số (weight) hay quá trình huấn luyện của mô hình — điều này khiến TCAV có thể được các bên liên quan (stakeholder) không chuyên về kỹ thuật sử dụng, theo cách mà hầu hết các phương pháp khác trong cuốn sách không làm được.<br><span class="en">**No ML expertise required from the concept author.** A domain expert only needs to assemble representative example images for a concept dataset — they never touch the model's architecture, weights, or training process — which makes TCAV usable by non-technical stakeholders in a way most other methods in this book aren't.</span>
+- **Mức độ trừu tượng và độ phức tạp có thể tùy biến.** Các khái niệm có thể chi tiết hoặc thô tùy theo mức dữ liệu sẵn có cho phép; một chuyên gia lĩnh vực hiểu sâu một vấn đề có thể tuyển chọn một bộ dữ liệu khái niệm phức tạp hơn để có một lời giải thích chi tiết hơn, đánh đổi độ phức tạp lấy khả năng diễn giải (interpretability) khi cần.<br><span class="en">**Customizable abstraction level and complexity.** Concepts can be as fine-grained or coarse as the available data supports; a domain expert who understands a problem deeply can curate a more complex concept dataset for a more fine-grained explanation, trading complexity for interpretability as needed.</span>
+- **Toàn cục thay vì cục bộ.** Một điểm TCAV mô tả mối quan hệ của cả một lớp với một khái niệm, hữu ích cho việc tìm ra các điểm mù mang tính hệ thống — ví dụ phát hiện một bộ phân loại ngựa vằn nhạy bất ngờ với các hoa văn "chấm bi" do bộ dữ liệu huấn luyện mất cân bằng — và, khác với lời giải thích cho một quan sát đơn lẻ, điều này có thể hành động được ngay: thu thập thêm hoa văn bị đại diện thiếu, hoặc bớt hoa văn bị đại diện thừa, rồi huấn luyện lại.<br><span class="en">**Global rather than local.** One TCAV score characterizes a whole class's relationship to a concept, useful for finding systemic blind spots — e.g. discovering a zebra classifier is unexpectedly sensitive to "dotted" patterns because of an imbalanced training set — and, unlike a single-instance explanation, this is directly actionable: collect more of the underrepresented pattern, or fewer of the overrepresented one, and retrain.</span>
+- Vì hoạt động ở cấp độ hành vi của cả một lớp, TCAV có thể cho thấy một mô hình đã học cách đánh trọng số "sai" cho một khái niệm ngay cả khi độ chính xác tổng thể của nó trông vẫn ổn — một dạng thất bại mà các lời giải thích thuần cục bộ ở cấp dự đoán khó có thể làm lộ ra.<br><span class="en">Because it works at the level of a whole class's behavior, TCAV can reveal that a model has learned to weight a concept "wrong" even when its overall accuracy looks fine — a failure mode purely local, prediction-level explanations are poorly positioned to surface.</span>
 
-- **No ML expertise required from the concept author.** A domain expert only needs to assemble representative
-  example images for a concept dataset — they never touch the model's architecture, weights, or training
-  process — which makes TCAV usable by non-technical stakeholders in a way most other methods in this book
-  aren't.
-- **Customizable abstraction level and complexity.** Concepts can be as fine-grained or coarse as the available
-  data supports; a domain expert who understands a problem deeply can curate a more complex concept dataset for
-  a more fine-grained explanation, trading complexity for interpretability as needed.
-- **Global rather than local.** One TCAV score characterizes a whole class's relationship to a concept, useful
-  for finding systemic blind spots — e.g. discovering a zebra classifier is unexpectedly sensitive to "dotted"
-  patterns because of an imbalanced training set — and, unlike a single-instance explanation, this is directly
-  actionable: collect more of the underrepresented pattern, or fewer of the overrepresented one, and retrain.
-- Because it works at the level of a whole class's behavior, TCAV can reveal that a model has learned to weight
-  a concept "wrong" even when its overall accuracy looks fine — a failure mode purely local, prediction-level
-  explanations are poorly positioned to surface.
+## Hạn chế - <span class="en">Limitations</span>
 
-## Limitations
+- Cần **các lớp đủ sâu**: các khái niệm khó tách tuyến tính hơn trong không gian kích hoạt của mạng nông, nên một bộ phân loại CAV tuyến tính khớp kém và tín hiệu của TCAV suy giảm trong các mạng nông.<br><span class="en">Needs **sufficiently deep layers**: concepts are less linearly separable in shallow-network activation spaces, so a linear CAV classifier fits poorly and TCAV's signal degrades in shallow networks.</span>
+- Đòi hỏi **một bộ dữ liệu khái niệm có nhãn (label) cho mỗi khái niệm** — tốn kém bất cứ khi nào không có sẵn nguồn ảnh ví dụ. ACE (Automated Concept-based Explanation) tự động hoá một phần việc này bằng cách phân cụm các phân đoạn ảnh của một lớp thành các khái niệm ứng viên, thay vì đòi hỏi các ví dụ được chọn thủ công cho mọi khái niệm từ trước.<br><span class="en">Requires a **labeled concept dataset per concept** — expensive whenever no off-the-shelf source of example images exists. ACE (Automated Concept-based Explanation) partially automates this by clustering segments of images from a class into candidate concepts rather than requiring hand-picked examples for every concept in advance.</span>
+- Gặp khó khăn với các **khái niệm rất trừu tượng** ("hạnh phúc") — vì một khái niệm hoàn toàn được định nghĩa bởi bộ dữ liệu của nó, các khái niệm càng trừu tượng hoặc chung chung càng đòi hỏi các bộ dữ liệu lớn hơn, được tuyển chọn cẩn thận hơn tương ứng để xác định thành một hướng nhất quán, và không có gì đảm bảo rằng một hướng tuyến tính có thể nắm bắt tốt chúng.<br><span class="en">Struggles with very **abstract concepts** ("happiness") — since a concept is entirely defined by its dataset, more abstract or general concepts require correspondingly larger, more carefully curated datasets to pin down as a coherent direction, and there's no guarantee a linear direction captures them well at all.</span>
+- Trên thực tế tập trung vào ảnh; các ứng dụng cho dữ liệu văn bản và dữ liệu dạng bảng vẫn còn tương đối non trẻ, dù phần toán học đạo hàm theo hướng nền tảng không có yêu cầu nào đặc thù cho ảnh.<br><span class="en">Image-focused in practice; applications to text and tabular data remain comparatively immature, even though the underlying directional-derivative math has no image-specific requirement.</span>
+- Hai họ kiến trúc diễn giải được về bản chất được nhắc đến cùng với TCAV như những lựa chọn thay thế, đánh đổi tính linh hoạt hậu kiểm (post-hoc) để có các khái niệm được tích hợp sẵn vào mô hình ngay từ cấu trúc:<br><span class="en">Two intrinsically-interpretable architecture families are mentioned alongside TCAV as alternatives that trade post-hoc flexibility for concepts baked into the model by construction:</span>
+- **Mô hình nút thắt cổ chai khái niệm (Concept Bottleneck Models, CBM)**, có cấu trúc giống một mô hình mã hoá-giải mã (encoder-decoder): nửa đầu ánh xạ đầu vào thành một lớp trung gian tường minh gồm các khái niệm, nửa sau dự đoán kết quả (outcome) chỉ từ các khái niệm đó. Kích hoạt của mỗi nơ-ron nút thắt cổ chai trực tiếp biểu diễn mức độ hiện diện/cường độ ước lượng của một khái niệm, và người dùng có thể chỉnh sửa thủ công các kích hoạt nút thắt cổ chai để tạo ra các lời giải thích phản thực (counterfactual) ở cấp khái niệm cho đầu ra của mô hình.<br><span class="en">**Concept Bottleneck Models (CBM)**, structured like an encoder-decoder: the first half maps inputs to an explicit intermediate layer of concepts, the second half predicts the outcome from those concepts alone. Each bottleneck neuron's activation directly represents a concept's estimated presence/strength, and users can manually edit bottleneck activations to generate concept-level counterfactual explanations of the model's output.</span>
+- **Làm trắng khái niệm (Concept Whitening, CW)** thay thế một lớp chuẩn hoá (ví dụ batch norm) bằng một lớp dựa trên phép biến đổi làm trắng, để các trục tiềm ẩn của mạng tương ứng với các khái niệm đã chọn ngay từ cấu trúc, thay vì phải được khám phá theo kiểu hậu kiểm — hữu ích để chuyển một bộ phân loại ảnh đã huấn luyện thành một bộ phân loại diễn giải được hơn mà không hy sinh hiệu năng.<br><span class="en">**Concept Whitening (CW)** replaces a normalization layer (e.g. batch norm) with a whitening-transform-based layer so that the network's latent axes align with chosen concepts by construction, rather than needing to be discovered post hoc — useful for converting an already-trained image classifier into a more interpretable one without sacrificing performance.</span>
 
-- Needs **sufficiently deep layers**: concepts are less linearly separable in shallow-network activation spaces,
-  so a linear CAV classifier fits poorly and TCAV's signal degrades in shallow networks.
-- Requires a **labeled concept dataset per concept** — expensive whenever no off-the-shelf source of example
-  images exists. ACE (Automated Concept-based Explanation) partially automates this by clustering segments of
-  images from a class into candidate concepts rather than requiring hand-picked examples for every concept in
-  advance.
-- Struggles with very **abstract concepts** ("happiness") — since a concept is entirely defined by its dataset,
-  more abstract or general concepts require correspondingly larger, more carefully curated datasets to pin down
-  as a coherent direction, and there's no guarantee a linear direction captures them well at all.
-- Image-focused in practice; applications to text and tabular data remain comparatively immature, even though
-  the underlying directional-derivative math has no image-specific requirement.
-- Two intrinsically-interpretable architecture families are mentioned alongside TCAV as alternatives that trade
-  post-hoc flexibility for concepts baked into the model by construction:
-  - **Concept Bottleneck Models (CBM)**, structured like an encoder-decoder: the first half maps inputs to an
-    explicit intermediate layer of concepts, the second half predicts the outcome from those concepts alone.
-    Each bottleneck neuron's activation directly represents a concept's estimated presence/strength, and users
-    can manually edit bottleneck activations to generate concept-level counterfactual explanations of the
-    model's output.
-  - **Concept Whitening (CW)** replaces a normalization layer (e.g. batch norm) with a whitening-transform-based
-    layer so that the network's latent axes align with chosen concepts by construction, rather than needing to
-    be discovered post hoc — useful for converting an already-trained image classifier into a more interpretable
-    one without sacrificing performance.
+## Liên quan - <span class="en">Related</span>
 
-## Related
-
-- [[saliency-maps]] — one rung down the ladder: pixel-level relevance for one image rather than a concept's
-  statistical influence across a class
-- [[learned-features]] — Network Dissection is TCAV's spiritual predecessor, aligning individual *units* with
-  concepts (an IoU score per channel) rather than testing a concept's directional effect on a whole *class*'s
-  predictions
-- [[interpretability]] — concept-based explanations are arguably the most human-friendly of this book's
-  neural-network methods, phrased entirely in vocabulary a person chose rather than in pixels or gradients
-- [[shapley-values]], [[shap]] — contrast: those attribute importance to input *features*; TCAV attributes
-  importance to a *learned direction in activation space* corresponding to an arbitrary human concept, which
-  need not map onto any single input feature at all
+- [[saliency-maps]] — thấp hơn một bậc trên thang: mức độ liên quan ở cấp điểm ảnh cho một ảnh thay vì ảnh hưởng thống kê của một khái niệm trên cả một lớp<br><span class="en">[[saliency-maps]] — one rung down the ladder: pixel-level relevance for one image rather than a concept's statistical influence across a class</span>
+- [[learned-features]] — Mổ xẻ mạng (Network Dissection) là tiền thân về mặt tư tưởng của TCAV, gắn từng *đơn vị* riêng lẻ với các khái niệm (một điểm IoU cho mỗi kênh) thay vì kiểm định tác động theo hướng của một khái niệm lên các dự đoán của cả một *lớp*<br><span class="en">[[learned-features]] — Network Dissection is TCAV's spiritual predecessor, aligning individual *units* with concepts (an IoU score per channel) rather than testing a concept's directional effect on a whole *class*'s predictions</span>
+- [[interpretability]] — các lời giải thích dựa trên khái niệm có lẽ là thân thiện với con người nhất trong các phương pháp mạng nơ-ron (neural network) của cuốn sách, được diễn đạt hoàn toàn bằng vốn từ do con người chọn thay vì bằng điểm ảnh hay gradient<br><span class="en">[[interpretability]] — concept-based explanations are arguably the most human-friendly of this book's neural-network methods, phrased entirely in vocabulary a person chose rather than in pixels or gradients</span>
+- [[shapley-values]], [[shap]] — đối chiếu: các phương pháp đó gán tầm quan trọng cho các *đặc trưng* đầu vào; TCAV gán tầm quan trọng cho một *hướng đã học trong không gian kích hoạt* tương ứng với một khái niệm tùy ý của con người, vốn hoàn toàn không cần ánh xạ lên bất kỳ đặc trưng đầu vào đơn lẻ nào<br><span class="en">[[shapley-values]], [[shap]] — contrast: those attribute importance to input *features*; TCAV attributes importance to a *learned direction in activation space* corresponding to an arbitrary human concept, which need not map onto any single input feature at all</span>

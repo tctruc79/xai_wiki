@@ -1,214 +1,115 @@
 ---
-title: Counterfactual Explanations
+title: "Lời giải thích phản thực"
 category: methods
 subcategory: local-agnostic
 chapter: 15
 status: fleshed-out
 tags: [contrastive-explanation, optimization, recourse, rashomon-effect]
 updated: 2026-07-23
+lang: vi
 ---
 
+# Lời giải thích phản thực - <span class="en">Counterfactual Explanations</span>
 
-# Counterfactual Explanations
+Nguồn: Ch. 15 của sách ([bản gốc lưu trữ](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch15), [bản trực tuyến](https://christophm.github.io/interpretable-ml-book/counterfactual.html))<br><span class="en">Source: Ch. 15 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch15), [original](https://christophm.github.io/interpretable-ml-book/counterfactual.html))</span>
 
-Source: Ch. 15 of the book ([raw](https://christophm.github.io/interpretable-ml-book/counterfactual.html), [original](https://christophm.github.io/interpretable-ml-book/counterfactual.html))
+## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 
-## Core idea
+Một lời giải thích phản thực (counterfactual explanation) trả lời câu hỏi: "thay đổi nhỏ nhất đối với các giá trị đặc trưng (feature value) là gì để dự đoán (prediction) đã chuyển thành một kết quả khác, mong muốn?" Sách trình bày lập luận phản thực như một bước nhận thức đặc trưng của con người — "nếu X đã không xảy ra, thì Y đã không xảy ra" ("nếu tôi không nhấp một ngụm cà phê nóng, tôi đã không bị bỏng lưỡi") — và coi các đầu vào của một mô hình đã huấn luyện là "nguyên nhân" theo nghĩa không chính thức của dự đoán, ngay cả khi bản thân mô hình không mã hoá cấu trúc nhân quả thực sự nào (đồ thị đó — đầu vào gây ra dự đoán — là một hư cấu tiện lợi cho việc diễn giải, không phải một khẳng định về thế giới; một khẳng định nhân quả đúng nghĩa cần một mô hình nhân quả đúng nghĩa). Đây là một cách hiện thực trực tiếp, theo đúng nghĩa đen, của nguyên tắc **lời giải thích mang tính đối chiếu** từ [[interpretability]] (Ch. 2): phát hiện của Miller rằng con người hỏi "vì sao là cái này, thay vì cái kia?" chứ không hỏi "vì sao là cái này?" — phản thực *chính là* phần "thay vì cái kia", được cụ thể hoá thành một điểm dữ liệu thay thế thực sự chứ không phải một sự đối chiếu trừu tượng với giá trị trung bình của bộ dữ liệu (hãy so sánh với [[shapley-values]], vốn đối chiếu với dự đoán trung bình trên một *bộ dữ liệu tham chiếu* thay vì với một quan sát thay thế duy nhất — hai cách hiện thực khác nhau của cùng một ý tưởng ở Ch. 2).<br><span class="en">A counterfactual explanation answers: "what's the smallest change to the feature values that would have changed the prediction to some other, desired outcome?" The book frames counterfactual reasoning as a distinctly human cognitive move — "if X had not occurred, Y would not have occurred" ("if I hadn't taken a sip of hot coffee, I wouldn't have burned my tongue") — and treats a trained model's inputs as informal "causes" of its prediction, even when the model itself encodes no real causal structure (that graph — inputs cause prediction — is a convenient fiction for interpretation, not a claim about the world; a genuine causal claim needs a genuine causal model). This is a direct, literal implementation of the **contrastive explanation** principle from [[interpretability]] (Ch. 2): Miller's finding that humans ask "why this, instead of that?" rather than "why this?" — counterfactuals *are* the "instead of that," made concrete as an actual alternative data point rather than an abstract contrast against a dataset average (contrast this with [[shapley-values]], which is contrastive against the average prediction over a *reference dataset* rather than against one alternative instance — two different resolutions of the same Ch. 2 idea).</span>
 
-A counterfactual explanation answers: "what's the smallest change to the feature values that would have
-changed the prediction to some other, desired outcome?" The book frames counterfactual reasoning as a
-distinctly human cognitive move — "if X had not occurred, Y would not have occurred" ("if I hadn't taken a sip
-of hot coffee, I wouldn't have burned my tongue") — and treats a trained model's inputs as informal "causes" of
-its prediction, even when the model itself encodes no real causal structure (that graph — inputs cause
-prediction — is a convenient fiction for interpretation, not a claim about the world; a genuine causal claim
-needs a genuine causal model). This is a direct, literal implementation of the **contrastive explanation**
-principle from [[interpretability]] (Ch. 2): Miller's finding that humans ask "why this, instead of that?"
-rather than "why this?" — counterfactuals *are* the "instead of that," made concrete as an actual alternative
-data point rather than an abstract contrast against a dataset average (contrast this with [[shapley-values]],
-which is contrastive against the average prediction over a *reference dataset* rather than against one
-alternative instance — two different resolutions of the same Ch. 2 idea).
+**Hai kịch bản minh hoạ định khung cho cả chương.** Peter nộp đơn vay và bị mô hình của ngân hàng từ chối; câu hỏi phản thực là thay đổi nhỏ nhất đối với thu nhập, số thẻ tín dụng, tuổi, v.v. để đảo ngược quyết định — ví dụ "nếu Peter kiếm thêm €10,000 mỗi năm, anh ấy sẽ được vay", hoặc "nếu anh ấy có ít thẻ tín dụng hơn và đã không vỡ nợ cách đây năm năm". Anna, một nhà khoa học dữ liệu muốn cho thuê căn hộ, nhận được dự đoán giá thuê €900 trong khi cô kỳ vọng €1,000 trở lên; bằng cách thử thay đổi các giá trị đặc trưng mà cô kiểm soát được (cho nuôi thú cưng, cách nhiệt cửa sổ, loại sàn), cô phát hiện rằng việc cho phép nuôi thú cưng và lắp cửa sổ cách nhiệt tốt hơn sẽ đẩy dự đoán vượt €1,000 — một kiến thức hữu ích, có thể hành động được, khác với một sự thật cũng đúng nhưng vô dụng là căn hộ cũng sẽ cho thuê được giá cao hơn nếu nó rộng thêm 15 m² (một đặc trưng cô không thể thay đổi). Cả hai ví dụ đều nhấn mạnh cùng một điểm: một phản thực chỉ hữu ích ở mức nó nói về những đặc trưng mà chủ thể của quyết định thực sự có thể tác động.<br><span class="en">**Two worked scenarios frame the whole chapter.** Peter applies for a loan and is rejected by a bank's model; the counterfactual question is the smallest change to income, credit-card count, age, etc. that would flip the decision — e.g. "if Peter earned €10,000 more per year, he would get the loan," or "if he had fewer credit cards and hadn't defaulted five years ago." Anna, a data scientist renting out her apartment, gets a rent prediction of €900 when she expected €1,000+; playing with feature values she controls (pets allowed, window insulation, floor type) she discovers that allowing pets and installing better-insulated windows would push the prediction over €1,000 — useful, actionable knowledge, unlike the equally true but useless fact that the apartment would also rent for more if it were 15 m² larger (a feature she can't change). Both examples make the same point: a counterfactual is only useful to the extent it's about features the decision subject can actually act on.</span>
 
-**Two worked scenarios frame the whole chapter.** Peter applies for a loan and is rejected by a bank's model;
-the counterfactual question is the smallest change to income, credit-card count, age, etc. that would flip the
-decision — e.g. "if Peter earned €10,000 more per year, he would get the loan," or "if he had fewer credit
-cards and hadn't defaulted five years ago." Anna, a data scientist renting out her apartment, gets a rent
-prediction of €900 when she expected €1,000+; playing with feature values she controls (pets allowed, window
-insulation, floor type) she discovers that allowing pets and installing better-insulated windows would push the
-prediction over €1,000 — useful, actionable knowledge, unlike the equally true but useless fact that the
-apartment would also rent for more if it were 15 m² larger (a feature she can't change). Both examples make the
-same point: a counterfactual is only useful to the extent it's about features the decision subject can actually
-act on.
+## Điều gì làm nên một phản thực *tốt* - <span class="en">What makes a *good* counterfactual</span>
 
-## What makes a *good* counterfactual
+Bốn tiêu chí, tất cả đều mâu thuẫn với nhau:<br><span class="en">Four criteria, all in tension with each other:</span>
 
-Four criteria, all in tension with each other:
+1. **Tính hợp lệ (validity)** — quan sát phản thực thực sự tạo ra dự đoán mong muốn (hoặc gần với nó). Với bài toán phân loại, tốt hơn là nhắm tới một *xác suất* dự đoán thay vì một nhãn lớp cứng — đẩy một lớp hiếm từ 2% lên 10% có thể làm được trong khi ép nó vượt 50% thì không.<br><span class="en">**Validity** — the counterfactual instance actually produces (close to) the desired prediction. For classification, it's better to target a predicted *probability* than a hard class label — flipping a rare class from 2% to 10% may be achievable where forcing it past 50% is not.</span>
+2. **Độ gần (proximity)** — các thay đổi đối với giá trị đặc trưng càng ít và càng nhỏ càng tốt (ví dụ khoảng cách Manhattan co giãn theo độ lệch tuyệt đối trung vị của từng đặc trưng, hoặc khoảng cách Gower cho dữ liệu hỗn hợp số/phân loại).<br><span class="en">**Proximity** — as few and as small changes to feature values as possible (e.g. Manhattan distance scaled by each feature's median absolute deviation, or Gower distance for mixed numeric/categorical data).</span>
+3. **[[sparsity|Sparsity]]** — thay đổi *càng ít đặc trưng* càng tốt (chuẩn $L_0$ của hiệu giữa $x$ và $x'$) — riêng độ gần không bảo đảm được điều này, vì việc dàn trải một thay đổi trên nhiều đặc trưng có thể cho cùng tổng khoảng cách như dồn nó vào một đặc trưng.<br><span class="en">**[[sparsity|Sparsity]]** — change as *few features* as possible (the $L_0$ norm of the diff between $x$ and $x'$) — proximity alone doesn't guarantee this, since spreading a change across many features can have the same total distance as concentrating it in one.</span>
+4. **Tính hợp lý (plausibility)** — bản thân quan sát phản thực phải thực tế (không phải "10 phòng trong 20 m²"), lý tưởng là gần với phân phối đồng thời của dữ liệu quan sát được — ví dụ tăng số mét vuông nên đi kèm với một mức tăng hợp lý của số phòng, chứ không phải một bước nhảy đơn lẻ ở một đặc trưng.<br><span class="en">**Plausibility** — the counterfactual instance itself should be realistic (not "10 rooms in 20 m²"), ideally close to the joint distribution of the observed data — e.g. increasing square meters should come with a plausible increase in room count, not an isolated jump in one feature.</span>
+5. (Thường đáng mong muốn, không phải lúc nào cũng bắt buộc) **Tính đa dạng (diversity)** — nhiều phản thực khác nhau một cách có ý nghĩa để chủ thể của quyết định có thể chọn thay đổi nào khả thi với bản thân họ (Peter có thể không tăng gấp đôi được thu nhập, nhưng chuyển sang thành phố khác cộng với một khoản tăng lương nhỏ thì có thể nằm trong tầm tay).<br><span class="en">(Often desirable, not always required) **Diversity** — multiple, meaningfully different counterfactuals so the decision subject can pick whichever change is actionable for them personally (Peter might not be able to double his income, but relocating cities plus a small raise might be within reach).</span>
 
-1. **Validity** — the counterfactual instance actually produces (close to) the desired prediction. For
-   classification, it's better to target a predicted *probability* than a hard class label — flipping a rare
-   class from 2% to 10% may be achievable where forcing it past 50% is not.
-2. **Proximity** — as few and as small changes to feature values as possible (e.g. Manhattan distance scaled by
-   each feature's median absolute deviation, or Gower distance for mixed numeric/categorical data).
-3. **[[sparsity|Sparsity]]** — change as *few features* as possible (the $L_0$ norm of the diff between $x$ and
-   $x'$) — proximity alone doesn't guarantee this, since spreading a change across many features can have the
-   same total distance as concentrating it in one.
-4. **Plausibility** — the counterfactual instance itself should be realistic (not "10 rooms in 20 m²"), ideally
-   close to the joint distribution of the observed data — e.g. increasing square meters should come with a
-   plausible increase in room count, not an isolated jump in one feature.
-5. (Often desirable, not always required) **Diversity** — multiple, meaningfully different counterfactuals so
-   the decision subject can pick whichever change is actionable for them personally (Peter might not be able to
-   double his income, but relocating cities plus a small raise might be within reach).
+Cách cơ sở ngây thơ — thử và sai, làm nhiễu ngẫu nhiên các đặc trưng cho đến khi dự đoán mong muốn xuất hiện — chính là điều Anna làm một cách trực giác với căn hộ của mình; các phương pháp chính thức thay thế điều đó bằng một hàm mất mát (loss) tường minh và một bộ tối ưu.<br><span class="en">The naive baseline — trial-and-error, randomly perturbing features until the desired prediction appears — is exactly what Anna does intuitively with her apartment; formal methods replace that with an explicit loss function and optimizer.</span>
 
-The naive baseline — trial-and-error, randomly perturbing features until the desired prediction appears — is
-exactly what Anna does intuitively with her apartment; formal methods replace that with an explicit loss
-function and optimizer.
+## Cơ chế - <span class="en">Mechanics</span>
 
-## Mechanics
-
-**Wachter et al. (2018)** — the original method — minimizes a two-term loss for a target outcome $y'$:
+**Wachter et al. (2018)** — phương pháp gốc — cực tiểu hoá một hàm mất mát hai số hạng cho kết quả mục tiêu $y'$:<br><span class="en">**Wachter et al. (2018)** — the original method — minimizes a two-term loss for a target outcome $y'$:</span>
 
 $$
 L(\mathbf{x}, \mathbf{x}', y', \lambda) = \lambda \cdot (\hat{f}(\mathbf{x}') - y')^2 + d(\mathbf{x}, \mathbf{x}')
 $$
 
-The first term pulls the counterfactual's prediction toward the desired outcome $y'$; the second term keeps it
-close to the original instance $\mathbf{x}$. The distance $d$ is a **Manhattan distance scaled by each
-feature's inverse median absolute deviation (MAD)**:
+Số hạng thứ nhất kéo dự đoán của phản thực về phía kết quả mong muốn $y'$; số hạng thứ hai giữ nó gần quan sát gốc $\mathbf{x}$. Khoảng cách $d$ là một **khoảng cách Manhattan co giãn theo nghịch đảo độ lệch tuyệt đối trung vị (MAD) của từng đặc trưng**:<br><span class="en">The first term pulls the counterfactual's prediction toward the desired outcome $y'$; the second term keeps it close to the original instance $\mathbf{x}$. The distance $d$ is a **Manhattan distance scaled by each feature's inverse median absolute deviation (MAD)**:</span>
 
 $$
 d(x,x') = \sum_{j=1}^p \frac{|x_j - x'_j|}{MAD_j}, \qquad MAD_j = \text{median}_i\left(|x_j^{(i)} - \text{median}_l(x_j^{(l)})|\right)
 $$
 
-MAD-scaling is chosen over the Euclidean distance for robustness to outliers, and it puts every feature on a
-common scale — so it doesn't matter whether apartment size is measured in square meters or square feet.
-$\lambda$ trades off "prediction matches $y'$" against "$\mathbf{x}'$ stays close to $\mathbf{x}$": a very large
-$\lambda$ just returns whatever instance has the closest prediction to $y'$, regardless of distance. Rather than
-pick $\lambda$ directly, Wachter et al. instead fix a **tolerance** $\epsilon$ for how far the counterfactual's
-prediction may sit from $y'$ ($|\hat{f}(\mathbf{x}') - y'| \leq \epsilon$) and solve:
+Co giãn theo MAD được chọn thay cho khoảng cách Euclid vì bền vững hơn trước các giá trị ngoại lai, và nó đưa mọi đặc trưng về một thang đo chung — nên việc diện tích căn hộ được đo bằng mét vuông hay foot vuông không còn quan trọng. $\lambda$ đánh đổi giữa "dự đoán khớp với $y'$" và "$\mathbf{x}'$ ở gần $\mathbf{x}$": một $\lambda$ rất lớn chỉ đơn giản trả về bất kỳ quan sát nào có dự đoán gần $y'$ nhất, bất kể khoảng cách. Thay vì chọn trực tiếp $\lambda$, Wachter et al. cố định một **dung sai** $\epsilon$ cho việc dự đoán của phản thực được phép cách $y'$ bao xa ($|\hat{f}(\mathbf{x}') - y'| \leq \epsilon$) và giải:<br><span class="en">MAD-scaling is chosen over the Euclidean distance for robustness to outliers, and it puts every feature on a common scale — so it doesn't matter whether apartment size is measured in square meters or square feet. $\lambda$ trades off "prediction matches $y'$" against "$\mathbf{x}'$ stays close to $\mathbf{x}$": a very large $\lambda$ just returns whatever instance has the closest prediction to $y'$, regardless of distance. Rather than pick $\lambda$ directly, Wachter et al. instead fix a **tolerance** $\epsilon$ for how far the counterfactual's prediction may sit from $y'$ ($|\hat{f}(\mathbf{x}') - y'| \leq \epsilon$) and solve:</span>
 
 $$
 \arg\min_{\mathbf{x}'} \max_{\lambda} L(\mathbf{x}, \mathbf{x}', y', \lambda)
 $$
 
-**Full recipe:**
+**Công thức đầy đủ:**<br><span class="en">**Full recipe:**</span>
 
-1. Fix $\mathbf{x}$, desired outcome $y'$, tolerance $\epsilon$, and a low initial $\lambda$.
-2. Sample a random instance as the initial counterfactual candidate.
-3. Optimize the loss (Nelder-Mead if gradient-free; ADAM or similar if gradients are available) from that
-   starting point.
-4. While $|\hat{f}(\mathbf{x}') - y'| > \epsilon$: increase $\lambda$, re-optimize from the current
-   counterfactual, keep the minimizer.
-5. Repeat from a few different random starting points and return either the whole list of counterfactuals or
-   the single best one.
+1. Cố định $\mathbf{x}$, kết quả mong muốn $y'$, dung sai $\epsilon$ và một $\lambda$ khởi tạo thấp.<br><span class="en">Fix $\mathbf{x}$, desired outcome $y'$, tolerance $\epsilon$, and a low initial $\lambda$.</span>
+2. Lấy mẫu một quan sát ngẫu nhiên làm ứng viên phản thực khởi tạo.<br><span class="en">Sample a random instance as the initial counterfactual candidate.</span>
+3. Tối ưu hàm mất mát (Nelder-Mead nếu không dùng gradient; ADAM hoặc tương tự nếu có gradient) từ điểm xuất phát đó.<br><span class="en">Optimize the loss (Nelder-Mead if gradient-free; ADAM or similar if gradients are available) from that starting point.</span>
+4. Trong khi $|\hat{f}(\mathbf{x}') - y'| > \epsilon$: tăng $\lambda$, tối ưu lại từ phản thực hiện tại, giữ lại nghiệm cực tiểu.<br><span class="en">While $|\hat{f}(\mathbf{x}') - y'| > \epsilon$: increase $\lambda$, re-optimize from the current counterfactual, keep the minimizer.</span>
+5. Lặp lại từ một vài điểm xuất phát ngẫu nhiên khác nhau và trả về toàn bộ danh sách các phản thực hoặc một phản thực tốt nhất.<br><span class="en">Repeat from a few different random starting points and return either the whole list of counterfactuals or the single best one.</span>
 
-**Weaknesses of Wachter et al.**: $d$ only encodes criteria 1–2 (validity, proximity) — it doesn't reward
-sparsity (spreading a change across ten features costs the same as concentrating it in one) or plausibility
-(unrealistic feature combinations aren't penalized at all), and it handles categorical features poorly (the
-authors' own suggested fix — rerun separately per combination of categorical levels — explodes
-combinatorially: six categorical features with ten levels each means a million reruns).
+**Nhược điểm của Wachter et al.**: $d$ chỉ mã hoá tiêu chí 1–2 (tính hợp lệ, độ gần) — nó không khuyến khích tính thưa (sparsity) (dàn trải một thay đổi trên mười đặc trưng tốn chi phí như dồn nó vào một đặc trưng) hay tính hợp lý (các tổ hợp đặc trưng phi thực tế hoàn toàn không bị phạt), và nó xử lý kém các đặc trưng phân loại (cách khắc phục chính các tác giả đề xuất — chạy lại riêng cho từng tổ hợp mức phân loại — bùng nổ tổ hợp: sáu đặc trưng phân loại, mỗi đặc trưng mười mức, nghĩa là một triệu lần chạy lại).<br><span class="en">**Weaknesses of Wachter et al.**: $d$ only encodes criteria 1–2 (validity, proximity) — it doesn't reward sparsity (spreading a change across ten features costs the same as concentrating it in one) or plausibility (unrealistic feature combinations aren't penalized at all), and it handles categorical features poorly (the authors' own suggested fix — rerun separately per combination of categorical levels — explodes combinatorially: six categorical features with ten levels each means a million reruns).</span>
 
-**Dandl et al. (2020)** fix this by optimizing all four criteria *simultaneously* as a multi-objective problem
-$(o_1, o_2, o_3, o_4)$ with **no single weighted sum**:
+**Dandl et al. (2020)** khắc phục điều này bằng cách tối ưu cả bốn tiêu chí *đồng thời* như một bài toán đa mục tiêu $(o_1, o_2, o_3, o_4)$ mà **không có một tổng có trọng số duy nhất nào**:<br><span class="en">**Dandl et al. (2020)** fix this by optimizing all four criteria *simultaneously* as a multi-objective problem $(o_1, o_2, o_3, o_4)$ with **no single weighted sum**:</span>
 
-- $o_1$ — distance of $\hat{f}(\mathbf{x}')$ from the desired outcome $y'$ (0 if already achieved).
-- $o_2$ — Gower distance between $\mathbf{x}'$ and $\mathbf{x}$ (handles numeric and categorical features
-  natively: normalized absolute difference for numeric, an indicator for "changed at all" for categorical).
-- $o_3$ — the $L_0$ norm (count of changed features) — the explicit sparsity term Wachter et al. lacked.
-- $o_4$ — average Gower distance from $\mathbf{x}'$ to its nearest neighbor in the observed data — an explicit
-  plausibility term, again absent from Wachter et al.
+- $o_1$ — khoảng cách của $\hat{f}(\mathbf{x}')$ đến kết quả mong muốn $y'$ (bằng 0 nếu đã đạt được).<br><span class="en">$o_1$ — distance of $\hat{f}(\mathbf{x}')$ from the desired outcome $y'$ (0 if already achieved).</span>
+- $o_2$ — khoảng cách Gower giữa $\mathbf{x}'$ và $\mathbf{x}$ (xử lý tự nhiên cả đặc trưng số lẫn phân loại: chênh lệch tuyệt đối đã chuẩn hoá cho đặc trưng số, một biến chỉ báo "có bị thay đổi hay không" cho đặc trưng phân loại).<br><span class="en">$o_2$ — Gower distance between $\mathbf{x}'$ and $\mathbf{x}$ (handles numeric and categorical features natively: normalized absolute difference for numeric, an indicator for "changed at all" for categorical).</span>
+- $o_3$ — chuẩn $L_0$ (số đặc trưng bị thay đổi) — số hạng tính thưa tường minh mà Wachter et al. còn thiếu.<br><span class="en">$o_3$ — the $L_0$ norm (count of changed features) — the explicit sparsity term Wachter et al. lacked.</span>
+- $o_4$ — khoảng cách Gower trung bình từ $\mathbf{x}'$ đến láng giềng gần nhất của nó trong dữ liệu quan sát được — một số hạng tính hợp lý tường minh, cũng vắng mặt trong Wachter et al.<br><span class="en">$o_4$ — average Gower distance from $\mathbf{x}'$ to its nearest neighbor in the observed data — an explicit plausibility term, again absent from Wachter et al.</span>
 
-This is solved with **NSGA-II** (Nondominated Sorting Genetic Algorithm; Deb et al. 2002), a genetic algorithm
-run to repeated generations:
+Bài toán này được giải bằng **NSGA-II** (Nondominated Sorting Genetic Algorithm – thuật toán di truyền sắp xếp không trội; Deb et al. 2002), một thuật toán di truyền chạy qua nhiều thế hệ lặp lại:<br><span class="en">This is solved with **NSGA-II** (Nondominated Sorting Genetic Algorithm; Deb et al. 2002), a genetic algorithm run to repeated generations:</span>
 
-1. **Initialize** a population of candidate counterfactuals by randomly changing a few features relative to
-   $\mathbf{x}$.
-2. **Evaluate** every candidate on all four objectives.
-3. **Select, recombine, mutate**: fitter candidates (lower objective values) are more likely to be picked as
-   parents; pairs are recombined (average numeric features, cross over categorical ones) to produce children,
-   which are then slightly mutated to keep exploring the space.
-4. **Survivor selection**: from parents + children combined, keep the best half using **nondominated sorting**
-   (rank by which candidates aren't dominated — beaten on every objective at once — by another) and, among
-   ties, **crowding-distance sorting** (prefer the more diverse candidates) — this is what keeps the final
-   output a *spread* of good solutions rather than collapsing to one.
-5. Repeat until a stopping criterion (e.g. a fixed generation count).
+1. **Khởi tạo** một quần thể các ứng viên phản thực bằng cách thay đổi ngẫu nhiên một vài đặc trưng so với $\mathbf{x}$.<br><span class="en">**Initialize** a population of candidate counterfactuals by randomly changing a few features relative to $\mathbf{x}$.</span>
+2. **Đánh giá** mọi ứng viên trên cả bốn mục tiêu.<br><span class="en">**Evaluate** every candidate on all four objectives.</span>
+3. **Chọn lọc, tái tổ hợp, đột biến**: các ứng viên thích nghi hơn (giá trị mục tiêu thấp hơn) có khả năng được chọn làm cha mẹ cao hơn; các cặp được tái tổ hợp (lấy trung bình các đặc trưng số, lai ghép các đặc trưng phân loại) để tạo ra con, sau đó các con được đột biến nhẹ để tiếp tục khám phá không gian.<br><span class="en">**Select, recombine, mutate**: fitter candidates (lower objective values) are more likely to be picked as parents; pairs are recombined (average numeric features, cross over categorical ones) to produce children, which are then slightly mutated to keep exploring the space.</span>
+4. **Chọn lọc cá thể sống sót**: từ tập cha mẹ + con gộp lại, giữ lại nửa tốt nhất bằng **sắp xếp không trội** (xếp hạng theo việc ứng viên nào không bị một ứng viên khác trội hơn — tức là bị đánh bại đồng thời ở mọi mục tiêu) và, khi đồng hạng, bằng **sắp xếp theo khoảng cách mật độ (crowding distance)** (ưu tiên các ứng viên đa dạng hơn) — đây là điều giữ cho đầu ra cuối cùng là một *dải* các nghiệm tốt thay vì co lại thành một nghiệm.<br><span class="en">**Survivor selection**: from parents + children combined, keep the best half using **nondominated sorting** (rank by which candidates aren't dominated — beaten on every objective at once — by another) and, among ties, **crowding-distance sorting** (prefer the more diverse candidates) — this is what keeps the final output a *spread* of good solutions rather than collapsing to one.</span>
+5. Lặp lại cho đến khi đạt tiêu chí dừng (ví dụ một số thế hệ cố định).<br><span class="en">Repeat until a stopping criterion (e.g. a fixed generation count).</span>
 
-The result is typically a **Pareto-optimal set** of mutually non-dominated counterfactuals, not one answer — a
-feature, not a bug, per the diversity criterion above.
+Kết quả thường là một **tập tối ưu Pareto** gồm các phản thực không trội lẫn nhau, chứ không phải một câu trả lời duy nhất — đây là một tính năng chứ không phải lỗi, theo tiêu chí đa dạng ở trên.<br><span class="en">The result is typically a **Pareto-optimal set** of mutually non-dominated counterfactuals, not one answer — a feature, not a bug, per the diversity criterion above.</span>
 
-### Worked example: German Credit dataset
+### Ví dụ minh hoạ: bộ dữ liệu German Credit - <span class="en">Worked example: German Credit dataset</span>
 
-An SVM (RBF kernel) predicts the probability that a 58-year-old female, unskilled, in free housing, with little
-savings, applying for a €6,143 loan over 48 months for a car, has good credit risk: **24.2%**. The target is
-pushing that above 50%. Dandl et al.'s ten best counterfactuals (all with $o_1=0$, i.e. already crossing 50%)
-consistently propose shortening the loan duration from 48 months down to as little as 23–28 months, several
-propose upgrading her job from "unskilled" to "skilled," and — notably — several propose changing her recorded
-sex from female to male (always paired with an age reduction of 1–30 years), which surfaces an apparent gender
-bias baked into the model. None of the ten counterfactuals dominates another: some change only 2 features with
-larger distance cost, others change 3–4 features but land closer to the training-data manifold — exactly the
-Rashomon-effect trade-off described below, made concrete.
+Một SVM (kernel RBF) dự đoán xác suất có rủi ro tín dụng tốt của một phụ nữ 58 tuổi, không có tay nghề, ở nhà miễn phí, ít tiền tiết kiệm, nộp đơn vay €6,143 trong 48 tháng để mua xe hơi: **24.2%**. Mục tiêu là đẩy con số đó lên trên 50%. Mười phản thực tốt nhất của Dandl et al. (tất cả đều có $o_1=0$, tức là đã vượt 50%) nhất quán đề xuất rút ngắn thời hạn vay từ 48 tháng xuống còn chỉ 23–28 tháng, một số đề xuất nâng công việc của bà từ "không có tay nghề" lên "có tay nghề", và — đáng chú ý — một số đề xuất đổi giới tính được ghi nhận của bà từ nữ sang nam (luôn đi kèm với việc giảm tuổi từ 1–30 năm), điều làm lộ ra một thiên lệch (bias) giới tính rõ ràng ăn sâu trong mô hình. Không phản thực nào trong mười phản thực trội hơn phản thực khác: một số chỉ thay đổi 2 đặc trưng với chi phí khoảng cách lớn hơn, số khác thay đổi 3–4 đặc trưng nhưng lại nằm gần đa tạp dữ liệu huấn luyện hơn — chính là sự đánh đổi của hiệu ứng Rashomon được mô tả dưới đây, được thể hiện cụ thể.<br><span class="en">An SVM (RBF kernel) predicts the probability that a 58-year-old female, unskilled, in free housing, with little savings, applying for a €6,143 loan over 48 months for a car, has good credit risk: **24.2%**. The target is pushing that above 50%. Dandl et al.'s ten best counterfactuals (all with $o_1=0$, i.e. already crossing 50%) consistently propose shortening the loan duration from 48 months down to as little as 23–28 months, several propose upgrading her job from "unskilled" to "skilled," and — notably — several propose changing her recorded sex from female to male (always paired with an age reduction of 1–30 years), which surfaces an apparent gender bias baked into the model. None of the ten counterfactuals dominates another: some change only 2 features with larger distance cost, others change 3–4 features but land closer to the training-data manifold — exactly the Rashomon-effect trade-off described below, made concrete.</span>
 
-## The Rashomon effect
+## Hiệu ứng Rashomon - <span class="en">The Rashomon effect</span>
 
-Because there are usually **many** valid counterfactuals for one instance — change income, *or* change
-credit-card count and age, *or* relocate cities — Molnar calls this the **Rashomon effect** (after the film
-where several witnesses tell equally plausible, contradictory stories about one event). This is workable
-(diverse counterfactuals let different people pick the change that's actionable *for them*) but complicates
-reporting: if an optimizer returns 23 valid counterfactuals for one instance, do you report all of them? Only
-the "best" by some criterion? The tension is genuine — the multiplicity is simultaneously the source of
-flexibility and the source of an unresolved reporting problem, and the book doesn't pretend there's a clean
-default answer.
+Vì thường có **nhiều** phản thực hợp lệ cho một quan sát — thay đổi thu nhập, *hoặc* thay đổi số thẻ tín dụng và tuổi, *hoặc* chuyển sang thành phố khác — Molnar gọi đây là **hiệu ứng Rashomon (Rashomon effect)** (theo tên bộ phim trong đó nhiều nhân chứng kể những câu chuyện hợp lý như nhau nhưng mâu thuẫn nhau về cùng một sự kiện). Điều này có thể xử lý được (các phản thực đa dạng cho phép những người khác nhau chọn thay đổi khả thi *với họ*) nhưng làm phức tạp việc báo cáo: nếu một bộ tối ưu trả về 23 phản thực hợp lệ cho một quan sát, bạn có báo cáo tất cả không? Hay chỉ cái "tốt nhất" theo một tiêu chí nào đó? Sự giằng co này là thật — tính đa nghiệm vừa là nguồn gốc của sự linh hoạt vừa là nguồn gốc của một vấn đề báo cáo chưa được giải quyết, và sách không giả vờ rằng có một câu trả lời mặc định gọn gàng.<br><span class="en">Because there are usually **many** valid counterfactuals for one instance — change income, *or* change credit-card count and age, *or* relocate cities — Molnar calls this the **Rashomon effect** (after the film where several witnesses tell equally plausible, contradictory stories about one event). This is workable (diverse counterfactuals let different people pick the change that's actionable *for them*) but complicates reporting: if an optimizer returns 23 valid counterfactuals for one instance, do you report all of them? Only the "best" by some criterion? The tension is genuine — the multiplicity is simultaneously the source of flexibility and the source of an unresolved reporting problem, and the book doesn't pretend there's a clean default answer.</span>
 
-## Strengths
+## Điểm mạnh - <span class="en">Strengths</span>
 
-- **No extrapolation danger**: a counterfactual is just a real query to $\hat{f}$, not a fitted approximation —
-  unlike [[lime]], there's no separate surrogate model whose validity radius is unclear; the interpretation is
-  "as clear as it gets," with no additional assumptions or hidden machinery.
-- **Two reporting options**: report the full counterfactual instance, or just the list of changed features —
-  whichever suits the audience.
-- **Model-access-light**: only needs the prediction function (even via a black-box web API), which suits
-  companies that want to explain decisions to auditors or users without disclosing model internals or training
-  data for trade-secret or data-protection reasons.
-- **Works for any input→output system**, ML or not — even a hand-written rule engine, since the method never
-  looks inside the box.
-- **Relatively easy to implement** — fundamentally a loss function (single- or multi-objective) handed to a
-  standard optimizer, modulo bookkeeping like keeping feature values in a valid range (e.g. positive apartment
-  sizes).
-- Directly serves **justification and recourse** — more actionable than an attribution score, and unlike
-  Shapley values, a counterfactual isn't "just an estimate of something": it's a concrete, newly-created
-  instance you can hand to the model and get a real prediction back for.
+- **Không có nguy cơ ngoại suy**: một phản thực chỉ là một truy vấn thật tới $\hat{f}$, không phải một xấp xỉ được khớp — khác với [[lime]], không có mô hình thay thế (surrogate) riêng nào mà bán kính hiệu lực không rõ ràng; cách diễn giải "rõ ràng hết mức có thể", không có giả định bổ sung hay cơ chế ẩn nào.<br><span class="en">**No extrapolation danger**: a counterfactual is just a real query to $\hat{f}$, not a fitted approximation — unlike [[lime]], there's no separate surrogate model whose validity radius is unclear; the interpretation is "as clear as it gets," with no additional assumptions or hidden machinery.</span>
+- **Hai lựa chọn báo cáo**: báo cáo toàn bộ quan sát phản thực, hoặc chỉ danh sách các đặc trưng bị thay đổi — tuỳ cái nào phù hợp với khán giả.<br><span class="en">**Two reporting options**: report the full counterfactual instance, or just the list of changed features — whichever suits the audience.</span>
+- **Cần rất ít quyền truy cập mô hình**: chỉ cần hàm dự đoán (thậm chí qua một web API hộp đen), điều này phù hợp với các công ty muốn giải thích quyết định cho kiểm toán viên hoặc người dùng mà không tiết lộ cấu trúc bên trong mô hình hay dữ liệu huấn luyện vì lý do bí mật kinh doanh hoặc bảo vệ dữ liệu.<br><span class="en">**Model-access-light**: only needs the prediction function (even via a black-box web API), which suits companies that want to explain decisions to auditors or users without disclosing model internals or training data for trade-secret or data-protection reasons.</span>
+- **Hoạt động với mọi hệ thống đầu vào→đầu ra**, dù có dùng học máy hay không — thậm chí cả một bộ máy luật viết tay, vì phương pháp này không bao giờ nhìn vào bên trong chiếc hộp.<br><span class="en">**Works for any input→output system**, ML or not — even a hand-written rule engine, since the method never looks inside the box.</span>
+- **Tương đối dễ cài đặt** — về cơ bản là một hàm mất mát (đơn hoặc đa mục tiêu) được giao cho một bộ tối ưu tiêu chuẩn, cộng thêm vài việc sổ sách như giữ giá trị đặc trưng trong miền hợp lệ (ví dụ diện tích căn hộ dương).<br><span class="en">**Relatively easy to implement** — fundamentally a loss function (single- or multi-objective) handed to a standard optimizer, modulo bookkeeping like keeping feature values in a valid range (e.g. positive apartment sizes).</span>
+- Phục vụ trực tiếp cho **việc biện minh và khả năng khắc phục (recourse)** — dễ hành động hơn một điểm số phân bổ, và khác với giá trị Shapley (Shapley value), một phản thực không "chỉ là ước lượng của một thứ gì đó": nó là một quan sát cụ thể, mới được tạo ra, mà bạn có thể đưa vào mô hình và nhận lại một dự đoán thật.<br><span class="en">Directly serves **justification and recourse** — more actionable than an attribution score, and unlike Shapley values, a counterfactual isn't "just an estimate of something": it's a concrete, newly-created instance you can hand to the model and get a real prediction back for.</span>
 
-## Limitations
+## Hạn chế - <span class="en">Limitations</span>
 
-- The Rashomon effect (multiplicity) above is a genuine reporting problem, not just a strength — most people
-  want one simple answer, and the real world doesn't always provide it.
-- Poor for **global** model understanding — each counterfactual is a fact about one instance and one flip, an
-  even more limited kind of insight than most other local methods provide (contrast [[shapley-values]]/[[shap]],
-  whose per-instance attributions aggregate cleanly into global importance/dependence plots).
+- Hiệu ứng Rashomon (tính đa nghiệm) ở trên là một vấn đề báo cáo thực sự, không chỉ là một điểm mạnh — hầu hết mọi người muốn một câu trả lời đơn giản, và thế giới thực không phải lúc nào cũng cung cấp điều đó.<br><span class="en">The Rashomon effect (multiplicity) above is a genuine reporting problem, not just a strength — most people want one simple answer, and the real world doesn't always provide it.</span>
+- Kém trong việc hiểu mô hình ở mức **toàn cục (global)** — mỗi phản thực là một sự thật về một quan sát và một lần đảo dự đoán, một loại hiểu biết còn hạn chế hơn so với hầu hết các phương pháp cục bộ khác (hãy so sánh với [[shapley-values]]/[[shap]], mà các phân bổ cho từng quan sát có thể tổng hợp gọn gàng thành biểu đồ tầm quan trọng/phụ thuộc toàn cục).<br><span class="en">Poor for **global** model understanding — each counterfactual is a fact about one instance and one flip, an even more limited kind of insight than most other local methods provide (contrast [[shapley-values]]/[[shap]], whose per-instance attributions aggregate cleanly into global importance/dependence plots).</span>
 
-## Software and alternatives
+## Phần mềm và các lựa chọn thay thế - <span class="en">Software and alternatives</span>
 
-Dandl et al.'s multi-objective method has a reference GitHub implementation; the Python package **Alibi**
-implements both a simple Wachter-style method and an extended prototype-guided version (Van Looveren & Klaise
-2021) for better interpretability and convergence. **MACE** (Karimi et al. 2020) reframes the criteria as
-logical formulae and solves them with satisfiability solvers. **DiCE** (Mothilal, Sharma & Tan 2020) generates
-diverse counterfactual sets via determinantal point processes, with both model-agnostic and gradient-based
-variants. The **Growing Spheres** algorithm (Laugel et al. 2017) — which doesn't use the word "counterfactual"
-but solves the same problem — samples points within a sphere around the instance and grows/shrinks the sphere
-until a sparse counterfactual is found.
+Phương pháp đa mục tiêu của Dandl et al. có một bản cài đặt tham chiếu trên GitHub; gói Python **Alibi** cài đặt cả một phương pháp đơn giản kiểu Wachter lẫn một phiên bản mở rộng được dẫn hướng bằng nguyên mẫu (prototype) (Van Looveren & Klaise 2021) để có khả năng diễn giải và độ hội tụ tốt hơn. **MACE** (Karimi et al. 2020) phát biểu lại các tiêu chí dưới dạng công thức logic và giải chúng bằng các bộ giải bài toán thoả mãn (satisfiability solver). **DiCE** (Mothilal, Sharma & Tan 2020) tạo ra các tập phản thực đa dạng thông qua các quá trình điểm định thức (determinantal point process), với cả biến thể độc lập với mô hình (model-agnostic) lẫn biến thể dựa trên gradient. Thuật toán **Growing Spheres** (Laugel et al. 2017) — vốn không dùng từ "phản thực" nhưng giải cùng một bài toán — lấy mẫu các điểm bên trong một hình cầu quanh quan sát và mở rộng/thu nhỏ hình cầu cho đến khi tìm được một phản thực thưa.<br><span class="en">Dandl et al.'s multi-objective method has a reference GitHub implementation; the Python package **Alibi** implements both a simple Wachter-style method and an extended prototype-guided version (Van Looveren & Klaise 2021) for better interpretability and convergence. **MACE** (Karimi et al. 2020) reframes the criteria as logical formulae and solves them with satisfiability solvers. **DiCE** (Mothilal, Sharma & Tan 2020) generates diverse counterfactual sets via determinantal point processes, with both model-agnostic and gradient-based variants. The **Growing Spheres** algorithm (Laugel et al. 2017) — which doesn't use the word "counterfactual" but solves the same problem — samples points within a sphere around the instance and grows/shrinks the sphere until a sparse counterfactual is found.</span>
 
-## Related
+## Liên quan - <span class="en">Related</span>
 
-- [[anchors]] — the mirror-image local explanation: a *sufficient condition to keep* the prediction the same,
-  vs. counterfactual's *minimal change to flip* it; the book explicitly calls anchors "the opposite of
-  counterfactuals"
-- [[interpretability]] — counterfactuals are the book's most literal implementation of the "explanations are
-  contrastive" principle from Ch. 2
-- [[shapley-values]] — another contrastive-vs-baseline method, but contrasting against a dataset average rather
-  than a single alternative instance; explicitly *not* the same as "the prediction if this feature were removed"
-- [[adversarial-examples]] — a structurally similar search (minimal input perturbation that flips a prediction),
-  but adversarial examples are a security failure to guard against, while counterfactuals are the same
-  mechanism repurposed as a deliberate, user-facing explanation
-- [[lime]] — contrasted above on the extrapolation/surrogate-validity point
-- [[fidelity]] — counterfactuals sidestep the fidelity question entirely by reporting real predictions, not an
-  approximation
-- [[recourse]], [[stakeholder]] — the practical goal (actionable change for a decision subject) and the audience
-  this method is most often built for
+- [[anchors]] — lời giải thích cục bộ ở dạng ảnh phản chiếu: một *điều kiện đủ để giữ nguyên* dự đoán, so với *thay đổi tối thiểu để đảo* dự đoán của phản thực; sách nói rõ anchors là "phương pháp đối lập với phản thực"<br><span class="en">[[anchors]] — the mirror-image local explanation: a *sufficient condition to keep* the prediction the same, vs. counterfactual's *minimal change to flip* it; the book explicitly calls anchors "the opposite of counterfactuals"</span>
+- [[interpretability]] — phản thực là cách hiện thực theo nghĩa đen nhất trong sách của nguyên tắc "lời giải thích mang tính đối chiếu" từ Ch. 2<br><span class="en">[[interpretability]] — counterfactuals are the book's most literal implementation of the "explanations are contrastive" principle from Ch. 2</span>
+- [[shapley-values]] — một phương pháp đối chiếu-với-mốc khác, nhưng đối chiếu với giá trị trung bình của bộ dữ liệu thay vì với một quan sát thay thế duy nhất; nói rõ là *không* giống với "dự đoán nếu đặc trưng này bị loại bỏ"<br><span class="en">[[shapley-values]] — another contrastive-vs-baseline method, but contrasting against a dataset average rather than a single alternative instance; explicitly *not* the same as "the prediction if this feature were removed"</span>
+- [[adversarial-examples]] — một phép tìm kiếm có cấu trúc tương tự (nhiễu đầu vào tối thiểu làm đảo một dự đoán), nhưng mẫu đối kháng là một lỗ hổng bảo mật cần phòng tránh, trong khi phản thực là cùng cơ chế đó được dùng lại như một lời giải thích có chủ đích, hướng tới người dùng<br><span class="en">[[adversarial-examples]] — a structurally similar search (minimal input perturbation that flips a prediction), but adversarial examples are a security failure to guard against, while counterfactuals are the same mechanism repurposed as a deliberate, user-facing explanation</span>
+- [[lime]] — đã được đối chiếu ở trên về vấn đề ngoại suy/hiệu lực của mô hình thay thế<br><span class="en">[[lime]] — contrasted above on the extrapolation/surrogate-validity point</span>
+- [[fidelity]] — phản thực né hoàn toàn câu hỏi về độ trung thực (fidelity) bằng cách báo cáo các dự đoán thật, không phải một xấp xỉ<br><span class="en">[[fidelity]] — counterfactuals sidestep the fidelity question entirely by reporting real predictions, not an approximation</span>
+- [[recourse]], [[stakeholder]] — mục tiêu thực tiễn (thay đổi có thể hành động được cho chủ thể của quyết định) và đối tượng mà phương pháp này thường được xây dựng cho<br><span class="en">[[recourse]], [[stakeholder]] — the practical goal (actionable change for a decision subject) and the audience this method is most often built for</span>

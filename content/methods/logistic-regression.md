@@ -1,82 +1,82 @@
 ---
-title: Logistic Regression
+title: "Hồi quy logistic (Logistic Regression)"
 category: methods
 subcategory: interpretable-model
 chapter: 7
 status: fleshed-out
 tags: [linear-model, classification, log-odds, sigmoid, glm, odds-ratio, complete-separation]
 updated: 2026-07-23
+lang: vi
 ---
 
+# Hồi quy logistic (Logistic Regression) - <span class="en">Logistic Regression</span>
 
-# Logistic Regression
+Nguồn: Ch. 7 của cuốn sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch07), [bản gốc](https://christophm.github.io/interpretable-ml-book/logistic.html))<br><span class="en">Source: Ch. 7 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch07), [original](https://christophm.github.io/interpretable-ml-book/logistic.html))</span>
 
-Source: Ch. 7 of the book ([raw](https://christophm.github.io/interpretable-ml-book/logistic.html), [original](https://christophm.github.io/interpretable-ml-book/logistic.html))
+## Tại sao không dùng luôn hồi quy tuyến tính cho bài toán phân loại? - <span class="en">Why not just use linear regression for classification?</span>
 
-## Why not just use linear regression for classification?
+Gán nhãn các lớp là 0/1 rồi khớp [[linear-regression]] thông thường về mặt kỹ thuật vẫn chạy được — hầu hết phần mềm sẽ vui vẻ đưa ra các trọng số (weight) — nhưng cách làm này hỏng theo nhiều cách cụ thể. Đường thẳng được khớp chỉ đơn thuần nội suy giữa các điểm được mã hoá 0/1 chứ không tạo ra thứ gì có thể đọc như một xác suất, và nó còn **ngoại suy (extrapolation)**: các dự đoán (prediction) có thể rơi xuống dưới 0 hoặc vượt trên 1, nên không có ngưỡng quyết định nào ổn định và có cơ sở (ví dụ về kích thước khối u của Molnar: chỉ cần thêm hai điểm dữ liệu vào một mô hình tuyến tính là có thể làm cả đường hồi quy dịch chuyển đủ nhiều để ngưỡng cắt 0.5 vốn đang ổn trở nên vô nghĩa). Nó cũng không tổng quát hoá được quá hai lớp — gán nhãn lớp thứ ba là "2" sẽ áp đặt một thứ tự số và cấu trúc khoảng cách tuỳ tiện lên các nhóm vốn có thể không có thứ tự tự nhiên, khiến trọng số dương của một đặc trưng (feature) đẩy dự đoán một cách giả tạo về phía lớp nào tình cờ được gán số lớn hơn.<br><span class="en">Labeling classes 0/1 and fitting plain [[linear-regression]] technically runs — most software will happily spit out weights — but it breaks in several concrete ways. The fitted line simply interpolates between the 0/1-coded points rather than producing anything you can read as a probability, and it also **extrapolates**: predictions can land below 0 or above 1, so there's no principled, stable decision threshold (Molnar's tumor-size example: adding just two extra data points to a linear fit can shift the whole regression line enough that a previously-fine 0.5 cutoff becomes meaningless). It also fails to generalize past two classes — labeling a third class "2" imposes an arbitrary numeric ordering and distance structure onto categories that may have no natural order, so a feature's positive weight would spuriously push predictions toward whichever class happened to get the higher number.</span>
 
-Labeling classes 0/1 and fitting plain [[linear-regression]] technically runs — most software will happily spit out weights — but it breaks in several concrete ways. The fitted line simply interpolates between the 0/1-coded points rather than producing anything you can read as a probability, and it also **extrapolates**: predictions can land below 0 or above 1, so there's no principled, stable decision threshold (Molnar's tumor-size example: adding just two extra data points to a linear fit can shift the whole regression line enough that a previously-fine 0.5 cutoff becomes meaningless). It also fails to generalize past two classes — labeling a third class "2" imposes an arbitrary numeric ordering and distance structure onto categories that may have no natural order, so a feature's positive weight would spuriously push predictions toward whichever class happened to get the higher number.
-
-Logistic regression fixes all of this by squeezing the linear equation through the **logistic (sigmoid) function**, $\text{logistic}(z) = \frac{1}{1+\exp(-z)}$, which maps any real input to (0, 1) (outputs exactly 0.5 at input 0):
+Hồi quy logistic khắc phục tất cả những điều này bằng cách đưa phương trình tuyến tính qua **hàm logistic (sigmoid)**, $\text{logistic}(z) = \frac{1}{1+\exp(-z)}$, hàm này ánh xạ mọi đầu vào thực vào khoảng (0, 1) (cho ra đúng 0.5 tại đầu vào 0):<br><span class="en">Logistic regression fixes all of this by squeezing the linear equation through the **logistic (sigmoid) function**, $\text{logistic}(z) = \frac{1}{1+\exp(-z)}$, which maps any real input to (0, 1) (outputs exactly 0.5 at input 0):</span>
 
 $$\mathbb{P}(Y=1) = \text{logistic}(\mathbf{x}^T\boldsymbol{\beta}) = \frac{1}{1+\exp(-(\beta_0+\beta_1x_1+\ldots+\beta_px_p))}$$
 
-Refit on the same tumor-size data, the logistic curve fits far better and stays robust even with added outlier points — the 0.5 threshold keeps working. This is the earliest and clearest example in the book of the **GLM** pattern generalized in [[glm-gam]]: keep the weighted sum ("linear predictor"), but pass it through a nonlinear **link function** (here, the logit) that maps it onto a model-appropriate range — probabilities in this case.
+Khi khớp lại trên cùng dữ liệu kích thước khối u, đường cong logistic khớp tốt hơn hẳn và vẫn bền vững ngay cả khi thêm các điểm ngoại lai — ngưỡng 0.5 vẫn tiếp tục hoạt động. Đây là ví dụ sớm nhất và rõ ràng nhất trong sách về khuôn mẫu **GLM** được tổng quát hoá trong [[glm-gam]]: giữ nguyên tổng có trọng số ("bộ dự báo tuyến tính"), nhưng đưa nó qua một **hàm liên kết (link function)** phi tuyến (ở đây là logit) để ánh xạ nó lên một miền giá trị phù hợp với mô hình — trong trường hợp này là xác suất.<br><span class="en">Refit on the same tumor-size data, the logistic curve fits far better and stays robust even with added outlier points — the 0.5 threshold keeps working. This is the earliest and clearest example in the book of the **GLM** pattern generalized in [[glm-gam]]: keep the weighted sum ("linear predictor"), but pass it through a nonlinear **link function** (here, the logit) that maps it onto a model-appropriate range — probabilities in this case.</span>
 
-## Interpretation: log-odds and odds ratios
+## Diễn giải: log odds và tỷ số odds - <span class="en">Interpretation: log-odds and odds ratios</span>
 
-Rearranging the equation so only the linear term is on the right shows logistic regression is really a *linear model for the log-odds*:
+Sắp xếp lại phương trình sao cho chỉ còn số hạng tuyến tính ở vế phải cho thấy hồi quy logistic thực chất là *một mô hình tuyến tính cho log odds*:<br><span class="en">Rearranging the equation so only the linear term is on the right shows logistic regression is really a *linear model for the log-odds*:</span>
 
 $$\ln\left(\frac{\mathbb{P}(Y=1)}{1-\mathbb{P}(Y=1)}\right) = \beta_0+\beta_1x_1+\ldots+\beta_px_p$$
 
-The term inside $\ln(\cdot)$ — probability of the event divided by probability of no event — is called the **odds**; wrapped in the logarithm, it's the **log-odds**. This is technically a clean linear model, just on a scale (log-odds) that's hard to reason about directly.
+Biểu thức bên trong $\ln(\cdot)$ — xác suất xảy ra sự kiện chia cho xác suất không xảy ra sự kiện — được gọi là **odds**; khi được bọc trong hàm logarit, nó là **log odds**. Về mặt kỹ thuật đây là một mô hình tuyến tính gọn gàng, chỉ có điều trên một thang đo (log odds) khó suy luận trực tiếp.<br><span class="en">The term inside $\ln(\cdot)$ — probability of the event divided by probability of no event — is called the **odds**; wrapped in the logarithm, it's the **log-odds**. This is technically a clean linear model, just on a scale (log-odds) that's hard to reason about directly.</span>
 
-Deriving the effect of a one-unit increase in $x_j$: exponentiate both sides to get $\text{odds} = \exp(\beta_0+\ldots+\beta_px_p)$, then take the ratio of odds after vs. before incrementing $x_j$ by 1. Because $\exp(a)/\exp(b)=\exp(a-b)$, every other term cancels and you're left with:
+Suy ra tác động của việc tăng $x_j$ thêm một đơn vị: lấy mũ cả hai vế để được $\text{odds} = \exp(\beta_0+\ldots+\beta_px_p)$, rồi lấy tỷ số giữa odds sau và trước khi tăng $x_j$ thêm 1. Vì $\exp(a)/\exp(b)=\exp(a-b)$, mọi số hạng khác đều triệt tiêu và bạn chỉ còn lại:<br><span class="en">Deriving the effect of a one-unit increase in $x_j$: exponentiate both sides to get $\text{odds} = \exp(\beta_0+\ldots+\beta_px_p)$, then take the ratio of odds after vs. before incrementing $x_j$ by 1. Because $\exp(a)/\exp(b)=\exp(a-b)$, every other term cancels and you're left with:</span>
 
 $$\frac{\text{odds}_{x_j+1}}{\text{odds}_{x_j}} = \exp(\beta_j)$$
 
-So a one-unit increase in $x_j$ multiplies the **odds** by $\exp(\beta_j)$ — it does **not** shift the probability by a constant amount, since probability is a nonlinear (sigmoid) function of the linear predictor. This multiplicative-vs-additive distinction is the single biggest interpretive difference from plain [[linear-regression]]: an odds ratio of 2 always means "twice as likely" regardless of the starting point, whereas the corresponding *probability* shift varies depending on the baseline probability you start from. Concretely, a log-odds weight of 0.7 multiplies the odds by $\exp(0.7)\approx 2$ — if the odds were 2 (i.e. $Y=1$ twice as likely as $Y=0$), they become roughly 4. In practice almost everyone reports the **odds ratio** $\exp(\beta_j)$ rather than the raw log-odds weight, since reasoning about actual odds requires fixing every other feature's value (only meaningful for a specific instance), and reasoning in $\ln$-space is unintuitive.
+Vậy việc tăng $x_j$ thêm một đơn vị sẽ nhân **odds** với $\exp(\beta_j)$ — nó **không** dịch chuyển xác suất một lượng cố định, vì xác suất là một hàm phi tuyến (sigmoid) của bộ dự báo tuyến tính. Sự phân biệt giữa tính nhân và tính cộng này là khác biệt lớn nhất về mặt diễn giải so với [[linear-regression]] thông thường: tỷ số odds (odds ratio) bằng 2 luôn có nghĩa là "odds gấp đôi" bất kể điểm xuất phát, trong khi mức dịch chuyển *xác suất* tương ứng thay đổi tuỳ theo xác suất nền ban đầu. Cụ thể, trọng số log odds bằng 0.7 nhân odds với $\exp(0.7)\approx 2$ — nếu odds ban đầu là 2 (tức $Y=1$ có khả năng cao gấp đôi $Y=0$), chúng trở thành xấp xỉ 4. Trong thực tế, hầu như ai cũng báo cáo **tỷ số odds** $\exp(\beta_j)$ thay vì trọng số log odds thô, vì suy luận về odds thực tế đòi hỏi cố định giá trị của mọi đặc trưng khác (chỉ có ý nghĩa với một quan sát (instance) cụ thể), còn suy luận trong không gian $\ln$ thì phản trực giác.<br><span class="en">So a one-unit increase in $x_j$ multiplies the **odds** by $\exp(\beta_j)$ — it does **not** shift the probability by a constant amount, since probability is a nonlinear (sigmoid) function of the linear predictor. This multiplicative-vs-additive distinction is the single biggest interpretive difference from plain [[linear-regression]]: an odds ratio of 2 always means "twice as likely" regardless of the starting point, whereas the corresponding *probability* shift varies depending on the baseline probability you start from. Concretely, a log-odds weight of 0.7 multiplies the odds by $\exp(0.7)\approx 2$ — if the odds were 2 (i.e. $Y=1$ twice as likely as $Y=0$), they become roughly 4. In practice almost everyone reports the **odds ratio** $\exp(\beta_j)$ rather than the raw log-odds weight, since reasoning about actual odds requires fixing every other feature's value (only meaningful for a specific instance), and reasoning in $\ln$-space is unintuitive.</span>
 
-Feature-type interpretation otherwise mirrors [[linear-regression]] — numerical, binary, multi-level categorical, intercept — just always phrased multiplicatively:
+Ngoài ra, cách diễn giải theo loại đặc trưng phản chiếu [[linear-regression]] — đặc trưng số, nhị phân, phân loại nhiều mức, hệ số chặn (intercept) — chỉ có điều luôn được phát biểu theo kiểu nhân:<br><span class="en">Feature-type interpretation otherwise mirrors [[linear-regression]] — numerical, binary, multi-level categorical, intercept — just always phrased multiplicatively:</span>
 
-- **Numerical feature**: a one-unit increase in $x_j$ multiplies the odds by $\exp(\beta_j)$.
-- **Binary feature**: switching from the reference category to the other multiplies the odds by $\exp(\beta_j)$.
-- **Categorical (L levels)**: one-hot to L-1 columns exactly as in linear regression; each category's interpretation reduces to the binary case above, versus the reference (L-th) category.
-- **Intercept $\beta_0$**: with all numerics at 0 and categoricals at their reference level, the estimated odds are $\exp(\beta_0)$ — again usually not a meaningful instance to interpret, unless features are standardized.
+- **Đặc trưng số**: tăng $x_j$ thêm một đơn vị sẽ nhân odds với $\exp(\beta_j)$.<br><span class="en">**Numerical feature**: a one-unit increase in $x_j$ multiplies the odds by $\exp(\beta_j)$.</span>
+- **Đặc trưng nhị phân**: chuyển từ nhóm tham chiếu sang nhóm còn lại sẽ nhân odds với $\exp(\beta_j)$.<br><span class="en">**Binary feature**: switching from the reference category to the other multiplies the odds by $\exp(\beta_j)$.</span>
+- **Đặc trưng phân loại (L mức)**: mã hoá one-hot thành L-1 cột y hệt như trong hồi quy tuyến tính; cách diễn giải của mỗi nhóm quy về trường hợp nhị phân ở trên, so với nhóm tham chiếu (nhóm thứ L).<br><span class="en">**Categorical (L levels)**: one-hot to L-1 columns exactly as in linear regression; each category's interpretation reduces to the binary case above, versus the reference (L-th) category.</span>
+- **Hệ số chặn $\beta_0$**: khi mọi đặc trưng số bằng 0 và các đặc trưng phân loại ở mức tham chiếu, odds ước lượng là $\exp(\beta_0)$ — một lần nữa, đây thường không phải một quan sát có ý nghĩa để diễn giải, trừ khi các đặc trưng đã được chuẩn hoá.<br><span class="en">**Intercept $\beta_0$**: with all numerics at 0 and categoricals at their reference level, the estimated odds are $\exp(\beta_0)$ — again usually not a meaningful instance to interpret, unless features are standardized.</span>
 
-### Worked example: penguin sex classification
+### Ví dụ minh hoạ: phân loại giới tính chim cánh cụt - <span class="en">Worked example: penguin sex classification</span>
 
-Molnar predicts whether a Chinstrap penguin is female from body measurements, including `chonkiness` (a discretized body-mass feature: `Smol_Penguin`, `Regular_Penguin`, `Absolute_Unit`):
+Molnar dự đoán một con chim cánh cụt Chinstrap có phải là con cái hay không từ các số đo cơ thể, bao gồm `chonkiness` (một đặc trưng khối lượng cơ thể đã được rời rạc hoá: `Smol_Penguin`, `Regular_Penguin`, `Absolute_Unit`):<br><span class="en">Molnar predicts whether a Chinstrap penguin is female from body measurements, including `chonkiness` (a discretized body-mass feature: `Smol_Penguin`, `Regular_Penguin`, `Absolute_Unit`):</span>
 
-| Feature | Weight | Odds ratio |
+| Đặc trưng<br><span class="en">Feature</span> | Trọng số<br><span class="en">Weight</span> | Tỷ số odds<br><span class="en">Odds ratio</span> |
 |---|---|---|
-| (Intercept) | 95.86 | ~4.3×10⁴¹ |
-| bill_depth_mm | -2.06 | 0.13 |
-| bill_length_mm | -0.53 | 0.59 |
-| flipper_length_mm | -0.16 | 0.85 |
-| chonkinessRegular_Penguin | 0.65 | 1.92 |
-| chonkinessAbsolute_Unit | -0.84 | 0.43 |
+| (Hệ số chặn)<br><span class="en">(Intercept)</span> | 95.86 | ~4.3×10⁴¹ |
+| bill_depth_mm<br><span class="en">bill_depth_mm</span> | -2.06 | 0.13 |
+| bill_length_mm<br><span class="en">bill_length_mm</span> | -0.53 | 0.59 |
+| flipper_length_mm<br><span class="en">flipper_length_mm</span> | -0.16 | 0.85 |
+| chonkinessRegular_Penguin<br><span class="en">chonkinessRegular_Penguin</span> | 0.65 | 1.92 |
+| chonkinessAbsolute_Unit<br><span class="en">chonkinessAbsolute_Unit</span> | -0.84 | 0.43 |
 
-Numerical feature reading: each 1mm increase in bill length multiplies the odds of being female (vs. male) by 0.59, all else fixed. Categorical reading: a "Regular" penguin has 1.92× the odds of being female versus a "Smol" (reference) penguin; an "Absolute Unit" penguin has 0.43× the odds versus a "Smol" penguin — again, all else fixed. The intercept's absurdly large odds ratio is a direct symptom of an unrealistic reference instance: a penguin with bill length, bill depth, and flipper length all at literally zero. Standardizing the features would make the intercept meaningful; otherwise it's safe to ignore.
+Cách đọc đặc trưng số: mỗi 1mm tăng thêm ở chiều dài mỏ nhân odds là con cái (so với con đực) với 0.59, khi mọi yếu tố khác cố định. Cách đọc đặc trưng phân loại: một con chim cánh cụt "Regular" có odds là con cái gấp 1.92 lần so với một con "Smol" (nhóm tham chiếu); một con "Absolute Unit" có odds bằng 0.43 lần so với một con "Smol" — một lần nữa, khi mọi yếu tố khác cố định. Tỷ số odds lớn đến phi lý của hệ số chặn là triệu chứng trực tiếp của một quan sát tham chiếu phi thực tế: một con chim cánh cụt có chiều dài mỏ, độ dày mỏ và chiều dài vây đều đúng bằng không. Chuẩn hoá các đặc trưng sẽ khiến hệ số chặn có ý nghĩa; nếu không thì có thể yên tâm bỏ qua nó.<br><span class="en">Numerical feature reading: each 1mm increase in bill length multiplies the odds of being female (vs. male) by 0.59, all else fixed. Categorical reading: a "Regular" penguin has 1.92× the odds of being female versus a "Smol" (reference) penguin; an "Absolute Unit" penguin has 0.43× the odds versus a "Smol" penguin — again, all else fixed. The intercept's absurdly large odds ratio is a direct symptom of an unrealistic reference instance: a penguin with bill length, bill depth, and flipper length all at literally zero. Standardizing the features would make the intercept meaningful; otherwise it's safe to ignore.</span>
 
-## Strengths
+## Điểm mạnh - <span class="en">Strengths</span>
 
-- Outputs **calibratable probabilities**, not just hard labels — a real advantage over classifiers that only emit a class, since knowing an instance is 99% likely vs. 51% likely matters. (Worth explicitly checking whether the probabilities are actually calibrated — does 60% really mean 60%.)
-- Extends to **multi-class** classification.
-- Inherits [[linear-regression]]'s estimation simplicity, wide software support, and decades of collective practitioner experience.
+- Cho ra **xác suất có thể hiệu chỉnh**, chứ không chỉ nhãn cứng — một lợi thế thực sự so với các bộ phân loại chỉ đưa ra một lớp, vì biết một quan sát có khả năng 99% hay 51% là điều quan trọng. (Nên kiểm tra rõ ràng xem các xác suất có thực sự được hiệu chỉnh hay không — liệu 60% có thực sự mang nghĩa 60%.)<br><span class="en">Outputs **calibratable probabilities**, not just hard labels — a real advantage over classifiers that only emit a class, since knowing an instance is 99% likely vs. 51% likely matters. (Worth explicitly checking whether the probabilities are actually calibrated — does 60% really mean 60%.)</span>
+- Mở rộng được cho bài toán phân loại **nhiều lớp**.<br><span class="en">Extends to **multi-class** classification.</span>
+- Thừa hưởng từ [[linear-regression]] sự đơn giản trong ước lượng, sự hỗ trợ rộng rãi của phần mềm và hàng thập kỷ kinh nghiệm tích luỹ của người làm thực tế.<br><span class="en">Inherits [[linear-regression]]'s estimation simplicity, wide software support, and decades of collective practitioner experience.</span>
 
-## Weaknesses
+## Điểm yếu - <span class="en">Weaknesses</span>
 
-- Same expressiveness ceiling as [[linear-regression]]: **interactions must be added manually**, and other model families frequently win on predictive performance.
-- The **multiplicative** weight interpretation is less intuitive than linear regression's additive one — reasoning in odds, let alone log-odds, doesn't come naturally.
-- **Complete separation**: if some feature (or combination) perfectly separates the two classes, the corresponding weight never converges — the optimal weight is literally infinite, so training fails. Ironically this happens exactly when a feature is *maximally* useful; it's a purely technical failure mode with no analogue in plain linear regression, and no different than saying "if a rule perfectly classifies your data, you don't need machine learning." Resolved by weight penalization (e.g. an L2/L1 penalty) or by introducing a Bayesian prior over the weights.
+- Cùng giới hạn về khả năng biểu diễn như [[linear-regression]]: **các tương tác (interaction) phải được thêm thủ công**, và các họ mô hình khác thường thắng thế về hiệu năng dự đoán.<br><span class="en">Same expressiveness ceiling as [[linear-regression]]: **interactions must be added manually**, and other model families frequently win on predictive performance.</span>
+- Cách diễn giải trọng số theo kiểu **nhân** kém trực quan hơn cách diễn giải theo kiểu cộng của hồi quy tuyến tính — suy luận theo odds, chưa nói đến log odds, vốn không tự nhiên.<br><span class="en">The **multiplicative** weight interpretation is less intuitive than linear regression's additive one — reasoning in odds, let alone log-odds, doesn't come naturally.</span>
+- **Tách biệt hoàn toàn (complete separation)**: nếu một đặc trưng nào đó (hoặc một tổ hợp đặc trưng) tách hoàn hảo hai lớp, trọng số tương ứng sẽ không bao giờ hội tụ — trọng số tối ưu đúng nghĩa là vô cùng, nên việc huấn luyện thất bại. Trớ trêu thay, điều này xảy ra đúng khi một đặc trưng hữu ích *tối đa*; đây là một kiểu thất bại thuần tuý kỹ thuật không có tương tự trong hồi quy tuyến tính thông thường, và chẳng khác gì nói rằng "nếu một luật phân loại hoàn hảo dữ liệu của bạn, bạn không cần học máy." Được giải quyết bằng cách phạt trọng số (ví dụ hạng phạt L2/L1) hoặc đưa vào một phân phối tiên nghiệm Bayes cho các trọng số.<br><span class="en">**Complete separation**: if some feature (or combination) perfectly separates the two classes, the corresponding weight never converges — the optimal weight is literally infinite, so training fails. Ironically this happens exactly when a feature is *maximally* useful; it's a purely technical failure mode with no analogue in plain linear regression, and no different than saying "if a rule perfectly classifies your data, you don't need machine learning." Resolved by weight penalization (e.g. an L2/L1 penalty) or by introducing a Bayesian prior over the weights.</span>
 
-To interpret the model on the *probability* scale directly (rather than odds), or when the linear log-odds form is too restrictive, fall back to model-agnostic tools like [[partial-dependence-plot]].
+Để diễn giải mô hình trực tiếp trên thang *xác suất* (thay vì odds), hoặc khi dạng log odds tuyến tính quá hạn chế, hãy quay về các công cụ độc lập với mô hình (model-agnostic) như [[partial-dependence-plot]].<br><span class="en">To interpret the model on the *probability* scale directly (rather than odds), or when the linear log-odds form is too restrictive, fall back to model-agnostic tools like [[partial-dependence-plot]].</span>
 
-## Related
+## Liên quan - <span class="en">Related</span>
 
-- [[linear-regression]] — the base model this extends via the logistic link function
-- [[glm-gam]] — logistic regression is one specific GLM (Bernoulli distribution + logit link); Ch. 8 generalizes the pattern
-- [[partial-dependence-plot]] — recommended when you want probability-scale (not odds-scale) effect curves
-- [[methods-overview]] — by-design interpretability taxonomy this model belongs to
-- [[rulefit]] — reuses this same linear/logistic backbone for classification tasks, adding mined decision rules
+- [[linear-regression]] — mô hình cơ sở mà mô hình này mở rộng thông qua hàm liên kết logistic<br><span class="en">[[linear-regression]] — the base model this extends via the logistic link function</span>
+- [[glm-gam]] — hồi quy logistic là một GLM cụ thể (phân phối Bernoulli + liên kết logit); Ch. 8 tổng quát hoá khuôn mẫu này<br><span class="en">[[glm-gam]] — logistic regression is one specific GLM (Bernoulli distribution + logit link); Ch. 8 generalizes the pattern</span>
+- [[partial-dependence-plot]] — được khuyên dùng khi bạn muốn có các đường cong tác động trên thang xác suất (không phải thang odds)<br><span class="en">[[partial-dependence-plot]] — recommended when you want probability-scale (not odds-scale) effect curves</span>
+- [[methods-overview]] — hệ phân loại về khả năng diễn giải ngay từ thiết kế (interpretable by design) mà mô hình này thuộc về<br><span class="en">[[methods-overview]] — by-design interpretability taxonomy this model belongs to</span>
+- [[rulefit]] — tái sử dụng chính bộ khung tuyến tính/logistic này cho các bài toán phân loại, bổ sung thêm các luật quyết định được khai thác<br><span class="en">[[rulefit]] — reuses this same linear/logistic backbone for classification tasks, adding mined decision rules</span>

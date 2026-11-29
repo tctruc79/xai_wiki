@@ -1,182 +1,81 @@
 ---
-title: Learned Features
+title: "Đặc trưng đã học (Learned Features)"
 category: methods
 subcategory: neural-network
 chapter: 27
 status: fleshed-out
 tags: [feature-visualization, activation-maximization, network-dissection, cnn, interpretability-illusion, disentanglement]
 updated: 2026-07-23
+lang: vi
 ---
 
+# Đặc trưng đã học (Learned Features) - <span class="en">Learned Features</span>
 
-# Learned Features
+Nguồn: Chương 27 của sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch27), [bản gốc](https://christophm.github.io/interpretable-ml-book/cnn-features.html))<br><span class="en">Source: Ch. 27 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch27), [original](https://christophm.github.io/interpretable-ml-book/cnn-features.html))</span>
 
-Source: Ch. 27 of the book ([raw](https://christophm.github.io/interpretable-ml-book/cnn-features.html), [original](https://christophm.github.io/interpretable-ml-book/cnn-features.html))
+## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 
-## Core idea
+Mạng tích chập thường được ca ngợi vì loại bỏ nhu cầu tự thiết kế đặc trưng (feature) bằng tay — đưa vào các điểm ảnh thô và mạng tự học hệ thống phân cấp biểu diễn của riêng nó trong các lớp (layer) ẩn. Đó chính là điều khiến chúng mờ đục: những "đặc trưng" mà thời kỳ SVM-cộng-cạnh-thủ-công từng gọi tên một cách tường minh nay bị chôn vùi trong hàng triệu trọng số (weight). Hai kỹ thuật cố gắng làm cho các đặc trưng bên trong đó đọc được trở lại. **Trực quan hoá đặc trưng (Feature Visualization)** cho thấy một đơn vị (unit) tìm kiếm điều gì bằng cách tổng hợp một hình ảnh làm cực đại kích hoạt (activation) của nó. **Mổ xẻ mạng (Network Dissection)** tiến xa hơn và đo, bằng một con số cụ thể, xem phản ứng của đơn vị đó có khớp với một khái niệm (concept) mà con người nhận ra được hay không. Cùng nhau, chúng là bậc đầu tiên, chi tiết nhất của một chiếc thang ba bậc mà cuốn sách này leo lên: [[learned-features]] (*đơn vị này* phát hiện điều gì, nói chung) → [[saliency-maps]] (những *điểm ảnh nào trong một hình ảnh này* quan trọng cho *một dự đoán (prediction) này*) → [[detecting-concepts]] (liệu toàn bộ mạng có dựa vào một khái niệm do con người đặt tên về mặt thống kê, nói chung, trên cả một lớp hay không). Chương này là chương duy nhất trong ba chương mở cơ chế bên trong của mạng ra thay vì chỉ quan sát hành vi đầu vào-đầu ra của nó.<br><span class="en">Convolutional networks are usually praised for removing the need for hand-engineered features — feed in raw pixels and the network learns its own hierarchy of representations in its hidden layers. That is exactly what makes them opaque: the "features" the SVM-plus-hand-crafted-edges era used to name explicitly are now buried inside millions of weights. Two techniques try to make those internal features legible again. **Feature Visualization** shows what a unit looks for by synthesizing an image that maximizes its activation. **Network Dissection** goes further and measures, with an actual number, whether that unit's response lines up with a concept a human would recognize. Together they are the first, most granular rung of a three-step ladder this book climbs: [[learned-features]] (what does *this unit* detect, in general) → [[saliency-maps]] (which *pixels of this one image* mattered for *this one prediction*) → [[detecting-concepts]] (does the whole network statistically rely on a human-named concept, in general, across a class). This chapter is the only one of the three that opens up the network's internals rather than only watching its input-output behavior.</span>
 
-Convolutional networks are usually praised for removing the need for hand-engineered features — feed in raw
-pixels and the network learns its own hierarchy of representations in its hidden layers. That is exactly what
-makes them opaque: the "features" the SVM-plus-hand-crafted-edges era used to name explicitly are now buried
-inside millions of weights. Two techniques try to make those internal features legible again. **Feature
-Visualization** shows what a unit looks for by synthesizing an image that maximizes its activation.
-**Network Dissection** goes further and measures, with an actual number, whether that unit's response lines up
-with a concept a human would recognize. Together they are the first, most granular rung of a three-step ladder
-this book climbs: [[learned-features]] (what does *this unit* detect, in general) → [[saliency-maps]] (which
-*pixels of this one image* mattered for *this one prediction*) → [[detecting-concepts]] (does the whole network
-statistically rely on a human-named concept, in general, across a class). This chapter is the only one of the
-three that opens up the network's internals rather than only watching its input-output behavior.
+## Trực quan hoá đặc trưng - <span class="en">Feature visualization</span>
 
-## Feature visualization
+Bốn giai đoạn tích chập của một bộ phân loại ảnh điển hình học các đặc trưng có độ trừu tượng tăng dần: các lớp sớm nhất bắt được cạnh và kết cấu đơn giản; các lớp giữa kết hợp chúng thành các kết cấu phức tạp hơn và các hoa văn nhận ra được; các lớp tích chập cuối cùng lắp ghép các bộ phận và vật thể hoàn chỉnh; và các lớp kết nối đầy đủ ở tận cùng chỉ tổ hợp lại các kích hoạt bậc cao đó thành điểm số lớp. Trực quan hoá đặc trưng đặt câu hỏi, với một "đơn vị" cụ thể, đầu vào nào sẽ làm nó kích hoạt mạnh nhất. Một đơn vị có thể là một nơ-ron (neuron) đơn lẻ, cả một kênh (channel) (bản đồ đặc trưng — cộng kích hoạt trên mọi vị trí không gian), toàn bộ một lớp (ví dụ được dùng trong DeepDream của Google, phương pháp liên tục gập các đặc trưng được trực quan hoá của một lớp trở lại vào hình ảnh để tạo ra những biến dạng như trong mơ), hoặc thậm chí logit trước softmax của một lớp (được khuyến nghị hơn xác suất sau softmax, vì softmax có thể được cực đại hoá chỉ bằng cách kìm hãm các lớp khác thay vì thực sự kích thích lớp mục tiêu).<br><span class="en">The four convolutional stages of a typical image classifier learn features of increasing abstraction: the earliest layers pick up edges and simple textures; middle layers combine these into more complex textures and recognizable patterns; the last convolutional layers assemble parts and whole objects; and the fully-connected layers at the very end just recombine those high-level activations into class scores. Feature visualization asks, for one specific "unit," what input would make it fire hardest. A unit can be a single neuron, a whole channel (feature map — summing activation over every spatial position), an entire layer (used e.g. by Google's DeepDream, which repeatedly folds a layer's visualized features back into an image to produce dream-like distortions), or even the pre-softmax logit for a class (recommended over the post-softmax probability, since the softmax can be maximized just by suppressing other classes rather than genuinely exciting the target one).</span>
 
-The four convolutional stages of a typical image classifier learn features of increasing abstraction: the
-earliest layers pick up edges and simple textures; middle layers combine these into more complex textures and
-recognizable patterns; the last convolutional layers assemble parts and whole objects; and the fully-connected
-layers at the very end just recombine those high-level activations into class scores. Feature visualization asks,
-for one specific "unit," what input would make it fire hardest. A unit can be a single neuron, a whole channel
-(feature map — summing activation over every spatial position), an entire layer (used e.g. by Google's DeepDream,
-which repeatedly folds a layer's visualized features back into an image to produce dream-like distortions), or
-even the pre-softmax logit for a class (recommended over the post-softmax probability, since the softmax can be
-maximized just by suppressing other classes rather than genuinely exciting the target one).
-
-**The optimization loop.** With the trained weights held fixed, feature visualization treats the *input image*
-itself as the free variable:
+**Vòng lặp tối ưu hoá.** Với các trọng số đã huấn luyện được giữ cố định, trực quan hoá đặc trưng coi chính *hình ảnh đầu vào* là biến tự do:<br><span class="en">**The optimization loop.** With the trained weights held fixed, feature visualization treats the *input image* itself as the free variable:</span>
 
 $$\mathbf{x}^* = \arg\max_{\mathbf{x}} h_{n,u,v,z}(\mathbf{x})$$
 
-for a single neuron at layer $n$, spatial position $(u,v)$, channel $z$; for the whole channel you instead
-maximize $\sum_{u,v} h_{n,u,v,z}(\mathbf{x})$, weighting every spatial position in that channel equally. You can
-also maximize *random directions* in activation space (linear combinations of neurons, including negative
-weights) to see how neurons in a channel interact, or minimize instead of maximize — which is not just an
-activation of zero but a genuinely different, sometimes unrelated, picture: one Inception V1 neuron is maximally
-activated by wheels but its negative direction resembles something with eyes.
+cho một nơ-ron đơn lẻ ở lớp $n$, vị trí không gian $(u,v)$, kênh $z$; với cả kênh thì thay vào đó bạn cực đại hoá $\sum_{u,v} h_{n,u,v,z}(\mathbf{x})$, gán trọng số như nhau cho mọi vị trí không gian trong kênh đó. Bạn cũng có thể cực đại hoá theo *các hướng ngẫu nhiên* trong không gian kích hoạt (các tổ hợp tuyến tính của nơ-ron, kể cả trọng số âm) để xem các nơ-ron trong một kênh tương tác (interaction) với nhau thế nào, hoặc cực tiểu hoá thay vì cực đại hoá — điều này không chỉ là kích hoạt bằng không mà là một bức tranh thực sự khác, đôi khi không liên quan: một nơ-ron của Inception V1 được kích hoạt cực đại bởi bánh xe nhưng hướng âm của nó lại giống một thứ gì đó có mắt.<br><span class="en">for a single neuron at layer $n$, spatial position $(u,v)$, channel $z$; for the whole channel you instead maximize $\sum_{u,v} h_{n,u,v,z}(\mathbf{x})$, weighting every spatial position in that channel equally. You can also maximize *random directions* in activation space (linear combinations of neurons, including negative weights) to see how neurons in a channel interact, or minimize instead of maximize — which is not just an activation of zero but a genuinely different, sometimes unrelated, picture: one Inception V1 neuron is maximally activated by wheels but its negative direction resembles something with eyes.</span>
 
-Two ways to find $\mathbf{x}^*$ are possible. The lazy option is to just search training images for whichever
-ones happen to activate the unit most — cheap, but useless for isolating cause: if the top-activating images all
-show a dog next to a tennis ball, you can't tell whether the unit is a "dog detector," a "tennis ball detector,"
-or both. The real approach is to *generate* a new image from scratch via gradient ascent, usually starting from
-random noise. Raw optimization from noise tends to produce adversarial-looking static rather than anything a
-person would recognize, so practitioners add regularizers: jitter, rotation, and scaling of the image between
-optimization steps; frequency penalties that discourage high-frequency noise between neighboring pixels; or a
-learned image prior from a GAN or denoising autoencoder that constrains the search to "natural-looking" images.
-With enough of this scaffolding, lower layers converge to edges and colors, higher layers to parts, faces, and
-whole objects — visually confirming the hierarchy claimed above.
+Có hai cách để tìm $\mathbf{x}^*$. Lựa chọn lười là chỉ tìm trong các ảnh huấn luyện xem ảnh nào tình cờ kích hoạt đơn vị mạnh nhất — rẻ, nhưng vô dụng để cô lập nguyên nhân: nếu các ảnh kích hoạt mạnh nhất đều cho thấy một con chó bên cạnh một quả bóng tennis, bạn không thể biết đơn vị đó là "bộ phát hiện chó", "bộ phát hiện bóng tennis", hay cả hai. Cách tiếp cận thực sự là *tạo ra* một hình ảnh mới từ đầu bằng phương pháp leo gradient, thường bắt đầu từ nhiễu ngẫu nhiên. Tối ưu hoá thô từ nhiễu có xu hướng tạo ra những hạt nhiễu trông như đối kháng thay vì thứ gì đó con người nhận ra được, nên người làm thực tế thêm các bộ chính quy hoá: rung lắc (jitter), xoay và co giãn ảnh giữa các bước tối ưu hoá; các hình phạt tần số ngăn nhiễu tần số cao giữa các điểm ảnh lân cận; hoặc một tiên nghiệm ảnh đã học từ một GAN hay bộ tự mã hoá khử nhiễu (denoising autoencoder) để giới hạn việc tìm kiếm trong các ảnh "trông tự nhiên". Với đủ những giàn giáo như vậy, các lớp thấp hội tụ về cạnh và màu sắc, các lớp cao hơn về bộ phận, khuôn mặt và vật thể hoàn chỉnh — xác nhận bằng hình ảnh hệ thống phân cấp đã nêu ở trên.<br><span class="en">Two ways to find $\mathbf{x}^*$ are possible. The lazy option is to just search training images for whichever ones happen to activate the unit most — cheap, but useless for isolating cause: if the top-activating images all show a dog next to a tennis ball, you can't tell whether the unit is a "dog detector," a "tennis ball detector," or both. The real approach is to *generate* a new image from scratch via gradient ascent, usually starting from random noise. Raw optimization from noise tends to produce adversarial-looking static rather than anything a person would recognize, so practitioners add regularizers: jitter, rotation, and scaling of the image between optimization steps; frequency penalties that discourage high-frequency noise between neighboring pixels; or a learned image prior from a GAN or denoising autoencoder that constrains the search to "natural-looking" images. With enough of this scaffolding, lower layers converge to edges and colors, higher layers to parts, faces, and whole objects — visually confirming the hierarchy claimed above.</span>
 
-**Beyond images.** Nothing about the activation-maximization *math* is CNN-specific — you could optimize a
-tabular input to maximize a fully-connected network's neuron, but the result (some combination of "number of
-prior credits," "number of mobile contracts," etc.) is much harder to eyeball than an image. Recurrent networks
-on text fare better: Karpathy et al. (2015) found individual neurons in a character-level language model that
-track syntactic state directly — one lit up when an opening parenthesis appeared and switched off at its
-matching close, others fired at line-ends or inside URLs — though these were discovered by *inspecting*
-activations on real training text, not by optimization.
+**Vượt ra ngoài hình ảnh.** Không có gì trong *phần toán học* cực đại hoá kích hoạt là đặc thù cho CNN — bạn có thể tối ưu hoá một đầu vào dạng bảng để cực đại hoá một nơ-ron của mạng kết nối đầy đủ, nhưng kết quả (một tổ hợp nào đó của "số khoản tín dụng trước đó", "số hợp đồng di động", v.v.) khó nhìn ra hơn nhiều so với một hình ảnh. Mạng hồi quy (recurrent network) trên văn bản thì khá hơn: Karpathy et al. (2015) đã tìm thấy những nơ-ron riêng lẻ trong một mô hình ngôn ngữ mức ký tự theo dõi trực tiếp trạng thái cú pháp — một nơ-ron sáng lên khi một dấu ngoặc mở xuất hiện và tắt đi khi gặp dấu ngoặc đóng tương ứng, những nơ-ron khác kích hoạt ở cuối dòng hoặc bên trong URL — dù những nơ-ron này được phát hiện bằng cách *xem xét* kích hoạt trên văn bản huấn luyện thật, chứ không phải bằng tối ưu hoá.<br><span class="en">**Beyond images.** Nothing about the activation-maximization *math* is CNN-specific — you could optimize a tabular input to maximize a fully-connected network's neuron, but the result (some combination of "number of prior credits," "number of mobile contracts," etc.) is much harder to eyeball than an image. Recurrent networks on text fare better: Karpathy et al. (2015) found individual neurons in a character-level language model that track syntactic state directly — one lit up when an opening parenthesis appeared and switched off at its matching close, others fired at line-ends or inside URLs — though these were discovered by *inspecting* activations on real training text, not by optimization.</span>
 
-## Network Dissection
+## Mổ xẻ mạng (Network Dissection) - <span class="en">Network Dissection</span>
 
-Feature visualization only produces a *picture*; it doesn't prove a unit represents a *concept*, and gives no
-score for how well it does. Network Dissection (Bau et al. 2017) supplies both, built around one hypothesis
-worth stating explicitly: that CNN units learn **disentangled** concepts — i.e., that individual channels (not
-distributed combinations of channels) correspond one-to-one to nameable, real-world things. If this were fully
-true for a network, interpretability would be transformative: you could identify the "husky" unit, check
-whether it depends on "dog snout," "fluffy fur," and "snow" units from the previous layer, and immediately see
-that a husky-on-snow photo will misfire as "wolf" — a fully causal, auditable failure mode, the same one
-[[interpretability]]'s husky/wolf story turns on. You could similarly scan for a hidden "skin color" unit
-feeding a salary predictor. Real CNNs are not fully disentangled — but Network Dissection quantifies exactly how
-far short of that ideal they fall.
+Trực quan hoá đặc trưng chỉ tạo ra một *bức tranh*; nó không chứng minh rằng một đơn vị biểu diễn một *khái niệm*, và không cho điểm số nào về việc nó làm điều đó tốt đến đâu. Mổ xẻ mạng (Bau et al. 2017) cung cấp cả hai, được xây dựng quanh một giả thuyết đáng phát biểu tường minh: rằng các đơn vị CNN học được các khái niệm **tách biệt (disentangled)** — tức là từng kênh riêng lẻ (chứ không phải các tổ hợp phân tán của nhiều kênh) tương ứng một-một với những thứ có thể gọi tên trong thế giới thực. Nếu điều này hoàn toàn đúng với một mạng, khả năng diễn giải (interpretability) sẽ mang tính thay đổi cục diện: bạn có thể xác định đơn vị "husky", kiểm tra xem nó có phụ thuộc vào các đơn vị "mõm chó", "lông xù" và "tuyết" ở lớp trước hay không, và lập tức thấy rằng một bức ảnh husky-trên-tuyết sẽ bị nhận nhầm thành "sói" — một chế độ thất bại hoàn toàn mang tính nhân quả, kiểm toán được, đúng chế độ thất bại mà câu chuyện husky/sói của [[interpretability]] xoay quanh. Tương tự, bạn có thể rà tìm một đơn vị "màu da" ẩn đang cung cấp đầu vào cho một mô hình dự đoán lương. Các CNN thực tế không hoàn toàn tách biệt — nhưng mổ xẻ mạng định lượng chính xác chúng còn cách lý tưởng đó bao xa.<br><span class="en">Feature visualization only produces a *picture*; it doesn't prove a unit represents a *concept*, and gives no score for how well it does. Network Dissection (Bau et al. 2017) supplies both, built around one hypothesis worth stating explicitly: that CNN units learn **disentangled** concepts — i.e., that individual channels (not distributed combinations of channels) correspond one-to-one to nameable, real-world things. If this were fully true for a network, interpretability would be transformative: you could identify the "husky" unit, check whether it depends on "dog snout," "fluffy fur," and "snow" units from the previous layer, and immediately see that a husky-on-snow photo will misfire as "wolf" — a fully causal, auditable failure mode, the same one [[interpretability]]'s husky/wolf story turns on. You could similarly scan for a hidden "skin color" unit feeding a salary predictor. Real CNNs are not fully disentangled — but Network Dissection quantifies exactly how far short of that ideal they fall.</span>
 
-**The three-step algorithm.**
+**Thuật toán ba bước.**<br><span class="en">**The three-step algorithm.**</span>
 
-1. **Collect ground truth.** Bau et al. assembled the **Broden** dataset ("broadly and densely labeled") —
-   60,000 images, pixel-level segmented (whole-image labels for a few source sets), covering 1,000+ concepts
-   across six abstraction levels: 468 scenes, 585 objects, 234 parts, 32 materials, 47 textures, 11 colors.
-2. **Retrieve activations, per channel, without touching concept labels yet.** For each channel $k$ and every
-   Broden image $\mathbf{x}$, forward-propagate and record the channel's activation map $A_k(\mathbf{x})$. Pool
-   this over the whole dataset to get the channel's activation distribution $\alpha_k$, and take its 0.995
-   quantile $T_k$ as a threshold (only the top 0.5% of activations count). For each image, upscale the (usually
-   lower-resolution) activation map to the image's resolution — call it $S_k(\mathbf{x})$ — and binarize it
-   against $T_k$ to get a mask $M_k(\mathbf{x})$.
-3. **Score alignment against concepts via Intersection-over-Union.** For channel $k$ and concept $c$ with ground
-   truth mask $L_c(\mathbf{x})$:
-   $$IoU_{k,c} = \frac{|M_k(\mathbf{x}) \cap L_c(\mathbf{x})|}{|M_k(\mathbf{x}) \cup L_c(\mathbf{x})|}$$
-   Interpreted as the accuracy with which unit $k$ detects concept $c$. A channel is declared a "detector" for
-   concept $c$ once $IoU_{k,c} > 0.04$ — a threshold the original authors chose empirically, not a principled
-   cutoff.
+1. **Thu thập giá trị thật (ground truth).** Bau et al. đã tập hợp tập dữ liệu **Broden** ("broadly and densely labeled", gán nhãn rộng và dày đặc) — 60,000 hình ảnh, được phân đoạn ở mức điểm ảnh (với một vài tập nguồn thì gán nhãn toàn ảnh), bao phủ hơn 1,000 khái niệm trên sáu mức độ trừu tượng: 468 cảnh, 585 vật thể, 234 bộ phận, 32 chất liệu, 47 kết cấu, 11 màu sắc.<br><span class="en">**Collect ground truth.** Bau et al. assembled the **Broden** dataset ("broadly and densely labeled") — 60,000 images, pixel-level segmented (whole-image labels for a few source sets), covering 1,000+ concepts across six abstraction levels: 468 scenes, 585 objects, 234 parts, 32 materials, 47 textures, 11 colors.</span>
+2. **Lấy kích hoạt theo từng kênh, chưa động đến nhãn khái niệm.** Với mỗi kênh $k$ và mỗi hình ảnh Broden $\mathbf{x}$, truyền xuôi và ghi lại bản đồ kích hoạt $A_k(\mathbf{x})$ của kênh. Gộp lại trên toàn bộ tập dữ liệu để có phân phối kích hoạt $\alpha_k$ của kênh, và lấy phân vị 0.995 $T_k$ của nó làm ngưỡng (chỉ 0.5% kích hoạt cao nhất được tính). Với mỗi hình ảnh, phóng to bản đồ kích hoạt (thường có độ phân giải thấp hơn) lên độ phân giải của ảnh — gọi là $S_k(\mathbf{x})$ — và nhị phân hoá nó theo $T_k$ để có một mặt nạ $M_k(\mathbf{x})$.<br><span class="en">**Retrieve activations, per channel, without touching concept labels yet.** For each channel $k$ and every Broden image $\mathbf{x}$, forward-propagate and record the channel's activation map $A_k(\mathbf{x})$. Pool this over the whole dataset to get the channel's activation distribution $\alpha_k$, and take its 0.995 quantile $T_k$ as a threshold (only the top 0.5% of activations count). For each image, upscale the (usually lower-resolution) activation map to the image's resolution — call it $S_k(\mathbf{x})$ — and binarize it against $T_k$ to get a mask $M_k(\mathbf{x})$.</span>
+3. **Chấm điểm mức độ khớp với khái niệm qua giao trên hợp (Intersection-over-Union).** Với kênh $k$ và khái niệm $c$ có mặt nạ giá trị thật $L_c(\mathbf{x})$: $$IoU_{k,c} = \frac{|M_k(\mathbf{x}) \cap L_c(\mathbf{x})|}{|M_k(\mathbf{x}) \cup L_c(\mathbf{x})|}$$ Được diễn giải là độ chính xác mà đơn vị $k$ phát hiện khái niệm $c$. Một kênh được công nhận là "bộ phát hiện" cho khái niệm $c$ khi $IoU_{k,c} > 0.04$ — một ngưỡng mà các tác giả gốc chọn theo kinh nghiệm, không phải một ngưỡng có cơ sở nguyên tắc.<br><span class="en">**Score alignment against concepts via Intersection-over-Union.** For channel $k$ and concept $c$ with ground truth mask $L_c(\mathbf{x})$: $$IoU_{k,c} = \frac{|M_k(\mathbf{x}) \cap L_c(\mathbf{x})|}{|M_k(\mathbf{x}) \cup L_c(\mathbf{x})|}$$ Interpreted as the accuracy with which unit $k$ detects concept $c$. A channel is declared a "detector" for concept $c$ once $IoU_{k,c} > 0.04$ — a threshold the original authors chose empirically, not a principled cutoff.</span>
 
-## Worked findings
+## Các phát hiện minh hoạ - <span class="en">Worked findings</span>
 
-Applying this across AlexNet, VGG, GoogleNet, and ResNet, trained from scratch on ImageNet, Places205, and
-Places365 (plus self-supervised pretext tasks like frame-order prediction and colorization), produced a rich set
-of comparative results:
+Áp dụng điều này trên AlexNet, VGG, GoogleNet và ResNet, được huấn luyện từ đầu trên ImageNet, Places205 và Places365 (cộng với các nhiệm vụ tiền đề tự giám sát như dự đoán thứ tự khung hình và tô màu), đã cho ra một tập hợp phong phú các kết quả so sánh:<br><span class="en">Applying this across AlexNet, VGG, GoogleNet, and ResNet, trained from scratch on ImageNet, Places205, and Places365 (plus self-supervised pretext tasks like frame-order prediction and colorization), produced a rich set of comparative results:</span>
 
-- Lower layers detect colors/textures, higher layers detect parts/objects — confirming the feature-visualization
-  story with a number attached.
-- **Batch normalization reduces** the count of unique concept detectors.
-- **Many units duplicate the same concept** — VGG-on-ImageNet alone has 95 distinct "dog" channels (4 in
-  conv4_3, 91 in conv5_3) at the $IoU \geq 0.04$ cutoff.
-- More channels per layer, more training data, more training iterations, and greater depth all **increase** the
-  number of unique detectors; self-supervised training produces **fewer** detectors than supervised training.
-- Architecture ranking by unique-detector count: ResNet > VGG > GoogleNet > AlexNet. Dataset ranking:
-  Places365 > Places205 > ImageNet.
-- Different random seeds give slightly different detector counts — disentanglement is not a deterministic
-  property of the architecture alone.
-- In transfer learning, a unit's concept can **drift**: a channel that was a dog detector under object
-  classification became a waterfall detector after fine-tuning for scene classification.
-- **The rotation experiment — the chapter's central result.** Take the 256 channels of VGG's conv5 layer and
-  compute 256 new channels as linear combinations (a rotation) of the originals. This *entangles* the channels
-  while leaving the network's discriminative accuracy completely unchanged (it's an orthogonal transform of an
-  otherwise-equivalent representation). The number of channels aligned with any concept collapses. Two
-  conclusions follow directly: interpretability of a CNN is **basis-dependent**, not an intrinsic property of
-  its function — random channel combinations are far less likely to align with a concept than the original,
-  as-trained basis — and interpretability is **independent of discriminative power**: a network can be
-  equally accurate and arbitrarily more or less "disentangled," because accuracy only constrains the function
-  the network computes, not which coordinate system it's expressed in.
+- Các lớp thấp phát hiện màu sắc/kết cấu, các lớp cao phát hiện bộ phận/vật thể — xác nhận câu chuyện của trực quan hoá đặc trưng kèm theo một con số.<br><span class="en">Lower layers detect colors/textures, higher layers detect parts/objects — confirming the feature-visualization story with a number attached.</span>
+- **Chuẩn hoá theo lô (batch normalization) làm giảm** số bộ phát hiện khái niệm duy nhất.<br><span class="en">**Batch normalization reduces** the count of unique concept detectors.</span>
+- **Nhiều đơn vị trùng lặp cùng một khái niệm** — chỉ riêng VGG trên ImageNet đã có 95 kênh "chó" khác nhau (4 trong conv4_3, 91 trong conv5_3) ở ngưỡng $IoU \geq 0.04$.<br><span class="en">**Many units duplicate the same concept** — VGG-on-ImageNet alone has 95 distinct "dog" channels (4 in conv4_3, 91 in conv5_3) at the $IoU \geq 0.04$ cutoff.</span>
+- Nhiều kênh hơn mỗi lớp, nhiều dữ liệu huấn luyện (training data) hơn, nhiều vòng lặp huấn luyện hơn và độ sâu lớn hơn đều **làm tăng** số bộ phát hiện duy nhất; huấn luyện tự giám sát tạo ra **ít** bộ phát hiện hơn huấn luyện có giám sát.<br><span class="en">More channels per layer, more training data, more training iterations, and greater depth all **increase** the number of unique detectors; self-supervised training produces **fewer** detectors than supervised training.</span>
+- Xếp hạng kiến trúc theo số bộ phát hiện duy nhất: ResNet > VGG > GoogleNet > AlexNet. Xếp hạng tập dữ liệu: Places365 > Places205 > ImageNet.<br><span class="en">Architecture ranking by unique-detector count: ResNet > VGG > GoogleNet > AlexNet. Dataset ranking: Places365 > Places205 > ImageNet.</span>
+- Các hạt giống ngẫu nhiên khác nhau cho số bộ phát hiện hơi khác nhau — tính tách biệt không phải là thuộc tính tất định của riêng kiến trúc.<br><span class="en">Different random seeds give slightly different detector counts — disentanglement is not a deterministic property of the architecture alone.</span>
+- Trong học chuyển giao (transfer learning), khái niệm của một đơn vị có thể **trôi dạt**: một kênh từng là bộ phát hiện chó trong bài toán phân loại vật thể đã trở thành bộ phát hiện thác nước sau khi tinh chỉnh cho bài toán phân loại cảnh.<br><span class="en">In transfer learning, a unit's concept can **drift**: a channel that was a dog detector under object classification became a waterfall detector after fine-tuning for scene classification.</span>
+- **Thí nghiệm xoay — kết quả trung tâm của chương.** Lấy 256 kênh của lớp conv5 trong VGG và tính 256 kênh mới dưới dạng các tổ hợp tuyến tính (một phép xoay) của các kênh gốc. Việc này làm các kênh *đan xen (entangle)* với nhau trong khi giữ nguyên hoàn toàn độ chính xác phân biệt của mạng (đó là một phép biến đổi trực giao của một biểu diễn tương đương về mọi mặt khác). Số kênh khớp với bất kỳ khái niệm nào sụt giảm mạnh. Hai kết luận rút ra trực tiếp: khả năng diễn giải của một CNN **phụ thuộc vào cơ sở**, không phải là thuộc tính nội tại của hàm mà nó tính — các tổ hợp kênh ngẫu nhiên ít có khả năng khớp với một khái niệm hơn nhiều so với cơ sở gốc như khi huấn luyện — và khả năng diễn giải **độc lập với năng lực phân biệt**: một mạng có thể chính xác như nhau mà "tách biệt" hơn hay kém tách biệt hơn tuỳ ý, vì độ chính xác chỉ ràng buộc hàm mà mạng tính, chứ không ràng buộc hệ toạ độ dùng để biểu diễn nó.<br><span class="en">**The rotation experiment — the chapter's central result.** Take the 256 channels of VGG's conv5 layer and compute 256 new channels as linear combinations (a rotation) of the originals. This *entangles* the channels while leaving the network's discriminative accuracy completely unchanged (it's an orthogonal transform of an otherwise-equivalent representation). The number of channels aligned with any concept collapses. Two conclusions follow directly: interpretability of a CNN is **basis-dependent**, not an intrinsic property of its function — random channel combinations are far less likely to align with a concept than the original, as-trained basis — and interpretability is **independent of discriminative power**: a network can be equally accurate and arbitrarily more or less "disentangled," because accuracy only constrains the function the network computes, not which coordinate system it's expressed in.</span>
 
-Network Dissection has also been applied to GANs, checking whether individual generator units correspond to
-objects being drawn into a scene.
+Mổ xẻ mạng cũng đã được áp dụng cho GAN, kiểm tra xem từng đơn vị riêng lẻ của bộ sinh có tương ứng với các vật thể đang được vẽ vào một khung cảnh hay không.<br><span class="en">Network Dissection has also been applied to GANs, checking whether individual generator units correspond to objects being drawn into a scene.</span>
 
-## Strengths
+## Điểm mạnh - <span class="en">Strengths</span>
 
-- Unique window into a black box's internal hierarchy (edges → textures → objects), and Network Dissection
-  turns "this looks like a concept" into a comparable, falsifiable score (IoU) instead of pure eyeballing.
-- Network Dissection **automatically** links units to concepts across an entire network — no manual per-unit
-  judgment call needed once the labeled dataset exists.
-- Feature visualization is an excellent non-technical communication tool for "what does a neural network learn."
-- Network Dissection surfaces concepts **beyond the classification task's own output classes** — a network
-  trained only to say "zebra" or "not zebra" can still be checked for a "stripes" or "skyscraper" detector
-  buried inside it, provided the concept has an entry in the labeled dataset.
-- Composable with [[saliency-maps]]-style attribution: pairing a unit's feature visualization with a saliency
-  map for where in an image it fired gives a joint "what feature, and where" explanation (as in distill.pub's
-  *Building Blocks of Interpretability*).
+- Cửa sổ độc đáo nhìn vào hệ thống phân cấp bên trong của một hộp đen (black box) (cạnh → kết cấu → vật thể), và mổ xẻ mạng biến "trông giống một khái niệm" thành một điểm số so sánh được, kiểm chứng được (IoU) thay vì chỉ nhìn bằng mắt.<br><span class="en">Unique window into a black box's internal hierarchy (edges → textures → objects), and Network Dissection turns "this looks like a concept" into a comparable, falsifiable score (IoU) instead of pure eyeballing.</span>
+- Mổ xẻ mạng **tự động** liên kết các đơn vị với các khái niệm trên toàn bộ mạng — không cần phán đoán thủ công cho từng đơn vị một khi đã có tập dữ liệu gán nhãn.<br><span class="en">Network Dissection **automatically** links units to concepts across an entire network — no manual per-unit judgment call needed once the labeled dataset exists.</span>
+- Trực quan hoá đặc trưng là một công cụ truyền đạt phi kỹ thuật tuyệt vời cho câu hỏi "mạng nơ-ron (neural network) học được gì".<br><span class="en">Feature visualization is an excellent non-technical communication tool for "what does a neural network learn."</span>
+- Mổ xẻ mạng làm lộ ra các khái niệm **vượt ra ngoài chính các lớp đầu ra của bài toán phân loại** — một mạng chỉ được huấn luyện để nói "ngựa vằn" hay "không phải ngựa vằn" vẫn có thể được kiểm tra xem có bộ phát hiện "sọc" hay "nhà chọc trời" nào ẩn bên trong không, miễn là khái niệm đó có trong tập dữ liệu gán nhãn.<br><span class="en">Network Dissection surfaces concepts **beyond the classification task's own output classes** — a network trained only to say "zebra" or "not zebra" can still be checked for a "stripes" or "skyscraper" detector buried inside it, provided the concept has an entry in the labeled dataset.</span>
+- Kết hợp được với phân bổ (attribution) kiểu [[saliency-maps]]: ghép trực quan hoá đặc trưng của một đơn vị với một bản đồ nổi bật (saliency map) cho biết nó kích hoạt ở đâu trong ảnh sẽ cho một lời giải thích (explanation) kết hợp "đặc trưng gì, và ở đâu" (như trong *Building Blocks of Interpretability* của distill.pub).<br><span class="en">Composable with [[saliency-maps]]-style attribution: pairing a unit's feature visualization with a saliency map for where in an image it fired gives a joint "what feature, and where" explanation (as in distill.pub's *Building Blocks of Interpretability*).</span>
 
-## Limitations
+## Hạn chế - <span class="en">Limitations</span>
 
-- **Scale.** Thousands to millions of units exist even in moderate networks (Inception V1 alone has 5,000+
-  channels across nine convolutional layers); reviewing positive *and* negative-direction visualizations plus a
-  few maximally/minimally activating training images per unit would mean displaying 50,000+ images.
-- **Many visualizations are simply not interpretable** — some units respond to abstract patterns with no
-  corresponding word or human concept ("maybe there needs to be some yellow in the image").
-- **Illusion of interpretability.** Naming a handful of units by their apparent concept does not mean the
-  network is understood: units interact nonlinearly, many co-detect the same concept, some detect nothing
-  nameable at all, and positive/negative activations of the same unit are unrelated to each other. This is
-  exactly the over-trusting-explanations trap [[interpretability]] warns about — even architectures like ResNet
-  or Inception, which do have many concept-aligned units, still have plenty of unaligned ones and mediocre IoU
-  scores on the aligned ones.
-- Network Dissection needs **expensive pixel-level concept annotations** — Broden-scale, densely labeled
-  datasets are rare and costly to build.
-- Network Dissection **only scores positive activations**; negative-direction activations (which feature
-  visualization shows can carry their own, unrelated concept) are not evaluated at all — a known, unaddressed
-  gap.
-- The fully-disentangled, unit-by-unit-auditable network described above as the payoff is still hypothetical:
-  real CNNs are measurably closer to it than a random basis, but far from it in absolute terms, so this
-  diagnostic power is only partially realized today.
+- **Quy mô.** Có hàng nghìn đến hàng triệu đơn vị ngay cả trong các mạng cỡ vừa (riêng Inception V1 đã có hơn 5,000 kênh trên chín lớp tích chập); rà soát các trực quan hoá theo hướng dương *và* hướng âm cộng với vài ảnh huấn luyện kích hoạt cực đại/cực tiểu cho mỗi đơn vị sẽ đồng nghĩa với việc hiển thị hơn 50,000 hình ảnh.<br><span class="en">**Scale.** Thousands to millions of units exist even in moderate networks (Inception V1 alone has 5,000+ channels across nine convolutional layers); reviewing positive *and* negative-direction visualizations plus a few maximally/minimally activating training images per unit would mean displaying 50,000+ images.</span>
+- **Nhiều trực quan hoá đơn giản là không diễn giải được** — một số đơn vị phản ứng với những hoa văn trừu tượng không có từ ngữ hay khái niệm tương ứng của con người ("có lẽ trong ảnh cần có chút màu vàng").<br><span class="en">**Many visualizations are simply not interpretable** — some units respond to abstract patterns with no corresponding word or human concept ("maybe there needs to be some yellow in the image").</span>
+- **Ảo tưởng về khả năng diễn giải.** Gọi tên một số ít đơn vị theo khái niệm bề ngoài của chúng không có nghĩa là đã hiểu được mạng: các đơn vị tương tác phi tuyến, nhiều đơn vị cùng phát hiện một khái niệm, một số không phát hiện thứ gì gọi tên được, và kích hoạt dương/âm của cùng một đơn vị không liên quan gì đến nhau. Đây chính là cái bẫy tin quá mức vào lời giải thích mà [[interpretability]] cảnh báo — ngay cả các kiến trúc như ResNet hay Inception, vốn có nhiều đơn vị khớp với khái niệm, vẫn có rất nhiều đơn vị không khớp và điểm IoU tầm thường ở những đơn vị khớp.<br><span class="en">**Illusion of interpretability.** Naming a handful of units by their apparent concept does not mean the network is understood: units interact nonlinearly, many co-detect the same concept, some detect nothing nameable at all, and positive/negative activations of the same unit are unrelated to each other. This is exactly the over-trusting-explanations trap [[interpretability]] warns about — even architectures like ResNet or Inception, which do have many concept-aligned units, still have plenty of unaligned ones and mediocre IoU scores on the aligned ones.</span>
+- Mổ xẻ mạng cần **các chú thích khái niệm ở mức điểm ảnh tốn kém** — các tập dữ liệu gán nhãn dày đặc ở quy mô Broden rất hiếm và tốn kém để xây dựng.<br><span class="en">Network Dissection needs **expensive pixel-level concept annotations** — Broden-scale, densely labeled datasets are rare and costly to build.</span>
+- Mổ xẻ mạng **chỉ chấm điểm các kích hoạt dương**; các kích hoạt theo hướng âm (mà trực quan hoá đặc trưng cho thấy có thể mang khái niệm riêng, không liên quan) hoàn toàn không được đánh giá — một khoảng trống đã biết nhưng chưa được giải quyết.<br><span class="en">Network Dissection **only scores positive activations**; negative-direction activations (which feature visualization shows can carry their own, unrelated concept) are not evaluated at all — a known, unaddressed gap.</span>
+- Mạng hoàn toàn tách biệt, kiểm toán được từng đơn vị một được mô tả ở trên như phần thưởng vẫn chỉ là giả định: các CNN thực tế gần với nó hơn một cơ sở ngẫu nhiên một cách đo được, nhưng còn xa nó về mặt tuyệt đối, nên năng lực chẩn đoán này ngày nay mới chỉ được hiện thực hoá một phần.<br><span class="en">The fully-disentangled, unit-by-unit-auditable network described above as the payoff is still hypothetical: real CNNs are measurably closer to it than a random basis, but far from it in absolute terms, so this diagnostic power is only partially realized today.</span>
 
-## Related
+## Liên quan - <span class="en">Related</span>
 
-- [[saliency-maps]] — next rung up the ladder: where in a specific image the network looked, rather than what
-  a unit represents in general
-- [[detecting-concepts]] — next rung again: whether the network's behavior on a whole class relies on a
-  human-named concept, tested statistically; Network Dissection is TCAV's spiritual predecessor at the unit
-  level rather than the whole-network level
-- [[adversarial-examples]] — identical optimization machinery (maximize a unit or class score by perturbing the
-  input), redirected from understanding toward deception, and starting from a real image rather than noise
-- [[interpretability]] — the "illusion of understanding" caution and the disentangled-network audit story both
-  map directly onto Ch. 2's debugging/trust discussion
+- [[saliency-maps]] — bậc tiếp theo của chiếc thang: mạng đã nhìn vào đâu trong một hình ảnh cụ thể, thay vì một đơn vị biểu diễn điều gì nói chung<br><span class="en">[[saliency-maps]] — next rung up the ladder: where in a specific image the network looked, rather than what a unit represents in general</span>
+- [[detecting-concepts]] — lại bậc tiếp theo: liệu hành vi của mạng trên cả một lớp có dựa vào một khái niệm do con người đặt tên hay không, được kiểm định thống kê; mổ xẻ mạng là tiền thân về mặt tinh thần của TCAV ở mức đơn vị thay vì mức toàn mạng<br><span class="en">[[detecting-concepts]] — next rung again: whether the network's behavior on a whole class relies on a human-named concept, tested statistically; Network Dissection is TCAV's spiritual predecessor at the unit level rather than the whole-network level</span>
+- [[adversarial-examples]] — cùng một bộ máy tối ưu hoá (cực đại hoá điểm số của một đơn vị hay một lớp bằng cách gây nhiễu (perturbation) đầu vào), được chuyển hướng từ mục đích thấu hiểu sang đánh lừa, và bắt đầu từ một hình ảnh thật thay vì nhiễu<br><span class="en">[[adversarial-examples]] — identical optimization machinery (maximize a unit or class score by perturbing the input), redirected from understanding toward deception, and starting from a real image rather than noise</span>
+- [[interpretability]] — lời cảnh báo về "ảo tưởng thấu hiểu" và câu chuyện kiểm toán mạng tách biệt đều ánh xạ trực tiếp vào phần thảo luận về gỡ lỗi/niềm tin ở Chương 2<br><span class="en">[[interpretability]] — the "illusion of understanding" caution and the disentangled-network audit story both map directly onto Ch. 2's debugging/trust discussion</span>

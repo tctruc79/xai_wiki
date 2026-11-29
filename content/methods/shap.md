@@ -1,255 +1,120 @@
 ---
-title: SHAP
+title: "SHAP (SHapley Additive exPlanations)"
 category: methods
 subcategory: local-agnostic
 chapter: 18
 status: fleshed-out
 tags: [game-theory, feature-attribution, additivity-axiom, additive-feature-attribution, global-aggregation]
 updated: 2026-07-23
+lang: vi
 ---
 
+# SHAP (SHapley Additive exPlanations) - <span class="en">SHAP (SHapley Additive exPlanations)</span>
 
-# SHAP (SHapley Additive exPlanations)
+Nguồn: Ch. 18 của sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch18), [bản gốc](https://christophm.github.io/interpretable-ml-book/shap.html))<br><span class="en">Source: Ch. 18 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch18), [original](https://christophm.github.io/interpretable-ml-book/shap.html))</span>
 
-Source: Ch. 18 of the book ([raw](https://christophm.github.io/interpretable-ml-book/shap.html), [original](https://christophm.github.io/interpretable-ml-book/shap.html))
+## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 
-## Core idea
+SHAP (Lundberg & Lee 2017) không phải là một đại lượng khác với [[shapley-values]] — nó là một *khung ước lượng và trình bày* cụ thể cho chúng: các thuật toán nhanh hơn để tính giá trị Shapley (Shapley value) (đặc biệt cho các tập hợp cây), một cách diễn đạt lại tường minh dưới dạng **mô hình phân bổ đặc trưng (feature) cộng tính** kết nối về mặt toán học giá trị Shapley với [[lime]], và cả một hệ sinh thái các biểu đồ toàn cục (global) được xây dựng bằng cách tổng hợp giá trị Shapley của từng quan sát (instance). Hãy đọc [[shapley-values]] trước — trang này là "giá trị Shapley 2.0", không phải một lý thuyết riêng. Về mặt lịch sử, giá trị Shapley cho dự đoán (prediction) học máy đã tồn tại nhiều năm trước đó (Štrumbelj & Kononenko 2011/2014) nhưng chưa bao giờ phổ biến; đóng góp thực sự của SHAP là phổ biến hoá chúng nhờ tính toán nhanh hơn và một câu chuyện lý thuyết thống nhất, chứ không phải một đối tượng toán học mới.<br><span class="en">SHAP (Lundberg & Lee 2017) is not a different quantity from [[shapley-values]] — it's a specific *estimation and presentation framework* for them: faster algorithms for computing Shapley values (especially for tree ensembles), an explicit reframing as an **additive feature attribution model** that mathematically connects Shapley values to [[lime]], and a whole ecosystem of global plots built by aggregating per-instance Shapley values. Read [[shapley-values]] first — this page is "Shapley values 2.0," not a separate theory. Historically, Shapley values for ML predictions existed years earlier (Štrumbelj & Kononenko 2011/2014) but never caught on; SHAP's real contribution was popularizing them via faster computation and a unifying theoretical story, not a new mathematical object.</span>
 
-SHAP (Lundberg & Lee 2017) is not a different quantity from [[shapley-values]] — it's a specific *estimation
-and presentation framework* for them: faster algorithms for computing Shapley values (especially for tree
-ensembles), an explicit reframing as an **additive feature attribution model** that mathematically connects
-Shapley values to [[lime]], and a whole ecosystem of global plots built by aggregating per-instance Shapley
-values. Read [[shapley-values]] first — this page is "Shapley values 2.0," not a separate theory. Historically,
-Shapley values for ML predictions existed years earlier (Štrumbelj & Kononenko 2011/2014) but never caught on;
-SHAP's real contribution was popularizing them via faster computation and a unifying theoretical story, not a
-new mathematical object.
+## Cách nhìn phân bổ cộng tính (cầu nối với LIME) - <span class="en">The additive-attribution framing (the LIME bridge)</span>
 
-## The additive-attribution framing (the LIME bridge)
-
-SHAP writes any attribution method — including LIME — in one common form:
+SHAP viết mọi phương pháp phân bổ — kể cả LIME — dưới một dạng chung:<br><span class="en">SHAP writes any attribution method — including LIME — in one common form:</span>
 
 $$
 g(\mathbf{z}') = \phi_0 + \sum_{j=1}^M \phi_j z_j'
 $$
 
-Here $\mathbf{z}'\in\{0,1\}^M$ is a "coalition vector" — the book's "simplified features" — where a 1 means a
-feature (or, for images, a superpixel; for text, a word) is "present" and 0 means "absent," and a mapping
-function $h_\mathbf{x}$ converts a coalition vector back into a real, predictable instance (for tabular data:
-1's take $\mathbf{x}$'s own values, 0's take a randomly-sampled donor instance's values — exactly the
-marginalization trick from [[shapley-values]]). When every feature is present ($\mathbf{z}'=\mathbf{1}$), the
-formula collapses to $\hat{f}(\mathbf{x}) = \phi_0 + \sum_j \phi_j$ — the Shapley Efficiency axiom under a new
-name, **local accuracy**, with $\phi_0 = \mathbb{E}[\hat{f}(X)]$.
+Ở đây $\mathbf{z}'\in\{0,1\}^M$ là một "vector liên minh (coalition)" — "các đặc trưng đơn giản hoá" theo cách gọi của sách — trong đó 1 nghĩa là một đặc trưng (hoặc, với hình ảnh, một siêu điểm ảnh; với văn bản, một từ) "có mặt" và 0 nghĩa là "vắng mặt", và một hàm ánh xạ $h_\mathbf{x}$ chuyển một vector liên minh ngược lại thành một quan sát thực, có thể dự đoán được (với dữ liệu dạng bảng: các số 1 nhận giá trị của chính $\mathbf{x}$, các số 0 nhận giá trị của một quan sát hiến tặng được lấy mẫu ngẫu nhiên — chính xác là mẹo lấy biên từ [[shapley-values]]). Khi mọi đặc trưng đều có mặt ($\mathbf{z}'=\mathbf{1}$), công thức rút gọn thành $\hat{f}(\mathbf{x}) = \phi_0 + \sum_j \phi_j$ — tiên đề Hiệu quả (Efficiency) của Shapley dưới một tên mới, **độ chính xác cục bộ (local accuracy)**, với $\phi_0 = \mathbb{E}[\hat{f}(X)]$.<br><span class="en">Here $\mathbf{z}'\in\{0,1\}^M$ is a "coalition vector" — the book's "simplified features" — where a 1 means a feature (or, for images, a superpixel; for text, a word) is "present" and 0 means "absent," and a mapping function $h_\mathbf{x}$ converts a coalition vector back into a real, predictable instance (for tabular data: 1's take $\mathbf{x}$'s own values, 0's take a randomly-sampled donor instance's values — exactly the marginalization trick from [[shapley-values]]). When every feature is present ($\mathbf{z}'=\mathbf{1}$), the formula collapses to $\hat{f}(\mathbf{x}) = \phi_0 + \sum_j \phi_j$ — the Shapley Efficiency axiom under a new name, **local accuracy**, with $\phi_0 = \mathbb{E}[\hat{f}(X)]$.</span>
 
-SHAP names three properties instead of Shapley's four:
+SHAP nêu ba tính chất thay vì bốn tính chất của Shapley:<br><span class="en">SHAP names three properties instead of Shapley's four:</span>
 
-1. **Local accuracy** — as above, Efficiency renamed.
-2. **Missingness** — $z_j'=0 \Rightarrow \phi_j=0$: a feature marked absent in the coalition gets zero
-   attribution. Lundberg himself calls this a "minor book-keeping property" rather than a deep one — without it
-   a missing feature could in principle carry an arbitrary $\phi_j$ without violating local accuracy (since it's
-   multiplied by $z_j'=0$ anyway); in practice it mainly matters for constant features.
-3. **Consistency** — if a model changes so that a feature's marginal contribution never decreases (holding
-   everything else fixed), that feature's attribution can't decrease either. Lundberg & Lee show Consistency
-   *implies* Symmetry, Dummy, and Linearity/Additivity — so SHAP's three named properties are logically
-   equivalent to Shapley's four, just packaged differently.
+1. **Độ chính xác cục bộ** — như trên, chính là tính Hiệu quả được đổi tên.<br><span class="en">**Local accuracy** — as above, Efficiency renamed.</span>
+2. **Tính vắng mặt (Missingness)** — $z_j'=0 \Rightarrow \phi_j=0$: một đặc trưng được đánh dấu vắng mặt trong liên minh nhận phân bổ bằng không. Chính Lundberg gọi đây là một "tính chất ghi sổ nhỏ" chứ không phải một tính chất sâu sắc — nếu không có nó, về nguyên tắc một đặc trưng vắng mặt có thể mang một $\phi_j$ tuỳ ý mà không vi phạm độ chính xác cục bộ (vì dù sao nó cũng được nhân với $z_j'=0$); trong thực tế, nó chủ yếu có ý nghĩa đối với các đặc trưng hằng số.<br><span class="en">**Missingness** — $z_j'=0 \Rightarrow \phi_j=0$: a feature marked absent in the coalition gets zero attribution. Lundberg himself calls this a "minor book-keeping property" rather than a deep one — without it a missing feature could in principle carry an arbitrary $\phi_j$ without violating local accuracy (since it's multiplied by $z_j'=0$ anyway); in practice it mainly matters for constant features.</span>
+3. **Tính nhất quán (Consistency)** — nếu một mô hình thay đổi sao cho đóng góp biên (marginal contribution) của một đặc trưng không bao giờ giảm (giữ mọi thứ khác cố định), thì phân bổ của đặc trưng đó cũng không thể giảm. Lundberg & Lee chỉ ra rằng tính nhất quán *kéo theo* các tính chất Đối xứng, Giả và Tuyến tính/Cộng tính — vì vậy ba tính chất được đặt tên của SHAP tương đương về mặt logic với bốn tính chất của Shapley, chỉ được đóng gói khác đi.<br><span class="en">**Consistency** — if a model changes so that a feature's marginal contribution never decreases (holding everything else fixed), that feature's attribution can't decrease either. Lundberg & Lee show Consistency *implies* Symmetry, Dummy, and Linearity/Additivity — so SHAP's three named properties are logically equivalent to Shapley's four, just packaged differently.</span>
 
-**The crucial insight, spelled out**: LIME uses this exact same linear-model form for $g$, but weights perturbed
-samples by a proximity kernel measuring closeness to $\mathbf{x}$ in feature space. SHAP instead derives a
-specific weighting — the **SHAP kernel** — chosen so that the weighted-linear-regression coefficients are
-*provably equal to the true Shapley values*. Swap LIME's proximity weighting for the SHAP kernel inside LIME's
-own fitting procedure, and LIME computes Shapley values exactly. This is the concrete mechanism behind "SHAP
-unifies LIME and Shapley values" — not a loose analogy, but one specific kernel substitution.
+**Nhận xét then chốt, trình bày rõ ràng**: LIME dùng đúng dạng mô hình tuyến tính này cho $g$, nhưng lấy trọng số (weight) cho các mẫu nhiễu theo một kernel gần kề đo mức độ gần với $\mathbf{x}$ trong không gian đặc trưng. Thay vào đó, SHAP suy ra một cách lấy trọng số cụ thể — **kernel SHAP** — được chọn sao cho các hệ số (coefficient) của hồi quy tuyến tính có trọng số *được chứng minh là bằng đúng các giá trị Shapley thực*. Đổi cách lấy trọng số theo độ gần của LIME thành kernel SHAP ngay trong quy trình khớp của chính LIME, và LIME sẽ tính đúng chính xác giá trị Shapley. Đây là cơ chế cụ thể đằng sau câu "SHAP thống nhất LIME và giá trị Shapley" — không phải một phép so sánh lỏng lẻo, mà là một phép thay thế kernel cụ thể.<br><span class="en">**The crucial insight, spelled out**: LIME uses this exact same linear-model form for $g$, but weights perturbed samples by a proximity kernel measuring closeness to $\mathbf{x}$ in feature space. SHAP instead derives a specific weighting — the **SHAP kernel** — chosen so that the weighted-linear-regression coefficients are *provably equal to the true Shapley values*. Swap LIME's proximity weighting for the SHAP kernel inside LIME's own fitting procedure, and LIME computes Shapley values exactly. This is the concrete mechanism behind "SHAP unifies LIME and Shapley values" — not a loose analogy, but one specific kernel substitution.</span>
 
-## SHAP estimation methods, three ways
+## Các phương pháp ước lượng SHAP, ba cách - <span class="en">SHAP estimation methods, three ways</span>
 
-### KernelSHAP
+### KernelSHAP - <span class="en">KernelSHAP</span>
 
-Historically central (it's what originally motivated the whole paper and the LIME connection), but the `shap`
-package no longer defaults to it because it's slow — still worth understanding since it makes the Shapley/LIME
-connection concrete.
+Từng giữ vai trò trung tâm về mặt lịch sử (đó là điều ban đầu đã thúc đẩy toàn bộ bài báo và mối liên hệ với LIME), nhưng gói `shap` không còn dùng nó làm mặc định vì nó chậm — dù vậy vẫn đáng để hiểu vì nó làm cho mối liên hệ Shapley/LIME trở nên cụ thể.<br><span class="en">Historically central (it's what originally motivated the whole paper and the LIME connection), but the `shap` package no longer defaults to it because it's slow — still worth understanding since it makes the Shapley/LIME connection concrete.</span>
 
-**Five steps:**
+**Năm bước:**<br><span class="en">**Five steps:**</span>
 
-1. Sample coalition vectors $\mathbf{z}_k' \in \{0,1\}^M$ for $k=1,\ldots,K$ (e.g., by repeated coin flips per
-   entry).
-2. Map each coalition to a real, predictable instance via $h_\mathbf{x}(\mathbf{z}_k')$ and get
-   $\hat{f}(h_\mathbf{x}(\mathbf{z}_k'))$ — for tabular data, $h_\mathbf{x}$ fills 0-entries with a randomly
-   sampled donor instance's values, so $\hat f(h_\mathbf x(\mathbf z'))=\mathbb E_{X_{-j}}[\hat f(x_j,X_{-j})]$,
-   the same marginal-distribution integration as plain Shapley values (and inheriting the same
-   unrealistic-combination risk when features are correlated).
-3. Weight each coalition with the **SHAP kernel**:
-   $$\pi_\mathbf{x}(\mathbf{z}') = \frac{M-1}{\binom{M}{|\mathbf{z}'|}\,|\mathbf{z}'|\,(M-|\mathbf{z}'|)}$$
-   where $|\mathbf{z}'|$ is the number of present features in that coalition. This kernel gives the **largest**
-   weight to the **smallest and largest** coalitions (a coalition of one feature isolates that feature's main
-   effect; a coalition of all-but-one reveals that feature's total effect including interactions) and the
-   **smallest** weight to mid-sized coalitions (least informative about any one feature, since there are so many
-   of them). Because the extreme coalitions carry most of the weight, an efficient implementation spends budget
-   $2M$ up front on all size-1 and size-($M$−1) coalitions before sampling the rest.
-4. Fit a **weighted linear regression** minimizing
-   $L(\hat f,g,\pi_\mathbf{x}) = \sum_{\mathbf{z}'} [\hat f(h_\mathbf{x}(\mathbf{z}')) - g(\mathbf{z}')]^2\,
-   \pi_\mathbf{x}(\mathbf{z}')$ — ordinary weighted least squares.
-5. The fitted coefficients $\phi_j$ **are** the Shapley values (Lundberg & Lee prove this kernel choice makes
-   weighted-LS recover them exactly).
+1. Lấy mẫu (sample) các vector liên minh $\mathbf{z}_k' \in \{0,1\}^M$ với $k=1,\ldots,K$ (ví dụ bằng cách tung đồng xu nhiều lần cho mỗi phần tử).<br><span class="en">Sample coalition vectors $\mathbf{z}_k' \in \{0,1\}^M$ for $k=1,\ldots,K$ (e.g., by repeated coin flips per entry).</span>
+2. Ánh xạ mỗi liên minh thành một quan sát thực, có thể dự đoán được thông qua $h_\mathbf{x}(\mathbf{z}_k')$ và lấy $\hat{f}(h_\mathbf{x}(\mathbf{z}_k'))$ — với dữ liệu dạng bảng, $h_\mathbf{x}$ điền các phần tử 0 bằng giá trị của một quan sát hiến tặng được lấy mẫu ngẫu nhiên, nên $\hat f(h_\mathbf x(\mathbf z'))=\mathbb E_{X_{-j}}[\hat f(x_j,X_{-j})]$, cùng phép tích phân trên phân phối biên (marginal distribution) như giá trị Shapley thông thường (và thừa hưởng cùng nguy cơ tạo ra các tổ hợp phi thực tế khi các đặc trưng tương quan với nhau (correlated)).<br><span class="en">Map each coalition to a real, predictable instance via $h_\mathbf{x}(\mathbf{z}_k')$ and get $\hat{f}(h_\mathbf{x}(\mathbf{z}_k'))$ — for tabular data, $h_\mathbf{x}$ fills 0-entries with a randomly sampled donor instance's values, so $\hat f(h_\mathbf x(\mathbf z'))=\mathbb E_{X_{-j}}[\hat f(x_j,X_{-j})]$, the same marginal-distribution integration as plain Shapley values (and inheriting the same unrealistic-combination risk when features are correlated).</span>
+3. Lấy trọng số cho mỗi liên minh bằng **kernel SHAP**: $$\pi_\mathbf{x}(\mathbf{z}') = \frac{M-1}{\binom{M}{|\mathbf{z}'|}\,|\mathbf{z}'|\,(M-|\mathbf{z}'|)}$$ trong đó $|\mathbf{z}'|$ là số đặc trưng có mặt trong liên minh đó. Kernel này gán trọng số **lớn nhất** cho các liên minh **nhỏ nhất và lớn nhất** (một liên minh chỉ gồm một đặc trưng cô lập tác động chính của đặc trưng đó; một liên minh gồm tất cả trừ một đặc trưng làm lộ ra tác động tổng của đặc trưng đó, bao gồm cả các tương tác (interaction)) và trọng số **nhỏ nhất** cho các liên minh có kích thước trung bình (ít thông tin nhất về bất kỳ đặc trưng riêng lẻ nào, vì có quá nhiều liên minh như vậy). Vì các liên minh ở hai cực mang phần lớn trọng số, một bản cài đặt hiệu quả sẽ dành trước ngân sách $2M$ cho tất cả các liên minh kích thước 1 và kích thước ($M$−1) trước khi lấy mẫu phần còn lại.<br><span class="en">Weight each coalition with the **SHAP kernel**: $$\pi_\mathbf{x}(\mathbf{z}') = \frac{M-1}{\binom{M}{|\mathbf{z}'|}\,|\mathbf{z}'|\,(M-|\mathbf{z}'|)}$$ where $|\mathbf{z}'|$ is the number of present features in that coalition. This kernel gives the **largest** weight to the **smallest and largest** coalitions (a coalition of one feature isolates that feature's main effect; a coalition of all-but-one reveals that feature's total effect including interactions) and the **smallest** weight to mid-sized coalitions (least informative about any one feature, since there are so many of them). Because the extreme coalitions carry most of the weight, an efficient implementation spends budget $2M$ up front on all size-1 and size-($M$−1) coalitions before sampling the rest.</span>
+4. Khớp một **hồi quy tuyến tính có trọng số** cực tiểu hoá $L(\hat f,g,\pi_\mathbf{x}) = \sum_{\mathbf{z}'} [\hat f(h_\mathbf{x}(\mathbf{z}')) - g(\mathbf{z}')]^2\, \pi_\mathbf{x}(\mathbf{z}')$ — bình phương tối thiểu có trọng số thông thường.<br><span class="en">Fit a **weighted linear regression** minimizing $L(\hat f,g,\pi_\mathbf{x}) = \sum_{\mathbf{z}'} [\hat f(h_\mathbf{x}(\mathbf{z}')) - g(\mathbf{z}')]^2\, \pi_\mathbf{x}(\mathbf{z}')$ — ordinary weighted least squares.</span>
+5. Các hệ số được khớp $\phi_j$ **chính là** các giá trị Shapley (Lundberg & Lee chứng minh rằng lựa chọn kernel này giúp bình phương tối thiểu có trọng số khôi phục chúng một cách chính xác).<br><span class="en">The fitted coefficients $\phi_j$ **are** the Shapley values (Lundberg & Lee prove this kernel choice makes weighted-LS recover them exactly).</span>
 
-The KernelSHAP/LIME weighting contrast in one line: LIME weights samples by *proximity* (fewer changed features
-= closer = higher weight, monotonically); SHAP weights by an inverted-U over coalition *size* (extremes get more
-weight, the middle gets less) — a fundamentally different design driven by a fairness proof rather than a
-locality intuition. An L1 penalty can be added to the loss for sparser explanations, though the book notes it's
-unclear whether the result remains a "valid" Shapley value once regularized.
+Sự tương phản về cách lấy trọng số giữa KernelSHAP và LIME trong một dòng: LIME lấy trọng số cho các mẫu theo *độ gần* (càng ít đặc trưng bị thay đổi = càng gần = trọng số càng cao, một cách đơn điệu); SHAP lấy trọng số theo một đường hình chữ U ngược trên *kích thước* liên minh (hai cực nhận nhiều trọng số hơn, phần giữa nhận ít hơn) — một thiết kế khác biệt về căn bản, xuất phát từ một chứng minh về tính công bằng chứ không phải từ một trực giác về tính cục bộ. Có thể thêm một hình phạt L1 vào hàm mất mát (loss) để có các lời giải thích (explanation) thưa hơn, dù sách lưu ý rằng chưa rõ kết quả còn là một giá trị Shapley "hợp lệ" hay không một khi đã được điều chuẩn.<br><span class="en">The KernelSHAP/LIME weighting contrast in one line: LIME weights samples by *proximity* (fewer changed features = closer = higher weight, monotonically); SHAP weights by an inverted-U over coalition *size* (extremes get more weight, the middle gets less) — a fundamentally different design driven by a fairness proof rather than a locality intuition. An L1 penalty can be added to the loss for sparser explanations, though the book notes it's unclear whether the result remains a "valid" Shapley value once regularized.</span>
 
-### TreeSHAP
+### TreeSHAP - <span class="en">TreeSHAP</span>
 
-Lundberg, Erion & Lee (2019) — a model-specific estimator restricted to tree-based models (decision trees,
-random forests, gradient-boosted trees), trading generality for speed: $O(TLD^2)$ vs. KernelSHAP's exact
-$O(TL2^M)$, where $T$ = number of trees, $L$ = max leaves per tree, $D$ = max tree depth. This complexity win —
-turning an exponential-in-$M$ problem into one that's polynomial in tree shape — is credited as a major reason
-Shapley-value-based explanation went mainstream at all.
+Lundberg, Erion & Lee (2019) — một bộ ước lượng đặc thù cho mô hình (model-specific) chỉ dành cho các mô hình dựa trên cây (cây quyết định (decision tree), rừng ngẫu nhiên (random forest), cây tăng cường gradient (gradient boosting)), đánh đổi tính tổng quát lấy tốc độ: $O(TLD^2)$ so với $O(TL2^M)$ chính xác của KernelSHAP, trong đó $T$ = số cây, $L$ = số lá tối đa mỗi cây, $D$ = độ sâu tối đa của cây. Thắng lợi về độ phức tạp này — biến một bài toán hàm mũ theo $M$ thành một bài toán đa thức theo hình dạng cây — được xem là một lý do chính khiến việc giải thích dựa trên giá trị Shapley trở nên phổ biến.<br><span class="en">Lundberg, Erion & Lee (2019) — a model-specific estimator restricted to tree-based models (decision trees, random forests, gradient-boosted trees), trading generality for speed: $O(TLD^2)$ vs. KernelSHAP's exact $O(TL2^M)$, where $T$ = number of trees, $L$ = max leaves per tree, $D$ = max tree depth. This complexity win — turning an exponential-in-$M$ problem into one that's polynomial in tree shape — is credited as a major reason Shapley-value-based explanation went mainstream at all.</span>
 
-**Two variants, and why they differ:**
+**Hai biến thể, và vì sao chúng khác nhau:**<br><span class="en">**Two variants, and why they differ:**</span>
 
-- **Interventional TreeSHAP** computes the *classic* (true) Shapley values. The key efficiency trick: a decision
-  tree only has as many distinct predictions as it has leaves (a depth-5 binary tree has at most 32), so most of
-  the exponentially many coalitions would produce the *same* prediction anyway — interventional TreeSHAP walks
-  tree paths directly, computing only the marginal contributions that could actually change a leaf reached,
-  instead of enumerating all coalitions explicitly. For a single background point $\mathbf{z}$ and single tree,
-  it recursively combines path-weighted contributions; for an ensemble, combine per-tree Shapley values the same
-  way the ensemble combines predictions (e.g. average, for a random forest) — this is exactly the Additivity
-  axiom from [[shapley-values]] doing the work.
-- **Path-dependent TreeSHAP** pushes *all* coalition subsets down the tree simultaneously, tracking at each split
-  how many training instances fall into each subset — a conditional-expectation-flavored computation rather than
-  a marginal one. This was the `shap` package's original default; the package now defaults to interventional
-  instead.
+- **TreeSHAP can thiệp (interventional)** tính các giá trị Shapley *cổ điển* (thực). Mẹo hiệu quả then chốt: một cây quyết định chỉ có số dự đoán khác nhau bằng số lá của nó (một cây nhị phân độ sâu 5 có nhiều nhất 32), nên phần lớn trong số rất nhiều liên minh (theo hàm mũ) dù sao cũng sẽ cho ra *cùng* một dự đoán — TreeSHAP can thiệp đi trực tiếp theo các đường đi trên cây, chỉ tính những đóng góp biên thực sự có thể làm thay đổi lá được đến, thay vì liệt kê tường minh tất cả các liên minh. Với một điểm nền duy nhất $\mathbf{z}$ và một cây duy nhất, nó kết hợp đệ quy các đóng góp được lấy trọng số theo đường đi; với một tập hợp mô hình, kết hợp các giá trị Shapley của từng cây theo đúng cách tập hợp đó kết hợp các dự đoán (ví dụ lấy trung bình, với rừng ngẫu nhiên) — đây chính là tiên đề Cộng tính từ [[shapley-values]] đang phát huy tác dụng.<br><span class="en">**Interventional TreeSHAP** computes the *classic* (true) Shapley values. The key efficiency trick: a decision tree only has as many distinct predictions as it has leaves (a depth-5 binary tree has at most 32), so most of the exponentially many coalitions would produce the *same* prediction anyway — interventional TreeSHAP walks tree paths directly, computing only the marginal contributions that could actually change a leaf reached, instead of enumerating all coalitions explicitly. For a single background point $\mathbf{z}$ and single tree, it recursively combines path-weighted contributions; for an ensemble, combine per-tree Shapley values the same way the ensemble combines predictions (e.g. average, for a random forest) — this is exactly the Additivity axiom from [[shapley-values]] doing the work.</span>
+- **TreeSHAP phụ thuộc đường đi (path-dependent)** đẩy đồng thời *tất cả* các tập con liên minh xuống cây, theo dõi tại mỗi phép tách (split) có bao nhiêu quan sát huấn luyện rơi vào mỗi tập con — một phép tính mang màu sắc kỳ vọng có điều kiện chứ không phải phép tính biên. Đây từng là mặc định ban đầu của gói `shap`; hiện nay gói này mặc định dùng phiên bản can thiệp.<br><span class="en">**Path-dependent TreeSHAP** pushes *all* coalition subsets down the tree simultaneously, tracking at each split how many training instances fall into each subset — a conditional-expectation-flavored computation rather than a marginal one. This was the `shap` package's original default; the package now defaults to interventional instead.</span>
 
-The book is candid that the full internals of both variants are intricate enough that even the author
-describes giving only "the rough idea" rather than a complete derivation — a genuinely compressed part of the
-chapter worth flagging as a place to go to the original paper for full rigor.
+Sách thẳng thắn thừa nhận rằng chi tiết bên trong của cả hai biến thể phức tạp đến mức chính tác giả cũng nói chỉ trình bày "ý tưởng sơ lược" thay vì một phép suy dẫn đầy đủ — một phần thực sự bị nén lại của chương, đáng được đánh dấu là nơi cần tìm đến bài báo gốc để có đầy đủ tính chặt chẽ.<br><span class="en">The book is candid that the full internals of both variants are intricate enough that even the author describes giving only "the rough idea" rather than a complete derivation — a genuinely compressed part of the chapter worth flagging as a place to go to the original paper for full rigor.</span>
 
-**Why the distinction matters in practice**: path-dependent TreeSHAP's conditional-like behavior means a feature
-*uninvolved* in the prediction can still receive a nonzero attribution if it's correlated with an involved
-feature (Sundararajan & Najmi 2020; Janzing, Minorics & Blöbaum 2020) — because conditioning on a correlated
-feature silently changes the value function itself, which is a different game than the one classic Shapley
-values solve. This is the same marginal-vs-conditional tension flagged on [[shapley-values]], now made concrete
-in a specific fast estimator.
+**Vì sao sự phân biệt này quan trọng trong thực tế**: hành vi gần giống có điều kiện của TreeSHAP phụ thuộc đường đi có nghĩa là một đặc trưng *không tham gia* vào dự đoán vẫn có thể nhận một phân bổ khác không nếu nó tương quan với một đặc trưng có tham gia (Sundararajan & Najmi 2020; Janzing, Minorics & Blöbaum 2020) — vì việc lấy điều kiện theo một đặc trưng tương quan âm thầm thay đổi chính hàm giá trị, tức là một trò chơi khác với trò chơi mà giá trị Shapley cổ điển giải. Đây là cùng sự giằng co giữa biên và có điều kiện đã được nêu trên [[shapley-values]], nay được cụ thể hoá trong một bộ ước lượng nhanh cụ thể.<br><span class="en">**Why the distinction matters in practice**: path-dependent TreeSHAP's conditional-like behavior means a feature *uninvolved* in the prediction can still receive a nonzero attribution if it's correlated with an involved feature (Sundararajan & Najmi 2020; Janzing, Minorics & Blöbaum 2020) — because conditioning on a correlated feature silently changes the value function itself, which is a different game than the one classic Shapley values solve. This is the same marginal-vs-conditional tension flagged on [[shapley-values]], now made concrete in a specific fast estimator.</span>
 
-### Permutation method
+### Phương pháp hoán vị - <span class="en">Permutation method</span>
 
-The most efficient **model-agnostic** estimator (works for any model, not just trees). Worked through with the
-apartment's four features $x_\text{park}, x_\text{cat}, x_\text{area}, x_\text{floor}$: draw a random
-permutation, e.g. $(x_\text{cat}, x_\text{area}, x_\text{park}, x_\text{floor})$, and build up coalitions
-left-to-right — add $x_\text{cat}$ to $\emptyset$, then $x_\text{area}$ to $\{x_\text{cat}\}$, then
-$x_\text{park}$ to $\{x_\text{cat},x_\text{area}\}$, then $x_\text{floor}$ to the triple — while *simultaneously*
-walking the same permutation right-to-left (add $x_\text{floor}$ to $\emptyset$, then $x_\text{park}$, then
-$x_\text{area}$, then $x_\text{cat}$). This **antithetic sampling** (forward + backward) is efficient because
-consecutive coalitions share most of their members — the prediction for $\{x_\text{cat},x_\text{area}\}$ is
-reused both to compute $x_\text{park}$'s marginal contribution (added next) and $x_\text{area}$'s (added
-previous step) — so each new feature added costs only one new model call, not a fresh coalition evaluation from
-scratch. Formally, with $o(k)$ the $k$-th sampled permutation:
+Bộ ước lượng **độc lập với mô hình (model-agnostic)** hiệu quả nhất (hoạt động với mọi mô hình, không chỉ cây). Minh hoạ với bốn đặc trưng của căn hộ $x_\text{park}, x_\text{cat}, x_\text{area}, x_\text{floor}$: rút một hoán vị (permutation) ngẫu nhiên, ví dụ $(x_\text{cat}, x_\text{area}, x_\text{park}, x_\text{floor})$, và xây dựng dần các liên minh từ trái sang phải — thêm $x_\text{cat}$ vào $\emptyset$, rồi $x_\text{area}$ vào $\{x_\text{cat}\}$, rồi $x_\text{park}$ vào $\{x_\text{cat},x_\text{area}\}$, rồi $x_\text{floor}$ vào bộ ba — đồng thời đi *song song* theo cùng hoán vị đó từ phải sang trái (thêm $x_\text{floor}$ vào $\emptyset$, rồi $x_\text{park}$, rồi $x_\text{area}$, rồi $x_\text{cat}$). Cách **lấy mẫu đối ngẫu (antithetic sampling)** này (xuôi + ngược) hiệu quả vì các liên minh liên tiếp có chung phần lớn thành viên — dự đoán cho $\{x_\text{cat},x_\text{area}\}$ được dùng lại cả để tính đóng góp biên của $x_\text{park}$ (được thêm vào tiếp theo) lẫn của $x_\text{area}$ (được thêm vào ở bước trước) — nên mỗi đặc trưng mới được thêm vào chỉ tốn một lần gọi mô hình mới, chứ không phải đánh giá lại một liên minh từ đầu. Một cách hình thức, với $o(k)$ là hoán vị được lấy mẫu thứ $k$:<br><span class="en">The most efficient **model-agnostic** estimator (works for any model, not just trees). Worked through with the apartment's four features $x_\text{park}, x_\text{cat}, x_\text{area}, x_\text{floor}$: draw a random permutation, e.g. $(x_\text{cat}, x_\text{area}, x_\text{park}, x_\text{floor})$, and build up coalitions left-to-right — add $x_\text{cat}$ to $\emptyset$, then $x_\text{area}$ to $\{x_\text{cat}\}$, then $x_\text{park}$ to $\{x_\text{cat},x_\text{area}\}$, then $x_\text{floor}$ to the triple — while *simultaneously* walking the same permutation right-to-left (add $x_\text{floor}$ to $\emptyset$, then $x_\text{park}$, then $x_\text{area}$, then $x_\text{cat}$). This **antithetic sampling** (forward + backward) is efficient because consecutive coalitions share most of their members — the prediction for $\{x_\text{cat},x_\text{area}\}$ is reused both to compute $x_\text{park}$'s marginal contribution (added next) and $x_\text{area}$'s (added previous step) — so each new feature added costs only one new model call, not a fresh coalition evaluation from scratch. Formally, with $o(k)$ the $k$-th sampled permutation:</span>
 
 $$
 \hat\phi_j^{(i)} = \frac{1}{2m}\sum_{k=1}^m \big(\hat\Delta_{o(k),j} + \hat\Delta_{-o(k),j}\big)
 $$
 
-— average the forward-permutation and backward-permutation marginal contributions for feature $j$ across $m$
-sampled permutations. This method **always exactly satisfies the Efficiency axiom** by construction (the SHAP
-values from one permutation already sum to the full prediction gap), and per Mitchell et al. (2022) it performs
-very well relative to other sampling estimators. The `shap` package defaults to about 10 permutations.
+— lấy trung bình các đóng góp biên của hoán vị xuôi và hoán vị ngược cho đặc trưng $j$ trên $m$ hoán vị được lấy mẫu. Phương pháp này **luôn thoả mãn chính xác tiên đề Hiệu quả** ngay từ cách xây dựng (các giá trị SHAP từ một hoán vị đã cộng lại bằng toàn bộ khoảng chênh của dự đoán), và theo Mitchell et al. (2022), nó hoạt động rất tốt so với các bộ ước lượng lấy mẫu khác. Gói `shap` mặc định dùng khoảng 10 hoán vị.<br><span class="en">— average the forward-permutation and backward-permutation marginal contributions for feature $j$ across $m$ sampled permutations. This method **always exactly satisfies the Efficiency axiom** by construction (the SHAP values from one permutation already sum to the full prediction gap), and per Mitchell et al. (2022) it performs very well relative to other sampling estimators. The `shap` package defaults to about 10 permutations.</span>
 
-## Worked example: penguin sex classification
+## Ví dụ minh hoạ: phân loại giới tính chim cánh cụt - <span class="en">Worked example: penguin sex classification</span>
 
-A 100-tree random forest predicting penguin sex, explained with fast interventional TreeSHAP using the marginal
-(not conditional) distribution — so the interpretation matches plain Shapley values exactly, just computed
-faster. The package visualizes attributions as **force plots**: each feature is an arrow pushing the prediction
-up (positive Shapley value) or down (negative) from a baseline (the average prediction across all instances, in
-this case 0.47), with all the forces balancing exactly at the instance's actual predicted value. One example
-penguin gets a high P(Adelie) driven mainly by a small bill length; another gets a low P(Adelie) driven by both
-large bill length and large flipper length.
+Một rừng ngẫu nhiên 100 cây dự đoán giới tính chim cánh cụt, được giải thích bằng TreeSHAP can thiệp nhanh với phân phối biên (không phải có điều kiện) — nên cách diễn giải khớp chính xác với giá trị Shapley thông thường, chỉ được tính nhanh hơn. Gói này trực quan hoá các phân bổ dưới dạng **biểu đồ lực (force plot)**: mỗi đặc trưng là một mũi tên đẩy dự đoán lên (giá trị Shapley dương) hoặc xuống (âm) so với một đường cơ sở (dự đoán trung bình trên tất cả các quan sát, trong trường hợp này là 0.47), với tất cả các lực cân bằng chính xác tại giá trị dự đoán thực tế của quan sát. Một con chim cánh cụt ví dụ nhận P(Adelie) cao, chủ yếu do chiều dài mỏ nhỏ; một con khác nhận P(Adelie) thấp do cả chiều dài mỏ lớn lẫn chiều dài vây lớn.<br><span class="en">A 100-tree random forest predicting penguin sex, explained with fast interventional TreeSHAP using the marginal (not conditional) distribution — so the interpretation matches plain Shapley values exactly, just computed faster. The package visualizes attributions as **force plots**: each feature is an arrow pushing the prediction up (positive Shapley value) or down (negative) from a baseline (the average prediction across all instances, in this case 0.47), with all the forces balancing exactly at the instance's actual predicted value. One example penguin gets a high P(Adelie) driven mainly by a small bill length; another gets a low P(Adelie) driven by both large bill length and large flipper length.</span>
 
-## Global aggregation — SHAP's real differentiator over plain Shapley values
+## Tổng hợp toàn cục — điểm khác biệt thực sự của SHAP so với giá trị Shapley thông thường - <span class="en">Global aggregation — SHAP's real differentiator over plain Shapley values</span>
 
-Stacking per-instance Shapley values into an $n\times p$ matrix (one row per instance, one column per feature)
-unlocks a suite of global views built from the *same atomic unit* as the local explanations — this shared
-foundation is what the chapter frames as SHAP's biggest practical advantage over stitching together unrelated
-local (LIME) and global (PDP, permutation importance) methods:
+Xếp chồng giá trị Shapley của từng quan sát thành một ma trận $n\times p$ (một hàng cho mỗi quan sát, một cột cho mỗi đặc trưng) mở ra một bộ các góc nhìn toàn cục được xây dựng từ *cùng một đơn vị nguyên tử* với các lời giải thích cục bộ (local) — nền tảng chung này là điều mà chương sách coi là lợi thế thực tiễn lớn nhất của SHAP so với việc chắp vá các phương pháp cục bộ (LIME) và toàn cục (PDP, tầm quan trọng theo hoán vị) không liên quan đến nhau:<br><span class="en">Stacking per-instance Shapley values into an $n\times p$ matrix (one row per instance, one column per feature) unlocks a suite of global views built from the *same atomic unit* as the local explanations — this shared foundation is what the chapter frames as SHAP's biggest practical advantage over stitching together unrelated local (LIME) and global (PDP, permutation importance) methods:</span>
 
-- **SHAP feature importance** — average the *absolute* Shapley value per feature across all instances:
-  $I_j = \frac{1}{n}\sum_i |\phi_j^{(i)}|$. In the penguin example, body mass tops the ranking, moving predicted
-  probability by about 0.25 on average. An alternative to [[permutation-feature-importance]] with a genuinely
-  different definition of "important": magnitude of attribution vs. loss increase from shuffling.
-- **Summary plot** — one point per (instance, feature) pair: y-axis is the feature (ranked by importance),
-  x-axis is the Shapley value, color encodes the feature's raw value (low→high), with overlapping points
-  jittered vertically to show density. This single chart layers importance ranking, direction of effect, and
-  spread all at once — e.g. showing that higher body mass pushes P(female) down, and that body mass also has
-  the widest range of effects across penguins.
-- **Dependence plot** — plot $\{(x_j^{(i)}, \phi_j^{(i)})\}_{i=1}^n$ for one feature $j$: feature value on the
-  x-axis, that instance's Shapley value on the y-axis. An alternative to
-  [[partial-dependence-plot]]/[[accumulated-local-effects]] that additionally shows *variance* at each x
-  position — dispersion at a given feature value signals an interaction with some other feature, information
-  PDP/ALE's mean-only curves can't show. The dependence plot can be automatically colored by whichever other
-  feature interacts most strongly (see interaction values below).
-- **SHAP interaction values** — a pairwise Shapley-style interaction index that isolates the *pure* interaction
-  effect between features $i$ and $j$, after subtracting out their individual main effects:
-  $$\phi_{i,j} = \sum_{S \subseteq \setminus\{i,j\}} \frac{|S|!(M-|S|-2)!}{2(M-1)!}\,\delta_{ij}(S), \qquad
-  \delta_{ij}(S) = \hat f_\mathbf{x}(S\cup\{i,j\}) - \hat f_\mathbf{x}(S\cup\{i\}) - \hat f_\mathbf{x}(S\cup\{j\}) + \hat f_\mathbf{x}(S)$$
-  — averaged over coalitions the same way ordinary Shapley values are. Computing this for every feature pair
-  yields one $M\times M$ interaction matrix per instance. In the penguin example, coloring the bill-length
-  dependence plot by body mass (the strongest detected interaction) shows that for longer bills, bill length's
-  contribution to P(Adelie) diverges depending on body mass. For deeper interaction analysis, the book points to
-  the dedicated `shapiq` package (Muschalik et al. 2024).
-- **Clustering by explanation similarity** — because every Shapley value lives on the same prediction-scale
-  unit (unlike raw features, which might mix meters, percentages, and sensor units with no common scale),
-  instances can be clustered directly on their Shapley-value vectors using any standard clustering method (e.g.
-  hierarchical agglomerative clustering), grouping instances by *why* the model predicted what it did rather
-  than by superficial feature similarity. The book visualizes this as many force plots rotated vertically and
-  ordered by clustering similarity, side by side.
+- **Tầm quan trọng của đặc trưng (feature importance) theo SHAP** — lấy trung bình giá trị *tuyệt đối* của giá trị Shapley cho mỗi đặc trưng trên tất cả các quan sát: $I_j = \frac{1}{n}\sum_i |\phi_j^{(i)}|$. Trong ví dụ chim cánh cụt, khối lượng cơ thể đứng đầu bảng xếp hạng, làm thay đổi xác suất dự đoán trung bình khoảng 0.25. Một lựa chọn thay thế cho [[permutation-feature-importance]] với một định nghĩa thực sự khác về "quan trọng": độ lớn của phân bổ so với mức tăng hàm mất mát khi xáo trộn.<br><span class="en">**SHAP feature importance** — average the *absolute* Shapley value per feature across all instances: $I_j = \frac{1}{n}\sum_i |\phi_j^{(i)}|$. In the penguin example, body mass tops the ranking, moving predicted probability by about 0.25 on average. An alternative to [[permutation-feature-importance]] with a genuinely different definition of "important": magnitude of attribution vs. loss increase from shuffling.</span>
+- **Biểu đồ tóm tắt (summary plot)** — một điểm cho mỗi cặp (quan sát, đặc trưng): trục y là đặc trưng (xếp hạng theo mức độ quan trọng), trục x là giá trị Shapley, màu sắc mã hoá giá trị gốc của đặc trưng (thấp→cao), với các điểm chồng lên nhau được rung lắc theo chiều dọc để thể hiện mật độ. Biểu đồ duy nhất này chồng cùng lúc thứ hạng mức độ quan trọng, chiều hướng của tác động và độ phân tán — ví dụ cho thấy khối lượng cơ thể cao hơn đẩy P(female) xuống, và khối lượng cơ thể cũng có khoảng tác động rộng nhất giữa các con chim cánh cụt.<br><span class="en">**Summary plot** — one point per (instance, feature) pair: y-axis is the feature (ranked by importance), x-axis is the Shapley value, color encodes the feature's raw value (low→high), with overlapping points jittered vertically to show density. This single chart layers importance ranking, direction of effect, and spread all at once — e.g. showing that higher body mass pushes P(female) down, and that body mass also has the widest range of effects across penguins.</span>
+- **Biểu đồ phụ thuộc (dependence plot)** — vẽ $\{(x_j^{(i)}, \phi_j^{(i)})\}_{i=1}^n$ cho một đặc trưng $j$: giá trị đặc trưng trên trục x, giá trị Shapley của quan sát đó trên trục y. Một lựa chọn thay thế cho [[partial-dependence-plot]]/[[accumulated-local-effects]] còn cho thấy thêm *phương sai* tại mỗi vị trí x — độ phân tán tại một giá trị đặc trưng cho trước báo hiệu một tương tác với một đặc trưng nào đó khác, một thông tin mà các đường cong chỉ thể hiện giá trị trung bình của PDP/ALE không thể hiện được. Biểu đồ phụ thuộc có thể được tự động tô màu theo đặc trưng khác nào tương tác mạnh nhất (xem giá trị tương tác bên dưới).<br><span class="en">**Dependence plot** — plot $\{(x_j^{(i)}, \phi_j^{(i)})\}_{i=1}^n$ for one feature $j$: feature value on the x-axis, that instance's Shapley value on the y-axis. An alternative to [[partial-dependence-plot]]/[[accumulated-local-effects]] that additionally shows *variance* at each x position — dispersion at a given feature value signals an interaction with some other feature, information PDP/ALE's mean-only curves can't show. The dependence plot can be automatically colored by whichever other feature interacts most strongly (see interaction values below).</span>
+- **Giá trị tương tác SHAP** — một chỉ số tương tác theo cặp kiểu Shapley, cô lập tác động tương tác *thuần tuý* giữa các đặc trưng $i$ và $j$, sau khi trừ đi các tác động chính riêng lẻ của chúng: $$\phi_{i,j} = \sum_{S \subseteq \setminus\{i,j\}} \frac{|S|!(M-|S|-2)!}{2(M-1)!}\,\delta_{ij}(S), \qquad \delta_{ij}(S) = \hat f_\mathbf{x}(S\cup\{i,j\}) - \hat f_\mathbf{x}(S\cup\{i\}) - \hat f_\mathbf{x}(S\cup\{j\}) + \hat f_\mathbf{x}(S)$$ — được lấy trung bình trên các liên minh theo cùng cách như giá trị Shapley thông thường. Tính điều này cho mọi cặp đặc trưng sẽ cho ra một ma trận tương tác $M\times M$ cho mỗi quan sát. Trong ví dụ chim cánh cụt, tô màu biểu đồ phụ thuộc của chiều dài mỏ theo khối lượng cơ thể (tương tác mạnh nhất được phát hiện) cho thấy với những chiếc mỏ dài hơn, đóng góp của chiều dài mỏ vào P(Adelie) phân hoá tuỳ theo khối lượng cơ thể. Để phân tích tương tác sâu hơn, sách chỉ đến gói chuyên dụng `shapiq` (Muschalik et al. 2024).<br><span class="en">**SHAP interaction values** — a pairwise Shapley-style interaction index that isolates the *pure* interaction effect between features $i$ and $j$, after subtracting out their individual main effects: $$\phi_{i,j} = \sum_{S \subseteq \setminus\{i,j\}} \frac{|S|!(M-|S|-2)!}{2(M-1)!}\,\delta_{ij}(S), \qquad \delta_{ij}(S) = \hat f_\mathbf{x}(S\cup\{i,j\}) - \hat f_\mathbf{x}(S\cup\{i\}) - \hat f_\mathbf{x}(S\cup\{j\}) + \hat f_\mathbf{x}(S)$$ — averaged over coalitions the same way ordinary Shapley values are. Computing this for every feature pair yields one $M\times M$ interaction matrix per instance. In the penguin example, coloring the bill-length dependence plot by body mass (the strongest detected interaction) shows that for longer bills, bill length's contribution to P(Adelie) diverges depending on body mass. For deeper interaction analysis, the book points to the dedicated `shapiq` package (Muschalik et al. 2024).</span>
+- **Phân cụm theo mức độ tương đồng của lời giải thích** — vì mọi giá trị Shapley đều nằm trên cùng một đơn vị thang dự đoán (không giống các đặc trưng gốc, vốn có thể trộn lẫn mét, phần trăm và đơn vị cảm biến mà không có thang đo chung), các quan sát có thể được phân cụm trực tiếp theo vector giá trị Shapley của chúng bằng bất kỳ phương pháp phân cụm tiêu chuẩn nào (ví dụ phân cụm phân cấp gộp), nhóm các quan sát theo *lý do* mô hình đưa ra dự đoán như vậy thay vì theo sự tương đồng bề ngoài của các đặc trưng. Sách trực quan hoá điều này bằng nhiều biểu đồ lực được xoay dọc và sắp thứ tự theo mức độ tương đồng khi phân cụm, đặt cạnh nhau.<br><span class="en">**Clustering by explanation similarity** — because every Shapley value lives on the same prediction-scale unit (unlike raw features, which might mix meters, percentages, and sensor units with no common scale), instances can be clustered directly on their Shapley-value vectors using any standard clustering method (e.g. hierarchical agglomerative clustering), grouping instances by *why* the model predicted what it did rather than by superficial feature similarity. The book visualizes this as many force plots rotated vertically and ordered by clustering similarity, side by side.</span>
 
-## Strengths
+## Điểm mạnh - <span class="en">Strengths</span>
 
-- Inherits all Shapley guarantees: **solid theory, fair distribution, contrastive explanations**.
-- **Fast for tree ensembles** — arguably the single biggest reason Shapley-value-based explanation became
-  mainstream, since slow computation was historically the main adoption barrier.
-- **Connects LIME and Shapley values** into one theoretical picture, helping unify the interpretable-ML field
-  rather than leaving it as a pile of unrelated heuristics.
-- **One atomic unit for local and global interpretation**: unlike combining LIME (local) with PDP/permutation
-  importance (global) from unrelated foundations, SHAP's local attributions and global summaries are
-  mathematically consistent with each other by construction.
+- Thừa hưởng mọi bảo đảm của Shapley: **nền tảng lý thuyết vững chắc, phân bổ công bằng, lời giải thích mang tính đối chiếu**.<br><span class="en">Inherits all Shapley guarantees: **solid theory, fair distribution, contrastive explanations**.</span>
+- **Nhanh với các tập hợp cây** — có lẽ là lý do lớn nhất khiến việc giải thích dựa trên giá trị Shapley trở nên phổ biến, vì tốc độ tính toán chậm từng là rào cản chính đối với việc áp dụng.<br><span class="en">**Fast for tree ensembles** — arguably the single biggest reason Shapley-value-based explanation became mainstream, since slow computation was historically the main adoption barrier.</span>
+- **Kết nối LIME và giá trị Shapley** vào một bức tranh lý thuyết chung, giúp thống nhất lĩnh vực học máy diễn giải được (interpretable ML) thay vì để nó là một đống các heuristic không liên quan đến nhau.<br><span class="en">**Connects LIME and Shapley values** into one theoretical picture, helping unify the interpretable-ML field rather than leaving it as a pile of unrelated heuristics.</span>
+- **Một đơn vị nguyên tử cho cả diễn giải cục bộ và toàn cục**: không giống việc kết hợp LIME (cục bộ) với PDP/tầm quan trọng theo hoán vị (toàn cục) từ những nền tảng không liên quan, các phân bổ cục bộ và các bản tóm tắt toàn cục của SHAP nhất quán với nhau về mặt toán học ngay từ cách xây dựng.<br><span class="en">**One atomic unit for local and global interpretation**: unlike combining LIME (local) with PDP/permutation importance (global) from unrelated foundations, SHAP's local attributions and global summaries are mathematically consistent with each other by construction.</span>
 
-## Limitations
+## Hạn chế - <span class="en">Limitations</span>
 
-- **KernelSHAP is slow** — impractical at scale, and all the global aggregation plots need Shapley values
-  computed for *many* instances, compounding the cost.
-- **KernelSHAP (and marginal-distribution TreeSHAP) ignores feature dependence** — the same correlated-feature
-  problem as [[shapley-values]]/[[permutation-feature-importance]]: sampling replacement values from the
-  marginal distribution over-weights unlikely combined instances.
-- **Path-dependent TreeSHAP can give unintuitive nonzero attributions** to features with no real causal role in
-  the prediction, because it silently swaps in a conditional-expectation value function.
-- Inherits **all of Shapley values' misinterpretation risks** (not a sensitivity measure, not "prediction if
-  removed," always relative to a reference dataset).
-- **Deliberately gameable**: Slack et al. (2020) show SHAP explanations can be constructed to mask a biased
-  model — not a problem for the data scientist producing the explanation (arguably an advantage if they're
-  acting in bad faith), but a real concern for anyone *receiving* a SHAP explanation and trying to trust it, the
-  same critique leveled at [[lime]].
+- **KernelSHAP chậm** — không khả thi ở quy mô lớn, và tất cả các biểu đồ tổng hợp toàn cục đều cần giá trị Shapley được tính cho *nhiều* quan sát, làm chi phí càng tăng thêm.<br><span class="en">**KernelSHAP is slow** — impractical at scale, and all the global aggregation plots need Shapley values computed for *many* instances, compounding the cost.</span>
+- **KernelSHAP (và TreeSHAP dùng phân phối biên) bỏ qua sự phụ thuộc giữa các đặc trưng** — cùng vấn đề đặc trưng tương quan như [[shapley-values]]/[[permutation-feature-importance]]: lấy mẫu các giá trị thay thế từ phân phối biên đặt quá nhiều trọng số lên những quan sát kết hợp khó xảy ra.<br><span class="en">**KernelSHAP (and marginal-distribution TreeSHAP) ignores feature dependence** — the same correlated-feature problem as [[shapley-values]]/[[permutation-feature-importance]]: sampling replacement values from the marginal distribution over-weights unlikely combined instances.</span>
+- **TreeSHAP phụ thuộc đường đi có thể cho ra các phân bổ khác không phản trực giác** cho những đặc trưng không có vai trò nhân quả thực sự nào trong dự đoán, vì nó âm thầm thay bằng một hàm giá trị kỳ vọng có điều kiện.<br><span class="en">**Path-dependent TreeSHAP can give unintuitive nonzero attributions** to features with no real causal role in the prediction, because it silently swaps in a conditional-expectation value function.</span>
+- Thừa hưởng **mọi nguy cơ diễn giải sai của giá trị Shapley** (không phải thước đo độ nhạy, không phải "dự đoán nếu bị loại bỏ", luôn tương đối so với một bộ dữ liệu tham chiếu).<br><span class="en">Inherits **all of Shapley values' misinterpretation risks** (not a sensitivity measure, not "prediction if removed," always relative to a reference dataset).</span>
+- **Có thể bị cố ý thao túng**: Slack et al. (2020) chỉ ra rằng các lời giải thích SHAP có thể được xây dựng để che giấu một mô hình bị thiên lệch (bias) — không phải vấn đề với nhà khoa học dữ liệu tạo ra lời giải thích (thậm chí có thể là một lợi thế nếu họ hành động với ý đồ xấu), nhưng là mối lo ngại thực sự với bất kỳ ai *nhận* một lời giải thích SHAP và cố gắng tin tưởng nó, cũng chính là lời phê bình nhắm vào [[lime]].<br><span class="en">**Deliberately gameable**: Slack et al. (2020) show SHAP explanations can be constructed to mask a biased model — not a problem for the data scientist producing the explanation (arguably an advantage if they're acting in bad faith), but a real concern for anyone *receiving* a SHAP explanation and trying to trust it, the same critique leveled at [[lime]].</span>
 
-## Software
+## Phần mềm - <span class="en">Software</span>
 
-Lundberg's `shap` Python package (now maintained by a larger team) is the reference implementation, integrated
-directly into `xgboost`, `LightGBM`, and the general-purpose `PiML` toolbox; R has `shapper` and `fastshap`, plus
-built-in SHAP support in the R `xgboost` package. Pairwise interaction analysis specifically has its own
-package, `shapiq`.
+Gói Python `shap` của Lundberg (nay được duy trì bởi một nhóm lớn hơn) là bản cài đặt tham chiếu, được tích hợp trực tiếp vào `xgboost`, `LightGBM` và bộ công cụ đa năng `PiML`; R có `shapper` và `fastshap`, cùng với hỗ trợ SHAP có sẵn trong gói R `xgboost`. Riêng phân tích tương tác theo cặp có gói riêng, `shapiq`.<br><span class="en">Lundberg's `shap` Python package (now maintained by a larger team) is the reference implementation, integrated directly into `xgboost`, `LightGBM`, and the general-purpose `PiML` toolbox; R has `shapper` and `fastshap`, plus built-in SHAP support in the R `xgboost` package. Pairwise interaction analysis specifically has its own package, `shapiq`.</span>
 
-## Related
+## Liên quan - <span class="en">Related</span>
 
-- [[shapley-values]] — the underlying theory; SHAP is a specific estimation/presentation layer on top, not a
-  competing method — the most important link in this cluster, read bidirectionally
-- [[coalition]] — the coalition-vector vocabulary SHAP's additive-attribution framing is built on
-- [[lime]] — same additive-attribution mathematical form, unified via the SHAP kernel argument above
-- [[partial-dependence-plot]], [[accumulated-local-effects]] — alternatives to SHAP dependence plots at the
-  global level
-- [[permutation-feature-importance]] — a rival global importance measure with a different definition of
-  "important" (loss-increase vs. attribution-magnitude)
-- [[shapley-axioms]] — the four properties SHAP inherits and renames (Efficiency → "local accuracy")
-- [[feature-interaction]] — the book's dedicated treatment of interaction detection, which SHAP interaction
-  values give a Shapley-consistent, per-instance-decomposable alternative to
-- [[saliency-maps]], [[detecting-concepts]] — the neural-network-specific side of feature/concept attribution;
-  SHAP itself is model-agnostic and applies to networks too, but these chapters use gradient- or concept-based
-  mechanisms instead
-- [[interpretability]], [[fidelity]] — the contrastive-explanation and truthfulness lenses this whole cluster
-  is built on
+- [[shapley-values]] — lý thuyết nền tảng; SHAP là một lớp ước lượng/trình bày cụ thể đặt lên trên, không phải một phương pháp cạnh tranh — liên kết quan trọng nhất trong cụm này, nên đọc theo cả hai chiều<br><span class="en">[[shapley-values]] — the underlying theory; SHAP is a specific estimation/presentation layer on top, not a competing method — the most important link in this cluster, read bidirectionally</span>
+- [[coalition]] — bộ từ vựng về vector liên minh mà cách nhìn phân bổ cộng tính của SHAP được xây dựng trên đó<br><span class="en">[[coalition]] — the coalition-vector vocabulary SHAP's additive-attribution framing is built on</span>
+- [[lime]] — cùng dạng toán học phân bổ cộng tính, được thống nhất thông qua lập luận về kernel SHAP ở trên<br><span class="en">[[lime]] — same additive-attribution mathematical form, unified via the SHAP kernel argument above</span>
+- [[partial-dependence-plot]], [[accumulated-local-effects]] — các lựa chọn thay thế cho biểu đồ phụ thuộc SHAP ở cấp độ toàn cục<br><span class="en">[[partial-dependence-plot]], [[accumulated-local-effects]] — alternatives to SHAP dependence plots at the global level</span>
+- [[permutation-feature-importance]] — một thước đo tầm quan trọng toàn cục đối thủ với một định nghĩa khác về "quan trọng" (mức tăng hàm mất mát so với độ lớn phân bổ)<br><span class="en">[[permutation-feature-importance]] — a rival global importance measure with a different definition of "important" (loss-increase vs. attribution-magnitude)</span>
+- [[shapley-axioms]] — bốn tính chất mà SHAP thừa hưởng và đổi tên (Hiệu quả → "độ chính xác cục bộ")<br><span class="en">[[shapley-axioms]] — the four properties SHAP inherits and renames (Efficiency → "local accuracy")</span>
+- [[feature-interaction]] — phần trình bày chuyên biệt của sách về phát hiện tương tác, mà giá trị tương tác SHAP cung cấp một lựa chọn thay thế nhất quán với Shapley và có thể phân rã theo từng quan sát<br><span class="en">[[feature-interaction]] — the book's dedicated treatment of interaction detection, which SHAP interaction values give a Shapley-consistent, per-instance-decomposable alternative to</span>
+- [[saliency-maps]], [[detecting-concepts]] — khía cạnh đặc thù cho mạng nơ-ron (neural network) của việc phân bổ theo đặc trưng/khái niệm; bản thân SHAP độc lập với mô hình và cũng áp dụng được cho mạng nơ-ron, nhưng các chương này dùng các cơ chế dựa trên gradient hoặc dựa trên khái niệm thay thế<br><span class="en">[[saliency-maps]], [[detecting-concepts]] — the neural-network-specific side of feature/concept attribution; SHAP itself is model-agnostic and applies to networks too, but these chapters use gradient- or concept-based mechanisms instead</span>
+- [[interpretability]], [[fidelity]] — các lăng kính về lời giải thích mang tính đối chiếu và tính trung thực mà toàn bộ cụm này được xây dựng trên đó<br><span class="en">[[interpretability]], [[fidelity]] — the contrastive-explanation and truthfulness lenses this whole cluster is built on</span>

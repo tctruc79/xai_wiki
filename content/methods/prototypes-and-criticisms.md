@@ -1,136 +1,68 @@
 ---
-title: Prototypes and Criticisms
+title: "Nguyên mẫu và phản mẫu (Prototypes and Criticisms)"
 category: methods
 subcategory: global-agnostic
 chapter: 26
 status: fleshed-out
 tags: [mmd-critic, example-based, prototype, criticism, kernel-methods, maximum-mean-discrepancy]
 updated: 2026-07-23
+lang: vi
 ---
 
+# Nguyên mẫu và phản mẫu (Prototypes and Criticisms) - <span class="en">Prototypes and Criticisms</span>
 
-# Prototypes and Criticisms
+Nguồn: Chương 26 của sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch26), [bản gốc](https://christophm.github.io/interpretable-ml-book/proto.html))<br><span class="en">Source: Ch. 26 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch26), [original](https://christophm.github.io/interpretable-ml-book/proto.html))</span>
 
-Source: Ch. 26 of the book ([raw](https://christophm.github.io/interpretable-ml-book/proto.html), [original](https://christophm.github.io/interpretable-ml-book/proto.html))
+## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 
-## Core idea
+Một cách tóm tắt dựa trên ví dụ, phi tham số cho một tập dữ liệu (hoặc cho hành vi của một mô hình trên tập đó) bằng **các quan sát (instance) thực sự** thay vì một hàm được khớp. Một **nguyên mẫu (prototype)** là một điểm dữ liệu (data point) thật đại diện cho một vùng của dữ liệu; một **phản mẫu (criticism)** là một điểm dữ liệu thật được các nguyên mẫu đã chọn đại diện kém — một ngoại lai so với những nguyên mẫu đã được chọn, chứ không nhất thiết là ngoại lai toàn cục (global). Chỉ riêng nguyên mẫu (ví dụ từ k-medoids, hoặc thậm chí chọn thủ công) đã tóm tắt cấu trúc "bình thường" của dữ liệu; phản mẫu đánh dấu chính xác những gì bản tóm tắt đó còn thiếu. Phương pháp trung tâm của chương này, **MMD-critic** (Kim, Khanna & Koyejo 2016), nổi bật ở chỗ tìm cả hai cùng lúc, trong một khuôn khổ thống nhất, thay vì cần một quy trình tuỳ biến riêng cho phản mẫu sau khi đã chọn nguyên mẫu.<br><span class="en">An example-based, non-parametric way to summarize a dataset (or a model's behavior over it) using **actual instances** rather than a fitted function. A **prototype** is a real data point representative of a region of the data; a **criticism** is a real data point poorly represented by the chosen prototypes — an outlier relative to whatever prototypes were picked, not necessarily a global outlier. Prototypes alone (e.g. from k-medoids, or even hand-picked) summarize the "normal" structure of the data; criticisms flag exactly what that summary is missing. This chapter's central method, **MMD-critic** (Kim, Khanna & Koyejo 2016), is distinctive for finding both jointly, in one unified framework, rather than needing a separate ad hoc procedure for criticisms once prototypes are chosen.</span>
 
-An example-based, non-parametric way to summarize a dataset (or a model's behavior over it) using **actual
-instances** rather than a fitted function. A **prototype** is a real data point representative of a region of
-the data; a **criticism** is a real data point poorly represented by the chosen prototypes — an outlier
-relative to whatever prototypes were picked, not necessarily a global outlier. Prototypes alone (e.g. from
-k-medoids, or even hand-picked) summarize the "normal" structure of the data; criticisms flag exactly what that
-summary is missing. This chapter's central method, **MMD-critic** (Kim, Khanna & Koyejo 2016), is distinctive
-for finding both jointly, in one unified framework, rather than needing a separate ad hoc procedure for
-criticisms once prototypes are chosen.
+## Cơ chế: ba thành phần và quy trình tìm kiếm - <span class="en">Mechanics: the three ingredients and the search procedure</span>
 
-## Mechanics: the three ingredients and the search procedure
+MMD-critic cần ba thành phần, cộng với một chiến lược tìm kiếm:<br><span class="en">MMD-critic needs three ingredients, plus a search strategy:</span>
 
-MMD-critic needs three ingredients, plus a search strategy:
+1. **Một hàm kernel (kernel function)** để ước lượng mật độ dữ liệu cục bộ (local) — ví dụ kernel hàm cơ sở bán kính (radial basis function) $k(\mathbf x,\mathbf x')=\exp(-\gamma\|\mathbf x-\mathbf x'\|^2)$, có giá trị nằm trong khoảng từ 0 (cách nhau vô hạn) đến 1 (hai điểm trùng nhau), với $\gamma$ là một tham số tỷ lệ điều khiển tốc độ độ tương tự suy giảm theo khoảng cách.<br><span class="en">**A kernel function** to estimate local data density — e.g. the radial basis function kernel $k(\mathbf x,\mathbf x')=\exp(-\gamma\|\mathbf x-\mathbf x'\|^2)$, whose value ranges from 0 (infinitely far apart) to 1 (identical points), with $\gamma$ a scaling parameter controlling how quickly similarity decays with distance.</span>
+2. **Độ chênh lệch trung bình cực đại (Maximum Mean Discrepancy, MMD²)**: một thước đo cho biết phân phối do các nguyên mẫu tạo ra khác với phân phối dữ liệu thật đến mức nào, được tính bằng tổng của ba số hạng trung bình kernel:<br><span class="en">**Maximum Mean Discrepancy (MMD²)**: a measure of how different the prototype-induced distribution is from the true data distribution, computed as a sum of three kernel-average terms:</span>
 
-1. **A kernel function** to estimate local data density — e.g. the radial basis function kernel
-   $k(\mathbf x,\mathbf x')=\exp(-\gamma\|\mathbf x-\mathbf x'\|^2)$, whose value ranges from 0 (infinitely far
-   apart) to 1 (identical points), with $\gamma$ a scaling parameter controlling how quickly similarity decays
-   with distance.
-2. **Maximum Mean Discrepancy (MMD²)**: a measure of how different the prototype-induced distribution is from
-   the true data distribution, computed as a sum of three kernel-average terms:
+$$\text{MMD}^2 = \frac{1}{m^2}\sum_{i,j=1}^m k(\mathbf z_i,\mathbf z_j) - \frac{2}{mn}\sum_{i=1}^m\sum_{j=1}^n k(\mathbf z_i,\mathbf x_j) + \frac{1}{n^2}\sum_{i,j=1}^n k(\mathbf x_i,\mathbf x_j)$$
 
-   $$\text{MMD}^2 = \frac{1}{m^2}\sum_{i,j=1}^m k(\mathbf z_i,\mathbf z_j) - \frac{2}{mn}\sum_{i=1}^m\sum_{j=1}^n k(\mathbf z_i,\mathbf x_j) + \frac{1}{n^2}\sum_{i,j=1}^n k(\mathbf x_i,\mathbf x_j)$$
+trong đó $\mathbf z$ là $m$ nguyên mẫu ứng viên (một tập con của dữ liệu), $\mathbf x$ là toàn bộ $n$ điểm dữ liệu. Số hạng 1 là độ gần trung bình giữa nguyên mẫu với nguyên mẫu; số hạng 2 (nhân đôi, bị trừ đi) là độ gần trung bình giữa nguyên mẫu với dữ liệu; số hạng 3 là độ gần trung bình giữa dữ liệu với dữ liệu. Số hạng chéo ở giữa chính là số hạng thực sự kéo MMD² về không: các nguyên mẫu càng nằm gần dữ liệu nói chung (không chỉ gần nhau), số hạng giữa càng bù trừ được hai số hạng kia. $\text{MMD}^2\to 0$ nghĩa là phân phối mật độ mà các nguyên mẫu ngụ ý khớp với phân phối của dữ liệu thật — tức là dùng *tất cả* $n$ điểm làm nguyên mẫu sẽ đưa MMD² về đúng bằng không một cách tầm thường, đó là lý do phương pháp cần tìm một tập con nhỏ, giàu thông tin thay vì chỉ trả về "dùng tất cả". 3. **Hàm nhân chứng (witness function)**: tại một điểm $\mathbf x$ bất kỳ, là hiệu giữa độ gần kernel trung bình của nó tới toàn bộ tập dữ liệu và độ gần kernel trung bình của nó tới tập nguyên mẫu hiện tại:<br><span class="en">where $\mathbf z$ are the $m$ candidate prototypes (a subset of the data), $\mathbf x$ are all $n$ data points. Term 1 is average prototype-to-prototype proximity; term 2 (doubled, subtracted) is average prototype-to-data proximity; term 3 is average data-to-data proximity. The middle, cross term is the one that actually pulls MMD² toward zero: the closer the prototypes sit to the general data (not just to each other), the more that middle term offsets the other two. $\text{MMD}^2\to 0$ means the prototypes' implied density distribution matches the true data's — i.e. using *all* $n$ points as prototypes trivially drives MMD² to exactly zero, which is why the method needs to search for a small, informative subset rather than just returning "use everything." 3. **The witness function**: at any point $\mathbf x$, the difference between its average kernel-proximity to the full dataset and its average kernel-proximity to the current prototype set:</span>
 
-   where $\mathbf z$ are the $m$ candidate prototypes (a subset of the data), $\mathbf x$ are all $n$ data
-   points. Term 1 is average prototype-to-prototype proximity; term 2 (doubled, subtracted) is average
-   prototype-to-data proximity; term 3 is average data-to-data proximity. The middle, cross term is the one
-   that actually pulls MMD² toward zero: the closer the prototypes sit to the general data (not just to each
-   other), the more that middle term offsets the other two. $\text{MMD}^2\to 0$ means the prototypes'
-   implied density distribution matches the true data's — i.e. using *all* $n$ points as prototypes trivially
-   drives MMD² to exactly zero, which is why the method needs to search for a small, informative subset rather
-   than just returning "use everything."
-3. **The witness function**: at any point $\mathbf x$, the difference between its average kernel-proximity to
-   the full dataset and its average kernel-proximity to the current prototype set:
+$$\mathrm{witness}(\mathbf x) = \frac{1}{n}\sum_{i=1}^n k(\mathbf x,\mathbf x^{(i)}) - \frac{1}{m}\sum_{j=1}^m k(\mathbf x,\mathbf z^{(j)})$$
 
-   $$\mathrm{witness}(\mathbf x) = \frac{1}{n}\sum_{i=1}^n k(\mathbf x,\mathbf x^{(i)}) - \frac{1}{m}\sum_{j=1}^m k(\mathbf x,\mathbf z^{(j)})$$
+Gần bằng không nghĩa là lân cận (neighborhood) của $\mathbf x$ đã được các nguyên mẫu đại diện tốt. Giá trị tuyệt đối lớn đánh dấu một ứng viên phản mẫu tốt; **dấu** cũng mang ý nghĩa — âm nghĩa là phân phối nguyên mẫu *ước lượng quá cao* mật độ dữ liệu ở đó (có một nguyên mẫu được đặt gần đó nhưng thực tế có ít điểm dữ liệu thật), dương nghĩa là nguyên mẫu *ước lượng quá thấp* mật độ (nhiều điểm dữ liệu thật tập trung ở đó nhưng không có nguyên mẫu nào được chọn ở gần).<br><span class="en">Near zero means $\mathbf x$'s neighborhood is well represented by the prototypes already. A large absolute value flags a good criticism candidate; the **sign** carries meaning too — negative means the prototype distribution *overestimates* the data density there (a prototype was placed nearby but few real data points actually are), positive means prototypes *underestimate* it (many real data points cluster there but no prototype was chosen nearby).</span>
 
-   Near zero means $\mathbf x$'s neighborhood is well represented by the prototypes already. A large absolute
-   value flags a good criticism candidate; the **sign** carries meaning too — negative means the prototype
-   distribution *overestimates* the data density there (a prototype was placed nearby but few real data points
-   actually are), positive means prototypes *underestimate* it (many real data points cluster there but no
-   prototype was chosen nearby).
+**Thuật toán**: lần lượt thêm một cách tham lam vào tập nguyên mẫu những điểm làm giảm MMD² nhiều nhất, cho đến khi đạt số lượng đã chọn $m$; sau đó, độc lập với cách tìm nguyên mẫu, thêm một cách tham lam những điểm cực đại hoá một hàm mục tiêu (có chính quy hoá, khuyến khích đa dạng) xây dựng trên hàm nhân chứng, cho đến khi đạt số lượng phản mẫu đã chọn. Bộ chính quy hoá khuyến khích đa dạng là quan trọng vì nếu không, tìm kiếm tham lam có thể dồn hết các phản mẫu vào một cụm duy nhất bị đại diện thiếu thay vì trải ra trên nhiều khoảng trống khác nhau trong độ phủ của nguyên mẫu.<br><span class="en">**Algorithm**: greedily add points to the prototype set that most reduce MMD², up to a chosen count $m$; then, independently of how prototypes were found, greedily add points that maximize a (regularized, diversity- encouraging) objective built on the witness function, up to a chosen criticism count. The diversity-encouraging regularizer matters because otherwise the greedy search could pile up all its criticisms in a single under-represented cluster instead of spreading across multiple distinct gaps in the prototype coverage.</span>
 
-**Algorithm**: greedily add points to the prototype set that most reduce MMD², up to a chosen count $m$; then,
-independently of how prototypes were found, greedily add points that maximize a (regularized, diversity-
-encouraging) objective built on the witness function, up to a chosen criticism count. The diversity-encouraging
-regularizer matters because otherwise the greedy search could pile up all its criticisms in a single
-under-represented cluster instead of spreading across multiple distinct gaps in the prototype coverage.
+## Ba cách sử dụng - <span class="en">Three ways to use it</span>
 
-## Three ways to use it
+1. **Hiểu trực tiếp dữ liệu** — làm nổi lên các quan sát tiêu biểu và các trường hợp biên như một công cụ kiểm tra hợp lý hoặc khám phá, độc lập với bất kỳ mô hình nào.<br><span class="en">**Understand the data directly** — surface representative and edge-case instances as a sanity-check or exploratory tool, independent of any model.</span>
+2. **Xây dựng một mô hình diễn giải được (interpretable)**: một bộ phân loại "nguyên mẫu gần nhất", $\hat f(\mathbf x) = \arg\max_{i\in S} k(\mathbf x,\mathbf x_i)$ trên tập nguyên mẫu $S$ — dự đoán (prediction) *chính là* nhãn (label) của nguyên mẫu gần nhất, và nguyên mẫu được trả về đồng thời đóng vai trò lời giải thích (explanation). Cách này có ba tham số tinh chỉnh được (loại kernel, tỷ lệ kernel, số lượng nguyên mẫu), tất cả đều có thể tối ưu trong một vòng lặp kiểm định chéo; phản mẫu không đóng vai trò gì trong trường hợp sử dụng cụ thể này.<br><span class="en">**Build an interpretable model**: a "nearest-prototype" classifier, $\hat f(\mathbf x) = \arg\max_{i\in S} k(\mathbf x,\mathbf x_i)$ over the prototype set $S$ — the prediction *is* the label of the nearest prototype, and the returned prototype itself doubles as the explanation. This has three tunable parameters (kernel type, kernel scale, number of prototypes), all optimizable inside a cross-validation loop; criticisms play no role in this particular use case.</span>
+3. **Kiểm toán một mô hình hộp đen (black box)**: tìm nguyên mẫu và phản mẫu bằng MMD-critic, đưa chúng qua hộp đen đã huấn luyện, và xem xét các dự đoán của nó sai ở đâu. Minh hoạ mang tính gợi động lực của sách: kiểu kiểm tra này có thể đã làm lộ ra một thiên lệch (bias) tai tiếng của bộ phân loại ảnh (gắn nhãn người da sẫm màu là khỉ đột) *trước khi* triển khai — không phải vì MMD-critic đảm bảo bắt được những thất bại như vậy, mà vì việc thiếu nguyên mẫu đại diện cho một số nhóm nhất định, hoặc một phản mẫu rơi đúng vào trường hợp có vấn đề, là một phép kiểm tra hợp lý khả thi và rẻ so với việc rà soát thủ công toàn bộ tập huấn luyện. Một mô hình chính xác 99% vẫn có thể che giấu một thất bại nghiêm trọng trong 1% còn lại, và bản thân nhãn cũng có thể sai — rà soát một tập được tuyển chọn gồm, giả sử, vài nghìn nguyên mẫu và phản mẫu là khả thi theo cách mà kiểm toán toàn bộ tập dữ liệu thì không.<br><span class="en">**Audit a black-box model**: find prototypes and criticisms with MMD-critic, run them through the trained black box, and inspect where its predictions go wrong. The book's motivating illustration: this kind of check could plausibly have surfaced a notorious image-classifier bias (labeling dark-skinned people as gorillas) *before* deployment — not because MMD-critic guarantees catching such failures, but because a lack of prototypes representing certain groups, or a criticism landing on exactly the problematic case, is a feasible, cheap sanity check compared to manually reviewing an entire training set. A 99%-accurate model can still hide a serious failure in its 1%, and labels themselves can be wrong — reviewing a curated set of, say, a few thousand prototypes and criticisms is tractable in a way that exhaustively auditing the full dataset is not.</span>
 
-1. **Understand the data directly** — surface representative and edge-case instances as a sanity-check or
-   exploratory tool, independent of any model.
-2. **Build an interpretable model**: a "nearest-prototype" classifier,
-   $\hat f(\mathbf x) = \arg\max_{i\in S} k(\mathbf x,\mathbf x_i)$ over the prototype set $S$ — the prediction
-   *is* the label of the nearest prototype, and the returned prototype itself doubles as the explanation. This
-   has three tunable parameters (kernel type, kernel scale, number of prototypes), all optimizable inside a
-   cross-validation loop; criticisms play no role in this particular use case.
-3. **Audit a black-box model**: find prototypes and criticisms with MMD-critic, run them through the trained
-   black box, and inspect where its predictions go wrong. The book's motivating illustration: this kind of
-   check could plausibly have surfaced a notorious image-classifier bias (labeling dark-skinned people as
-   gorillas) *before* deployment — not because MMD-critic guarantees catching such failures, but because a
-   lack of prototypes representing certain groups, or a criticism landing on exactly the problematic case, is a
-   feasible, cheap sanity check compared to manually reviewing an entire training set. A 99%-accurate model can
-   still hide a serious failure in its 1%, and labels themselves can be wrong — reviewing a curated set of, say,
-   a few thousand prototypes and criticisms is tractable in a way that exhaustively auditing the full dataset
-   is not.
+## Ví dụ minh hoạ: chữ số viết tay - <span class="en">Worked example: handwritten digits</span>
 
-## Worked example: handwritten digits
+Chạy MMD-critic trên một tập dữ liệu chữ số viết tay tạo ra những nguyên mẫu thể hiện rõ các phong cách viết khác nhau cho cùng một chữ số. Vì việc tìm nguyên mẫu được chạy trên toàn bộ tập dữ liệu thay vì với một hạn ngạch cố định cho mỗi lớp chữ số, số lượng nguyên mẫu cuối cùng không đều giữa các chữ số — một số chữ số có nhiều nguyên mẫu hơn các chữ số khác, phản ánh mức độ biến thiên phong cách mà việc khớp mật độ của MMD-critic thấy cần thiết để nắm bắt tốt phân phối của chữ số đó.<br><span class="en">Running MMD-critic on a handwritten-digit dataset produces prototypes that visibly capture different writing styles for the same digit. Because the prototype search is run globally across the whole dataset rather than with a fixed quota per digit class, the number of prototypes ends up uneven across digits — some digits get more prototypes than others, reflecting how much stylistic variation MMD-critic's density-matching found necessary to capture that digit's distribution well.</span>
 
-Running MMD-critic on a handwritten-digit dataset produces prototypes that visibly capture different writing
-styles for the same digit. Because the prototype search is run globally across the whole dataset rather than
-with a fixed quota per digit class, the number of prototypes ends up uneven across digits — some digits get
-more prototypes than others, reflecting how much stylistic variation MMD-critic's density-matching found
-necessary to capture that digit's distribution well.
+## Điểm mạnh (danh sách đầy đủ) - <span class="en">Strengths (complete list)</span>
 
-## Strengths (complete list)
+- **Được kiểm chứng thực nghiệm**: trong một nghiên cứu người dùng, những người tham gia ghép ảnh chưa gán nhãn với một trong hai lớp đã làm *tốt hơn* khi được xem nguyên mẫu + phản mẫu so với khi được xem các ví dụ ngẫu nhiên từ mỗi lớp — một trường hợp hiếm hoi trong sách này về một phương pháp có bằng chứng trực tiếp từ thử nghiệm trên con người.<br><span class="en">**Empirically validated**: in a user study, participants matching unlabeled images to one of two classes performed *better* when shown prototypes + criticisms than when shown random examples from each class — a rare case in this book of a method with direct human-subject evidence behind it.</span>
+- **Số lượng nguyên mẫu/phản mẫu là một lựa chọn tự do, tinh chỉnh được** — bạn quyết định độ phân giải của bản tóm tắt.<br><span class="en">**Number of prototypes/criticisms is a free, tunable choice** — you decide the resolution of the summary.</span>
+- **Áp dụng được cho mọi loại dữ liệu / mọi mô hình**, vì nó chỉ cần một kernel được định nghĩa trên không gian đầu vào, không bao giờ cần cơ chế bên trong của mô hình.<br><span class="en">**Works on any data type / any model**, since it only needs a kernel defined over the input space, never model internals.</span>
+- **Đơn giản để triển khai**; đủ linh hoạt để phục vụ cả ba trường hợp sử dụng ở trên (hiểu dữ liệu, mô hình diễn giải được, kiểm toán hộp đen) từ cùng một bộ máy.<br><span class="en">**Simple to implement**; flexible enough to serve all three use cases above (data understanding, interpretable model, black-box audit) from the same machinery.</span>
+- **Việc tìm phản mẫu tách rời khỏi cách chọn nguyên mẫu** — hoạt động được ngay cả với nguyên mẫu chọn thủ công hoặc nguyên mẫu từ k-medoids hay bất kỳ quy trình phân cụm nào khác, không chỉ với tìm kiếm tham lam riêng của MMD-critic.<br><span class="en">**Criticism-finding is decoupled from how prototypes were chosen** — works even with hand-picked prototypes or ones derived from k-medoids or any other clustering procedure, not just MMD-critic's own greedy search.</span>
 
-- **Empirically validated**: in a user study, participants matching unlabeled images to one of two classes
-  performed *better* when shown prototypes + criticisms than when shown random examples from each class — a
-  rare case in this book of a method with direct human-subject evidence behind it.
-- **Number of prototypes/criticisms is a free, tunable choice** — you decide the resolution of the summary.
-- **Works on any data type / any model**, since it only needs a kernel defined over the input space, never
-  model internals.
-- **Simple to implement**; flexible enough to serve all three use cases above (data understanding, interpretable
-  model, black-box audit) from the same machinery.
-- **Criticism-finding is decoupled from how prototypes were chosen** — works even with hand-picked prototypes
-  or ones derived from k-medoids or any other clustering procedure, not just MMD-critic's own greedy search.
+## Điểm yếu (danh sách đầy đủ) - <span class="en">Weaknesses (complete list)</span>
 
-## Weaknesses (complete list)
+- **Sự phân biệt nguyên mẫu/phản mẫu phụ thuộc vào một ngưỡng tuỳ ý** (bạn chọn bao nhiêu nguyên mẫu). Chọn quá ít nguyên mẫu thì các "phản mẫu" hôm nay chỉ đơn giản phản ánh *độ phủ chưa đủ*; thêm nhiều nguyên mẫu hơn thì chính những điểm đó có thể trở nên được đại diện tốt và không còn là phản mẫu — ranh giới giữa hai loại không phải là một thuộc tính cố định của dữ liệu, nó dịch chuyển theo ngân sách của bạn.<br><span class="en">**The prototype/criticism distinction is a function of an arbitrary cutoff** (how many prototypes you chose). Pick too few prototypes and today's "criticisms" simply reflect *under-coverage*; add more prototypes and the same points might become well-represented and stop being criticisms — the boundary between the two categories isn't a fixed property of the data, it moves with your budget.</span>
+- **Không có cách có cơ sở nguyên tắc để chọn số lượng nguyên mẫu/phản mẫu** ngoài trường hợp dùng làm bộ phân loại, nơi một biểu đồ scree của MMD² theo số lượng nguyên mẫu (chọn chỗ đường cong phẳng ra) có thể định hướng lựa chọn. Với việc sử dụng không giám sát, mang tính khám phá, đây chủ yếu là quyết định về trải nghiệm người dùng / ngân sách chú ý của con người (ví dụ, một người thực tế có thể xem được bao nhiêu ảnh).<br><span class="en">**No principled way to pick the number of prototypes/criticisms** outside the classifier use case, where a scree plot of MMD² vs. prototype count (choosing where the curve flattens) can guide the choice. For unsupervised, exploratory use, it's mostly a UX / human-attention-budget call (e.g. how many images can a person realistically review).</span>
+- **Việc chọn kernel và tham số tỷ lệ của nó cũng chưa được xác định rõ tương tự** ngoài trường hợp dùng làm bộ phân loại, nơi kiểm định chéo ít nhất có thể tinh chỉnh chúng; với việc sử dụng thuần không giám sát, vấn đề này thực sự chưa được giải quyết (dù sách lưu ý đây là vấn đề chung của các phương pháp không giám sát nói chung, không riêng gì MMD-critic).<br><span class="en">**Kernel choice and its scaling parameter are similarly under-determined** outside the classifier use case, where cross-validation can at least tune them; for purely unsupervised use, this is genuinely unresolved (though the book notes this is a shared problem across unsupervised methods generally, not unique to MMD-critic).</span>
+- **Dùng tất cả đặc trưng (feature)/chiều như đã cho** — các đặc trưng không liên quan (ví dụ điểm ảnh thô thay vì một embedding đã học) làm sai lệch các ước lượng khoảng cách và mật độ, trừ khi bạn chiếu trước lên một biểu diễn phù hợp hơn.<br><span class="en">**Uses all features/dimensions as given** — irrelevant features (e.g. raw pixels instead of a learned embedding) distort distance and density estimates unless you pre-project onto a more relevant representation first.</span>
+- **Phần mềm tương đối chưa trưởng thành** — có một số mã tham khảo nhưng chưa được đóng gói đầy đủ, dù đã có một biến thể Protodash ra đời sau (với những ưu điểm được khẳng định so với MMD-critic) và một bản triển khai lại có thể cài bằng pip.<br><span class="en">**Software is comparatively immature** — some reference code exists but isn't fully packaged, though a later Protodash variant (with claimed advantages over MMD-critic) and a pip-installable reimplementation exist.</span>
 
-- **The prototype/criticism distinction is a function of an arbitrary cutoff** (how many prototypes you chose).
-  Pick too few prototypes and today's "criticisms" simply reflect *under-coverage*; add more prototypes and the
-  same points might become well-represented and stop being criticisms — the boundary between the two categories
-  isn't a fixed property of the data, it moves with your budget.
-- **No principled way to pick the number of prototypes/criticisms** outside the classifier use case, where a
-  scree plot of MMD² vs. prototype count (choosing where the curve flattens) can guide the choice. For
-  unsupervised, exploratory use, it's mostly a UX / human-attention-budget call (e.g. how many images can a
-  person realistically review).
-- **Kernel choice and its scaling parameter are similarly under-determined** outside the classifier use case,
-  where cross-validation can at least tune them; for purely unsupervised use, this is genuinely unresolved
-  (though the book notes this is a shared problem across unsupervised methods generally, not unique to
-  MMD-critic).
-- **Uses all features/dimensions as given** — irrelevant features (e.g. raw pixels instead of a learned
-  embedding) distort distance and density estimates unless you pre-project onto a more relevant representation
-  first.
-- **Software is comparatively immature** — some reference code exists but isn't fully packaged, though a later
-  Protodash variant (with claimed advantages over MMD-critic) and a pip-installable reimplementation exist.
+## Liên quan - <span class="en">Related</span>
 
-## Related
-
-- [[surrogate-models]] — the other "explain the whole model/dataset with something simpler" global strategy;
-  surrogate models distill a *function*, prototypes/criticisms curate *examples* — worth contrasting when
-  deciding which global explanation style fits an audience.
-- [[interpretability]] — nearest-prototype models are a clean instance of the "simulatable" flavor of
-  interpretability (a human can literally point at the returned prototype as the explanation).
-- [[influential-instances]] — both are example-based, but influential instances are chosen for their effect on
-  *training* (which points, if removed, change the model), while prototypes/criticisms are chosen to represent
-  the *data distribution* itself, independent of any specific model's training process.
-- [[black-box]] — MMD-critic's model-auditing use case is a lightweight, example-based alternative to opening
-  up the black box directly.
+- [[surrogate-models]] — chiến lược toàn cục còn lại theo kiểu "giải thích toàn bộ mô hình/tập dữ liệu bằng thứ gì đó đơn giản hơn"; mô hình thay thế (surrogate) chưng cất một *hàm*, còn nguyên mẫu/phản mẫu tuyển chọn các *ví dụ* — đáng để đối chiếu khi quyết định kiểu giải thích toàn cục nào phù hợp với một đối tượng người xem.<br><span class="en">[[surrogate-models]] — the other "explain the whole model/dataset with something simpler" global strategy; surrogate models distill a *function*, prototypes/criticisms curate *examples* — worth contrasting when deciding which global explanation style fits an audience.</span>
+- [[interpretability]] — các mô hình nguyên mẫu gần nhất là một ví dụ rõ ràng của dạng khả năng diễn giải (interpretability) "mô phỏng được" (con người có thể chỉ đích danh nguyên mẫu được trả về như lời giải thích).<br><span class="en">[[interpretability]] — nearest-prototype models are a clean instance of the "simulatable" flavor of interpretability (a human can literally point at the returned prototype as the explanation).</span>
+- [[influential-instances]] — cả hai đều dựa trên ví dụ, nhưng quan sát có ảnh hưởng (influential instance) được chọn vì tác động của chúng lên *quá trình huấn luyện* (những điểm nào, nếu bị loại bỏ, sẽ làm thay đổi mô hình), còn nguyên mẫu/phản mẫu được chọn để đại diện cho chính *phân phối dữ liệu*, độc lập với quá trình huấn luyện của bất kỳ mô hình cụ thể nào.<br><span class="en">[[influential-instances]] — both are example-based, but influential instances are chosen for their effect on *training* (which points, if removed, change the model), while prototypes/criticisms are chosen to represent the *data distribution* itself, independent of any specific model's training process.</span>
+- [[black-box]] — trường hợp sử dụng kiểm toán mô hình của MMD-critic là một lựa chọn thay thế nhẹ nhàng, dựa trên ví dụ, cho việc mở trực tiếp hộp đen ra.<br><span class="en">[[black-box]] — MMD-critic's model-auditing use case is a lightweight, example-based alternative to opening up the black box directly.</span>

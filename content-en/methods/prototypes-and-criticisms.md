@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Prototypes and Criticisms
 
-Source: Ch. 26 of the book ([raw](https://christophm.github.io/interpretable-ml-book/proto.html), [original](https://christophm.github.io/interpretable-ml-book/proto.html))
+Source: Ch. 26 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch26), [original](https://christophm.github.io/interpretable-ml-book/proto.html))
 
 ## Core idea
 
