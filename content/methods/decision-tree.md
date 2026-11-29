@@ -11,7 +11,7 @@ lang: vi
 
 # Cây quyết định (Decision Tree) - <span class="en">Decision Tree</span>
 
-Nguồn: Ch. 9 của cuốn sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch09), [bản gốc](https://christophm.github.io/interpretable-ml-book/tree.html))<br><span class="en">Source: Ch. 9 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch09), [original](https://christophm.github.io/interpretable-ml-book/tree.html))</span>
+Nguồn: Ch. 9 của cuốn sách ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch09), [bản gốc](https://christophm.github.io/interpretable-ml-book/tree.html))<br><span class="en">Source: Ch. 9 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch09), [original](https://christophm.github.io/interpretable-ml-book/tree.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

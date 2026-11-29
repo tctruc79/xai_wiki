@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Influential Instances
 
-Source: Ch. 31 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch31), [original](https://christophm.github.io/interpretable-ml-book/influential.html))
+Source: Ch. 31 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch31), [original](https://christophm.github.io/interpretable-ml-book/influential.html))
 
 ## Core idea
 

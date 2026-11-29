@@ -11,7 +11,7 @@ lang: vi
 
 # Hồi quy logistic (Logistic Regression) - <span class="en">Logistic Regression</span>
 
-Nguồn: Ch. 7 của cuốn sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch07), [bản gốc](https://christophm.github.io/interpretable-ml-book/logistic.html))<br><span class="en">Source: Ch. 7 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch07), [original](https://christophm.github.io/interpretable-ml-book/logistic.html))</span>
+Nguồn: Ch. 7 của cuốn sách ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch07), [bản gốc](https://christophm.github.io/interpretable-ml-book/logistic.html))<br><span class="en">Source: Ch. 7 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch07), [original](https://christophm.github.io/interpretable-ml-book/logistic.html))</span>
 
 ## Tại sao không dùng luôn hồi quy tuyến tính cho bài toán phân loại? - <span class="en">Why not just use linear regression for classification?</span>
 

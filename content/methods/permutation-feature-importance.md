@@ -11,7 +11,7 @@ lang: vi
 
 # Tầm quan trọng của đặc trưng theo hoán vị (PFI) - <span class="en">Permutation Feature Importance (PFI)</span>
 
-Nguồn: Ch. 23 của cuốn sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch23), [bản gốc](https://christophm.github.io/interpretable-ml-book/feature-importance.html))<br><span class="en">Source: Ch. 23 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch23), [original](https://christophm.github.io/interpretable-ml-book/feature-importance.html))</span>
+Nguồn: Ch. 23 của cuốn sách ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch23), [bản gốc](https://christophm.github.io/interpretable-ml-book/feature-importance.html))<br><span class="en">Source: Ch. 23 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch23), [original](https://christophm.github.io/interpretable-ml-book/feature-importance.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

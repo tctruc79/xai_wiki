@@ -11,7 +11,7 @@ lang: vi
 
 # Biểu đồ phụ thuộc riêng phần (Partial Dependence Plot, PDP) - <span class="en">Partial Dependence Plot (PDP)</span>
 
-Nguồn: Chương 19 của cuốn sách ([bản gốc lưu trữ](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch19), [trang gốc](https://christophm.github.io/interpretable-ml-book/pdp.html))<br><span class="en">Source: Ch. 19 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch19), [original](https://christophm.github.io/interpretable-ml-book/pdp.html))</span>
+Nguồn: Chương 19 của cuốn sách ([bản gốc lưu trữ](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch19), [trang gốc](https://christophm.github.io/interpretable-ml-book/pdp.html))<br><span class="en">Source: Ch. 19 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch19), [original](https://christophm.github.io/interpretable-ml-book/pdp.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

@@ -10,7 +10,7 @@ updated: 2026-07-23
 
 # Goals of Interpretability
 
-Source: Ch. 3 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch03), [original](https://christophm.github.io/interpretable-ml-book/goals.html))
+Source: Ch. 3 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch03), [original](https://christophm.github.io/interpretable-ml-book/goals.html))
 
 Where [[interpretability]] (Ch. 2) asks "why does interpretability matter at all," this chapter asks a more
 operational question: **what specifically are you trying to get out of an interpretability method** before

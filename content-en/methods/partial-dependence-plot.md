@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Partial Dependence Plot (PDP)
 
-Source: Ch. 19 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch19), [original](https://christophm.github.io/interpretable-ml-book/pdp.html))
+Source: Ch. 19 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch19), [original](https://christophm.github.io/interpretable-ml-book/pdp.html))
 
 ## Core idea
 

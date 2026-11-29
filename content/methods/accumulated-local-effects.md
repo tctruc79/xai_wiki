@@ -11,7 +11,7 @@ lang: vi
 
 # Hiệu ứng cục bộ tích lũy (Accumulated Local Effects, ALE) - <span class="en">Accumulated Local Effects (ALE)</span>
 
-Nguồn: Chương 20 của cuốn sách ([bản gốc lưu trữ](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch20), [trang gốc](https://christophm.github.io/interpretable-ml-book/ale.html))<br><span class="en">Source: Ch. 20 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch20), [original](https://christophm.github.io/interpretable-ml-book/ale.html))</span>
+Nguồn: Chương 20 của cuốn sách ([bản gốc lưu trữ](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch20), [trang gốc](https://christophm.github.io/interpretable-ml-book/ale.html))<br><span class="en">Source: Ch. 20 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch20), [original](https://christophm.github.io/interpretable-ml-book/ale.html))</span>
 
 ## Vì sao ALE ra đời - <span class="en">Why ALE exists</span>
 

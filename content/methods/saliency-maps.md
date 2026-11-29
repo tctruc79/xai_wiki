@@ -11,7 +11,7 @@ lang: vi
 
 # Bản đồ nổi bật (Saliency Maps) - <span class="en">Saliency Maps</span>
 
-Nguồn: Chương 28 của cuốn sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch28), [bản gốc](https://christophm.github.io/interpretable-ml-book/pixel-attribution.html))<br><span class="en">Source: Ch. 28 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch28), [original](https://christophm.github.io/interpretable-ml-book/pixel-attribution.html))</span>
+Nguồn: Chương 28 của cuốn sách ([bản thô](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch28), [bản gốc](https://christophm.github.io/interpretable-ml-book/pixel-attribution.html))<br><span class="en">Source: Ch. 28 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch28), [original](https://christophm.github.io/interpretable-ml-book/pixel-attribution.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

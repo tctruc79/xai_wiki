@@ -11,7 +11,7 @@ lang: vi
 
 # Luật quyết định - <span class="en">Decision Rules</span>
 
-Nguồn: Chương 10 của cuốn sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch10), [bản gốc](https://christophm.github.io/interpretable-ml-book/rules.html))<br><span class="en">Source: Ch. 10 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch10), [original](https://christophm.github.io/interpretable-ml-book/rules.html))</span>
+Nguồn: Chương 10 của cuốn sách ([bản thô](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch10), [bản gốc](https://christophm.github.io/interpretable-ml-book/rules.html))<br><span class="en">Source: Ch. 10 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch10), [original](https://christophm.github.io/interpretable-ml-book/rules.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

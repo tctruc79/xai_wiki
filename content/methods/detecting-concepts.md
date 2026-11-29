@@ -11,7 +11,7 @@ lang: vi
 
 # Phát hiện khái niệm (Detecting Concepts) - <span class="en">Detecting Concepts</span>
 
-Nguồn: Chương 29 của cuốn sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch29), [bản gốc](https://christophm.github.io/interpretable-ml-book/detecting-concepts.html))<br><span class="en">Source: Ch. 29 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch29), [original](https://christophm.github.io/interpretable-ml-book/detecting-concepts.html))</span>
+Nguồn: Chương 29 của cuốn sách ([bản thô](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch29), [bản gốc](https://christophm.github.io/interpretable-ml-book/detecting-concepts.html))<br><span class="en">Source: Ch. 29 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch29), [original](https://christophm.github.io/interpretable-ml-book/detecting-concepts.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

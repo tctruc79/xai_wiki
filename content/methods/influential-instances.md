@@ -11,7 +11,7 @@ lang: vi
 
 # Quan sát có ảnh hưởng - <span class="en">Influential Instances</span>
 
-Nguồn: Chương 31 của cuốn sách ([bản gốc lưu trữ](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch31), [bản trực tuyến](https://christophm.github.io/interpretable-ml-book/influential.html))<br><span class="en">Source: Ch. 31 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch31), [original](https://christophm.github.io/interpretable-ml-book/influential.html))</span>
+Nguồn: Chương 31 của cuốn sách ([bản gốc lưu trữ](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch31), [bản trực tuyến](https://christophm.github.io/interpretable-ml-book/influential.html))<br><span class="en">Source: Ch. 31 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch31), [original](https://christophm.github.io/interpretable-ml-book/influential.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

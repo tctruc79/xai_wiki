@@ -10,7 +10,7 @@ updated: 2026-07-23
 
 # Introduction
 
-Source: Ch. 1 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch01), [original](https://christophm.github.io/interpretable-ml-book/intro.html))
+Source: Ch. 1 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch01), [original](https://christophm.github.io/interpretable-ml-book/intro.html))
 
 ## The Clever Hans problem
 

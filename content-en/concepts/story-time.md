@@ -10,7 +10,7 @@ updated: 2026-07-23
 
 # Story Time
 
-Source: Ch. 33 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch33), [original](https://christophm.github.io/interpretable-ml-book/storytime.html))
+Source: Ch. 33 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch33), [original](https://christophm.github.io/interpretable-ml-book/storytime.html))
 
 Three short speculative-fiction vignettes, styled after Jack Clark's "Import AI" newsletter tech-tales format.
 Molnar frames each as "an exaggerated call for interpretable machine learning" — not argument, but dramatization.

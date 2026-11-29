@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Decision Tree
 
-Source: Ch. 9 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch09), [original](https://christophm.github.io/interpretable-ml-book/tree.html))
+Source: Ch. 9 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch09), [original](https://christophm.github.io/interpretable-ml-book/tree.html))
 
 ## Core idea
 

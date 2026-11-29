@@ -11,7 +11,7 @@ lang: vi
 
 # SHAP (SHapley Additive exPlanations) - <span class="en">SHAP (SHapley Additive exPlanations)</span>
 
-Nguồn: Ch. 18 của sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch18), [bản gốc](https://christophm.github.io/interpretable-ml-book/shap.html))<br><span class="en">Source: Ch. 18 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch18), [original](https://christophm.github.io/interpretable-ml-book/shap.html))</span>
+Nguồn: Ch. 18 của sách ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch18), [bản gốc](https://christophm.github.io/interpretable-ml-book/shap.html))<br><span class="en">Source: Ch. 18 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch18), [original](https://christophm.github.io/interpretable-ml-book/shap.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

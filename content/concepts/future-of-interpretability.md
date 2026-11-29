@@ -10,7 +10,7 @@ lang: vi
 
 # Tương lai của khả năng diễn giải - <span class="en">The Future of Interpretability</span>
 
-Nguồn: Ch. 34 của cuốn sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch34), [bản gốc](https://christophm.github.io/interpretable-ml-book/future.html))<br><span class="en">Source: Ch. 34 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch34), [original](https://christophm.github.io/interpretable-ml-book/future.html))</span>
+Nguồn: Ch. 34 của cuốn sách ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch34), [bản gốc](https://christophm.github.io/interpretable-ml-book/future.html))<br><span class="en">Source: Ch. 34 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch34), [original](https://christophm.github.io/interpretable-ml-book/future.html))</span>
 
 Chương kết của cuốn sách, mang tính suy đoán một cách tường minh — Molnar coi đây là một bài tập tư duy chủ quan, không phải một dự báo cần được xem là sự thật đã an bài. Lập luận dựa trên ba tiền đề và một nhận định trung gian kết nối chúng.<br><span class="en">The book's closing, explicitly speculative chapter — Molnar frames it as a subjective mental exercise, not a forecast to be taken as settled fact. The argument rests on three premises and one mediating claim that connects them.</span>
 

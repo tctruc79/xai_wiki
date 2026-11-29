@@ -11,7 +11,7 @@ lang: vi
 
 # Mô hình thay thế (Surrogate Models) - <span class="en">Surrogate Models</span>
 
-Nguồn: Chương 25 của sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch25), [bản gốc](https://christophm.github.io/interpretable-ml-book/global.html))<br><span class="en">Source: Ch. 25 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch25), [original](https://christophm.github.io/interpretable-ml-book/global.html))</span>
+Nguồn: Chương 25 của sách ([bản thô](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch25), [bản gốc](https://christophm.github.io/interpretable-ml-book/global.html))<br><span class="en">Source: Ch. 25 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch25), [original](https://christophm.github.io/interpretable-ml-book/global.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

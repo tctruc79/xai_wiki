@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Permutation Feature Importance (PFI)
 
-Source: Ch. 23 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch23), [original](https://christophm.github.io/interpretable-ml-book/feature-importance.html))
+Source: Ch. 23 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch23), [original](https://christophm.github.io/interpretable-ml-book/feature-importance.html))
 
 ## Core idea
 

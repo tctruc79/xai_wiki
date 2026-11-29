@@ -11,7 +11,7 @@ lang: vi
 
 # Lời giải thích phản thực - <span class="en">Counterfactual Explanations</span>
 
-Nguồn: Ch. 15 của sách ([bản gốc lưu trữ](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch15), [bản trực tuyến](https://christophm.github.io/interpretable-ml-book/counterfactual.html))<br><span class="en">Source: Ch. 15 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch15), [original](https://christophm.github.io/interpretable-ml-book/counterfactual.html))</span>
+Nguồn: Ch. 15 của sách ([bản gốc lưu trữ](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch15), [bản trực tuyến](https://christophm.github.io/interpretable-ml-book/counterfactual.html))<br><span class="en">Source: Ch. 15 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch15), [original](https://christophm.github.io/interpretable-ml-book/counterfactual.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

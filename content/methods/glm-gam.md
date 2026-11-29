@@ -11,7 +11,7 @@ lang: vi
 
 # GLM, GAM và hơn thế nữa - <span class="en">GLM, GAM and more</span>
 
-Nguồn: Ch. 8 của cuốn sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch08), [bản gốc](https://christophm.github.io/interpretable-ml-book/extend-lm.html))<br><span class="en">Source: Ch. 8 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch08), [original](https://christophm.github.io/interpretable-ml-book/extend-lm.html))</span>
+Nguồn: Ch. 8 của cuốn sách ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch08), [bản gốc](https://christophm.github.io/interpretable-ml-book/extend-lm.html))<br><span class="en">Source: Ch. 8 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch08), [original](https://christophm.github.io/interpretable-ml-book/extend-lm.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

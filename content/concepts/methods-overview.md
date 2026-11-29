@@ -10,7 +10,7 @@ lang: vi
 
 # Tổng quan các phương pháp - <span class="en">Methods Overview</span>
 
-Nguồn: Chương 4 của sách ([bản gốc lưu trữ](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch04), [bản gốc trực tuyến](https://christophm.github.io/interpretable-ml-book/overview.html))<br><span class="en">Source: Ch. 4 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch04), [original](https://christophm.github.io/interpretable-ml-book/overview.html))</span>
+Nguồn: Chương 4 của sách ([bản gốc lưu trữ](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch04), [bản gốc trực tuyến](https://christophm.github.io/interpretable-ml-book/overview.html))<br><span class="en">Source: Ch. 4 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch04), [original](https://christophm.github.io/interpretable-ml-book/overview.html))</span>
 
 Chương này chính là tấm bản đồ được nhắc đến trong [[introduction]] — hệ thống phân loại mà mọi chương về phương pháp trong sách (và mọi trang `wiki/methods/`) đều được xếp vào. Cách chia ở cấp cao nhất:<br><span class="en">This chapter is the map referenced in [[introduction]] — the taxonomy every method chapter in the book (and every `wiki/methods/` page) slots into. The top-level split:</span>
 

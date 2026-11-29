@@ -11,7 +11,7 @@ lang: vi
 
 # Phân rã hàm - <span class="en">Functional Decomposition</span>
 
-Nguồn: Ch. 22 của cuốn sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch22), [bản gốc](https://christophm.github.io/interpretable-ml-book/decomposition.html))<br><span class="en">Source: Ch. 22 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch22), [original](https://christophm.github.io/interpretable-ml-book/decomposition.html))</span>
+Nguồn: Ch. 22 của cuốn sách ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch22), [bản gốc](https://christophm.github.io/interpretable-ml-book/decomposition.html))<br><span class="en">Source: Ch. 22 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch22), [original](https://christophm.github.io/interpretable-ml-book/decomposition.html))</span>
 
 ## Ý tưởng thống nhất - <span class="en">The unifying idea</span>
 

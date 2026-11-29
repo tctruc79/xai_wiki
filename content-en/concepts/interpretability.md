@@ -10,7 +10,7 @@ updated: 2026-07-23
 
 # Interpretability
 
-Source: Ch. 2 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch02), [original](https://christophm.github.io/interpretable-ml-book/interpretability.html))
+Source: Ch. 2 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch02), [original](https://christophm.github.io/interpretable-ml-book/interpretability.html))
 
 ## Core definitions
 

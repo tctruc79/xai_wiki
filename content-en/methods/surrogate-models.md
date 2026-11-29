@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Surrogate Models
 
-Source: Ch. 25 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch25), [original](https://christophm.github.io/interpretable-ml-book/global.html))
+Source: Ch. 25 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch25), [original](https://christophm.github.io/interpretable-ml-book/global.html))
 
 ## Core idea
 
