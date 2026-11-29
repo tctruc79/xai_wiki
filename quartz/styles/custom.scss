@@ -1,0 +1,13 @@
+@use "./variables.scss" as *;
+
+// put your custom CSS here!
+
+// Song ngữ: dòng tiếng Anh nằm ngay dưới câu tiếng Việt
+.en {
+  color: var(--darkgray);
+  opacity: 0.85;
+  font-style: italic;
+}
+h1 .en, h2 .en, h3 .en, h4 .en {
+  font-weight: 400;
+}
