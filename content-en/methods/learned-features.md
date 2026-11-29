@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Learned Features
 
-Source: Ch. 27 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch27), [original](https://christophm.github.io/interpretable-ml-book/cnn-features.html))
+Source: Ch. 27 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch27), [original](https://christophm.github.io/interpretable-ml-book/cnn-features.html))
 
 ## Core idea
 

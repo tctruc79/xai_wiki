@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # LIME (Local Interpretable Model-agnostic Explanations)
 
-Source: Ch. 14 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch14), [original](https://christophm.github.io/interpretable-ml-book/lime.html))
+Source: Ch. 14 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch14), [original](https://christophm.github.io/interpretable-ml-book/lime.html))
 
 ## Core idea
 

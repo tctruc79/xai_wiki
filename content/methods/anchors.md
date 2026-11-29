@@ -11,7 +11,7 @@ lang: vi
 
 # Luật có phạm vi (Scoped Rules) (Anchors) - <span class="en">Scoped Rules (Anchors)</span>
 
-Nguồn: Ch. 16 của sách ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch16), [bản gốc](https://christophm.github.io/interpretable-ml-book/anchors.html))<br><span class="en">Source: Ch. 16 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch16), [original](https://christophm.github.io/interpretable-ml-book/anchors.html))</span>
+Nguồn: Ch. 16 của sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch16), [bản gốc](https://christophm.github.io/interpretable-ml-book/anchors.html))<br><span class="en">Source: Ch. 16 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch16), [original](https://christophm.github.io/interpretable-ml-book/anchors.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

@@ -10,7 +10,7 @@ updated: 2026-07-23
 
 # Evaluation of Interpretability Methods
 
-Source: Ch. 32 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch32), [original](https://christophm.github.io/interpretable-ml-book/evaluation.html))
+Source: Ch. 32 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch32), [original](https://christophm.github.io/interpretable-ml-book/evaluation.html))
 
 The book's most "meta" chapter, explicitly aimed at researchers and practitioners going a level deeper than
 just using the methods: having covered roughly two dozen interpretability methods, how do you actually judge

@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Shapley Values
 
-Source: Ch. 17 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch17), [original](https://christophm.github.io/interpretable-ml-book/shapley.html))
+Source: Ch. 17 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch17), [original](https://christophm.github.io/interpretable-ml-book/shapley.html))
 
 ## Core idea
 

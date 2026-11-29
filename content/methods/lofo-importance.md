@@ -11,7 +11,7 @@ lang: vi
 
 # Tầm quan trọng Bỏ ra một đặc trưng (Leave One Feature Out, LOFO) - <span class="en">Leave One Feature Out (LOFO) Importance</span>
 
-Nguồn: Chương 24 của sách ([bản thô](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch24), [bản gốc](https://christophm.github.io/interpretable-ml-book/lofo.html))<br><span class="en">Source: Ch. 24 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch24), [original](https://christophm.github.io/interpretable-ml-book/lofo.html))</span>
+Nguồn: Chương 24 của sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch24), [bản gốc](https://christophm.github.io/interpretable-ml-book/lofo.html))<br><span class="en">Source: Ch. 24 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch24), [original](https://christophm.github.io/interpretable-ml-book/lofo.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

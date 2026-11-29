@@ -11,7 +11,7 @@ lang: vi
 
 # RuleFit - <span class="en">RuleFit</span>
 
-Nguồn: Chương 11 của cuốn sách ([bản thô](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch11), [bản gốc](https://christophm.github.io/interpretable-ml-book/rulefit.html))<br><span class="en">Source: Ch. 11 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch11), [original](https://christophm.github.io/interpretable-ml-book/rulefit.html))</span>
+Nguồn: Chương 11 của cuốn sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch11), [bản gốc](https://christophm.github.io/interpretable-ml-book/rulefit.html))<br><span class="en">Source: Ch. 11 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch11), [original](https://christophm.github.io/interpretable-ml-book/rulefit.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

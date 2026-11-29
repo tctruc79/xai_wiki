@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Counterfactual Explanations
 
-Source: Ch. 15 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch15), [original](https://christophm.github.io/interpretable-ml-book/counterfactual.html))
+Source: Ch. 15 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch15), [original](https://christophm.github.io/interpretable-ml-book/counterfactual.html))
 
 ## Core idea
 

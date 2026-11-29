@@ -10,7 +10,7 @@ updated: 2026-07-23
 
 # Data and Models
 
-Source: Ch. 5 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch05), [original](https://christophm.github.io/interpretable-ml-book/data.html))
+Source: Ch. 5 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch05), [original](https://christophm.github.io/interpretable-ml-book/data.html))
 
 A reference chapter: it introduces the two datasets and model families reused throughout every method chapter
 in the book, so it's worth knowing as background context rather than as a concept in its own right — but it

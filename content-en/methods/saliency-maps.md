@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Saliency Maps
 
-Source: Ch. 28 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch28), [original](https://christophm.github.io/interpretable-ml-book/pixel-attribution.html))
+Source: Ch. 28 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch28), [original](https://christophm.github.io/interpretable-ml-book/pixel-attribution.html))
 
 ## Core idea
 

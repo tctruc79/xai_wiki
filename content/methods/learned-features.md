@@ -11,7 +11,7 @@ lang: vi
 
 # Đặc trưng đã học (Learned Features) - <span class="en">Learned Features</span>
 
-Nguồn: Chương 27 của sách ([bản thô](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch27), [bản gốc](https://christophm.github.io/interpretable-ml-book/cnn-features.html))<br><span class="en">Source: Ch. 27 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch27), [original](https://christophm.github.io/interpretable-ml-book/cnn-features.html))</span>
+Nguồn: Chương 27 của sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch27), [bản gốc](https://christophm.github.io/interpretable-ml-book/cnn-features.html))<br><span class="en">Source: Ch. 27 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch27), [original](https://christophm.github.io/interpretable-ml-book/cnn-features.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

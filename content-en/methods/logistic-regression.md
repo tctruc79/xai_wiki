@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Logistic Regression
 
-Source: Ch. 7 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch07), [original](https://christophm.github.io/interpretable-ml-book/logistic.html))
+Source: Ch. 7 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch07), [original](https://christophm.github.io/interpretable-ml-book/logistic.html))
 
 ## Why not just use linear regression for classification?
 

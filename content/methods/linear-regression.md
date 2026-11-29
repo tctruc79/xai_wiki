@@ -11,7 +11,7 @@ lang: vi
 
 # Hồi quy tuyến tính - <span class="en">Linear Regression</span>
 
-Nguồn: Ch. 6 của cuốn sách ([bản thô](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch06), [bản gốc](https://christophm.github.io/interpretable-ml-book/limo.html))<br><span class="en">Source: Ch. 6 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch06), [original](https://christophm.github.io/interpretable-ml-book/limo.html))</span>
+Nguồn: Ch. 6 của cuốn sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch06), [bản gốc](https://christophm.github.io/interpretable-ml-book/limo.html))<br><span class="en">Source: Ch. 6 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch06), [original](https://christophm.github.io/interpretable-ml-book/limo.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

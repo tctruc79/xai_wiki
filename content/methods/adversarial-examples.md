@@ -11,7 +11,7 @@ lang: vi
 
 # Mẫu đối kháng (Adversarial Examples) - <span class="en">Adversarial Examples</span>
 
-Nguồn: Chương 30 của cuốn sách ([bản thô](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch30), [bản gốc](https://christophm.github.io/interpretable-ml-book/adversarial.html))<br><span class="en">Source: Ch. 30 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch30), [original](https://christophm.github.io/interpretable-ml-book/adversarial.html))</span>
+Nguồn: Chương 30 của cuốn sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch30), [bản gốc](https://christophm.github.io/interpretable-ml-book/adversarial.html))<br><span class="en">Source: Ch. 30 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch30), [original](https://christophm.github.io/interpretable-ml-book/adversarial.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

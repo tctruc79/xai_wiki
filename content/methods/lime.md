@@ -11,7 +11,7 @@ lang: vi
 
 # LIME (Local Interpretable Model-agnostic Explanations) - <span class="en">LIME (Local Interpretable Model-agnostic Explanations)</span>
 
-Nguồn: Ch. 14 của sách ([bản gốc lưu trữ](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch14), [bản trực tuyến](https://christophm.github.io/interpretable-ml-book/lime.html))<br><span class="en">Source: Ch. 14 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch14), [original](https://christophm.github.io/interpretable-ml-book/lime.html))</span>
+Nguồn: Ch. 14 của sách ([bản gốc lưu trữ](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch14), [bản trực tuyến](https://christophm.github.io/interpretable-ml-book/lime.html))<br><span class="en">Source: Ch. 14 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch14), [original](https://christophm.github.io/interpretable-ml-book/lime.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

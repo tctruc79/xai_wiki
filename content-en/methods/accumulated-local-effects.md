@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Accumulated Local Effects (ALE)
 
-Source: Ch. 20 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch20), [original](https://christophm.github.io/interpretable-ml-book/ale.html))
+Source: Ch. 20 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch20), [original](https://christophm.github.io/interpretable-ml-book/ale.html))
 
 ## Why ALE exists
 

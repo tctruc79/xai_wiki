@@ -11,7 +11,7 @@ lang: vi
 
 # Biểu đồ Ceteris Paribus - <span class="en">Ceteris Paribus Plots</span>
 
-Nguồn: Chương 12 của cuốn sách ([bản thô](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch12), [bản gốc](https://christophm.github.io/interpretable-ml-book/ceteris-paribus.html))<br><span class="en">Source: Ch. 12 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch12), [original](https://christophm.github.io/interpretable-ml-book/ceteris-paribus.html))</span>
+Nguồn: Chương 12 của cuốn sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch12), [bản gốc](https://christophm.github.io/interpretable-ml-book/ceteris-paribus.html))<br><span class="en">Source: Ch. 12 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch12), [original](https://christophm.github.io/interpretable-ml-book/ceteris-paribus.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

@@ -11,7 +11,7 @@ lang: vi
 
 # Nguyên mẫu và phản mẫu (Prototypes and Criticisms) - <span class="en">Prototypes and Criticisms</span>
 
-Nguồn: Chương 26 của sách ([bản thô](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch26), [bản gốc](https://christophm.github.io/interpretable-ml-book/proto.html))<br><span class="en">Source: Ch. 26 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch26), [original](https://christophm.github.io/interpretable-ml-book/proto.html))</span>
+Nguồn: Chương 26 của sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch26), [bản gốc](https://christophm.github.io/interpretable-ml-book/proto.html))<br><span class="en">Source: Ch. 26 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch26), [original](https://christophm.github.io/interpretable-ml-book/proto.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

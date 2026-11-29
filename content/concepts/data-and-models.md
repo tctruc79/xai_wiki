@@ -10,7 +10,7 @@ lang: vi
 
 # Dữ liệu và mô hình - <span class="en">Data and Models</span>
 
-Nguồn: Ch. 5 của cuốn sách ([bản thô](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch05), [bản gốc](https://christophm.github.io/interpretable-ml-book/data.html))<br><span class="en">Source: Ch. 5 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch05), [original](https://christophm.github.io/interpretable-ml-book/data.html))</span>
+Nguồn: Ch. 5 của cuốn sách ([bản thô](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch05), [bản gốc](https://christophm.github.io/interpretable-ml-book/data.html))<br><span class="en">Source: Ch. 5 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch05), [original](https://christophm.github.io/interpretable-ml-book/data.html))</span>
 
 Một chương tham khảo: chương này giới thiệu hai bộ dữ liệu và các họ mô hình được dùng lại trong mọi chương về phương pháp của cuốn sách, vì vậy nên biết nó như bối cảnh nền tảng hơn là như một khái niệm tự thân — nhưng chương này cũng lồng vào hai ý tưởng phân tích thực sự có thể áp dụng rộng rãi, đáng để thấm nhuần một cách độc lập.<br><span class="en">A reference chapter: it introduces the two datasets and model families reused throughout every method chapter in the book, so it's worth knowing as background context rather than as a concept in its own right — but it also smuggles in two genuinely transferable analytical ideas worth internalizing on their own.</span>
 

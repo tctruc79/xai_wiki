@@ -10,7 +10,7 @@ lang: vi
 
 # Khả năng diễn giải - <span class="en">Interpretability</span>
 
-Nguồn: Chương 2 của sách ([bản gốc lưu trữ](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch02), [bản gốc trực tuyến](https://christophm.github.io/interpretable-ml-book/interpretability.html))<br><span class="en">Source: Ch. 2 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch02), [original](https://christophm.github.io/interpretable-ml-book/interpretability.html))</span>
+Nguồn: Chương 2 của sách ([bản gốc lưu trữ](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch02), [bản gốc trực tuyến](https://christophm.github.io/interpretable-ml-book/interpretability.html))<br><span class="en">Source: Ch. 2 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch02), [original](https://christophm.github.io/interpretable-ml-book/interpretability.html))</span>
 
 ## Các định nghĩa cốt lõi - <span class="en">Core definitions</span>
 

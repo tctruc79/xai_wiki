@@ -11,7 +11,7 @@ lang: vi
 
 # Giá trị Shapley (Shapley Values) - <span class="en">Shapley Values</span>
 
-Nguồn: Ch. 17 của sách ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch17), [bản gốc](https://christophm.github.io/interpretable-ml-book/shapley.html))<br><span class="en">Source: Ch. 17 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch17), [original](https://christophm.github.io/interpretable-ml-book/shapley.html))</span>
+Nguồn: Ch. 17 của sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch17), [bản gốc](https://christophm.github.io/interpretable-ml-book/shapley.html))<br><span class="en">Source: Ch. 17 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch17), [original](https://christophm.github.io/interpretable-ml-book/shapley.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 

@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # SHAP (SHapley Additive exPlanations)
 
-Source: Ch. 18 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch18), [original](https://christophm.github.io/interpretable-ml-book/shap.html))
+Source: Ch. 18 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch18), [original](https://christophm.github.io/interpretable-ml-book/shap.html))
 
 ## Core idea
 

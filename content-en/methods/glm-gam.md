@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # GLM, GAM and more
 
-Source: Ch. 8 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch08), [original](https://christophm.github.io/interpretable-ml-book/extend-lm.html))
+Source: Ch. 8 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch08), [original](https://christophm.github.io/interpretable-ml-book/extend-lm.html))
 
 ## Core idea
 

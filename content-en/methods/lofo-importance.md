@@ -11,7 +11,7 @@ updated: 2026-07-23
 
 # Leave One Feature Out (LOFO) Importance
 
-Source: Ch. 24 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch24), [original](https://christophm.github.io/interpretable-ml-book/lofo.html))
+Source: Ch. 24 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch24), [original](https://christophm.github.io/interpretable-ml-book/lofo.html))
 
 ## Core idea
 

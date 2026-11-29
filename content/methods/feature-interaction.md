@@ -11,7 +11,7 @@ lang: vi
 
 # Tương tác đặc trưng - <span class="en">Feature Interaction</span>
 
-Nguồn: Ch. 21 của cuốn sách ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch21), [bản gốc](https://christophm.github.io/interpretable-ml-book/interaction.html))<br><span class="en">Source: Ch. 21 of the book ([raw](https://claude.ai/artifact/NtWikHZxtZJrvXQzcCC3wM#ch21), [original](https://christophm.github.io/interpretable-ml-book/interaction.html))</span>
+Nguồn: Ch. 21 của cuốn sách ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch21), [bản gốc](https://christophm.github.io/interpretable-ml-book/interaction.html))<br><span class="en">Source: Ch. 21 of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ#ch21), [original](https://christophm.github.io/interpretable-ml-book/interaction.html))</span>
 
 ## Ý tưởng cốt lõi - <span class="en">Core idea</span>
 
