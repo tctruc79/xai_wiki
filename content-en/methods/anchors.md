@@ -5,7 +5,7 @@ subcategory: local-agnostic
 chapter: 16
 status: fleshed-out
 tags: [rule-based, local-explanation, coverage, multi-armed-bandit]
-updated: 2026-07-23
+updated: 2026-12-02
 ---
 
 
@@ -177,3 +177,4 @@ domains with a suitable perturbation function.
 - [[decision-rules]] — the interpretable-model counterpart: anchors produces IF-THEN rules as a post-hoc local
   explanation, where decision-rule models are trained as inherently rule-based predictors from the start
 - [[fidelity]] — anchors' precision guarantee is a formalized, statistically-tested version of local fidelity
+- [[counterfactuals-vs-anchors]] — comparison page: anchors vs counterfactuals vs LIME

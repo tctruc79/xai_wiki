@@ -45,3 +45,10 @@ Một khi ML đã trưởng thành qua giai đoạn chập chững đó, dự đ
 Molnar khép lại cuốn sách mà không giả vờ rằng bất kỳ điều gì trong số này đã an bài: đó là suy đoán, và lời mời gọi là hãy tự hình thành quan điểm của riêng bạn và tiếp tục học hỏi.<br><span class="en">Molnar closes the book without pretending any of this is settled: it's speculation, and the invitation is to form your own opinion and keep learning.</span>
 
 ## Liên quan - <span class="en">Related</span>
+
+- [[story-time]] — "Fermi's Paperclips" kịch tính hóa tiền đề về đặc tả sai mục tiêu mà chương này mở đầu<br><span class="en">[[story-time]] — "Fermi's Paperclips" dramatizes the misspecification premise this chapter opens with</span>
+- [[goals-of-interpretability]] — mục tiêu "biện minh", được mở rộng ở đây thành động lực áp dụng trên toàn ngành<br><span class="en">[[goals-of-interpretability]] — the "justify" goal, extended here to industry-wide adoption dynamics</span>
+- [[methods-overview]] — sự phân chia giữa độc lập với mô hình và diễn giải được ngay từ thiết kế mà chương này đặt cược sẽ ngả về phía độc lập với mô hình<br><span class="en">[[methods-overview]] — the model-agnostic vs. by-design split this chapter bets on resolving toward agnostic</span>
+- [[permutation-feature-importance]] — được trích dẫn như phiên bản hộp đen của một hệ số hồi quy<br><span class="en">[[permutation-feature-importance]] — cited as the black-box analogue of a regression coefficient</span>
+- [[partial-dependence-plot]] — được trích dẫn như phiên bản tổng quát của một tác động biên tuyến tính<br><span class="en">[[partial-dependence-plot]] — cited as the generalized analogue of a linear marginal effect</span>
+- [[interpretability]] — động lực chấp nhận xã hội mà chương này mở rộng thành "các hệ thống tự giải thích với người dùng"<br><span class="en">[[interpretability]] — the social-acceptance driver this chapter extends into "systems explaining themselves to users"</span>

@@ -5,7 +5,7 @@ subcategory: local-agnostic
 chapter: 15
 status: fleshed-out
 tags: [contrastive-explanation, optimization, recourse, rashomon-effect]
-updated: 2026-07-23
+updated: 2026-12-02
 lang: vi
 ---
 
@@ -113,3 +113,4 @@ Phương pháp đa mục tiêu của Dandl et al. có một bản cài đặt th
 - [[lime]] — đã được đối chiếu ở trên về vấn đề ngoại suy/hiệu lực của mô hình thay thế<br><span class="en">[[lime]] — contrasted above on the extrapolation/surrogate-validity point</span>
 - [[fidelity]] — phản thực né hoàn toàn câu hỏi về độ trung thực (fidelity) bằng cách báo cáo các dự đoán thật, không phải một xấp xỉ<br><span class="en">[[fidelity]] — counterfactuals sidestep the fidelity question entirely by reporting real predictions, not an approximation</span>
 - [[recourse]], [[stakeholder]] — mục tiêu thực tiễn (thay đổi có thể hành động được cho chủ thể của quyết định) và đối tượng mà phương pháp này thường được xây dựng cho<br><span class="en">[[recourse]], [[stakeholder]] — the practical goal (actionable change for a decision subject) and the audience this method is most often built for</span>
+- [[counterfactuals-vs-anchors]] — trang so sánh: lời giải thích phản thực, neo (anchor) và LIME<br><span class="en">[[counterfactuals-vs-anchors]] — comparison page: counterfactuals vs anchors vs LIME</span>

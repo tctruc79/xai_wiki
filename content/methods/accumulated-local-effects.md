@@ -5,7 +5,7 @@ subcategory: global-agnostic
 chapter: 20
 status: fleshed-out
 tags: [feature-effect, visualization, conditional-distribution, correlated-features, extrapolation]
-updated: 2026-07-23
+updated: 2026-12-02
 lang: vi
 ---
 
@@ -85,3 +85,4 @@ R: gói `ALEPlot` của chính tác giả gốc, và `iml`. Python: `effector`, 
 - [[functional-decomposition]] — ALE là phép phân rã giả trực giao mà Molnar khuyên dùng trong thực tế; được bàn đến ở đó cùng với ANOVA hàm (functional ANOVA) và ANOVA hàm tổng quát hoá<br><span class="en">[[functional-decomposition]] — ALE is the pseudo-orthogonal decomposition Molnar recommends in practice; discussed there alongside functional ANOVA and generalized functional ANOVA</span>
 - [[feature-interaction]] — thống kê H dựa trên PDP; ALE 2D là một cách thay thế, bền vững trước tương quan, để nhìn thấy và cô lập hình dạng của tương tác<br><span class="en">[[feature-interaction]] — the H-statistic is PDP-based; 2D ALE is an alternative, correlation-robust way to see and isolate interaction shape</span>
 - [[adversarial-examples]] — sách liên hệ tường minh sự thất bại do ngoại suy của PDP với cùng hiện tượng "đi ra ngoài phân phối dữ liệu" vốn cho phép các mẫu đối kháng đánh lừa mô hình<br><span class="en">[[adversarial-examples]] — the book explicitly links PDP's extrapolation failure to the same "leaving the data distribution" phenomenon that lets adversarial examples fool models</span>
+- [[pdp-ice-ale]] — trang so sánh: PDP, ICE và ALE, và khi nào dùng cái nào<br><span class="en">[[pdp-ice-ale]] — comparison page: PDP vs ICE vs ALE, and when to use which</span>

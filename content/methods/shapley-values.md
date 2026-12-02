@@ -5,7 +5,7 @@ subcategory: local-agnostic
 chapter: 17
 status: fleshed-out
 tags: [game-theory, feature-attribution, coalition, additivity-axiom, contrastive-explanation]
-updated: 2026-07-23
+updated: 2026-12-02
 lang: vi
 ---
 
@@ -113,3 +113,4 @@ Lấy trung bình $\phi_j^{(m)}$ trên tất cả $M$ vòng lặp: $\hat\phi_j(\
 - [[ceteris-paribus]], [[individual-conditional-expectation]] — cách kết hợp được khuyến nghị để có góc nhìn về độ nhạy cục bộ mà giá trị Shapley thiếu<br><span class="en">[[ceteris-paribus]], [[individual-conditional-expectation]] — recommended pairing for the local-sensitivity view Shapley values lack</span>
 - [[permutation-feature-importance]] — cùng vấn đề lấy biên với các đặc trưng tương quan cũng xuất hiện ở đó<br><span class="en">[[permutation-feature-importance]] — the same correlated-feature marginalization problem shows up there too</span>
 - [[interpretability]] — nguyên tắc lời giải thích mang tính đối chiếu mà phương pháp này hiện thực hoá<br><span class="en">[[interpretability]] — the contrastive-explanation principle this method operationalizes</span>
+- [[lime-vs-shap]] — trang so sánh: phân bổ Shapley/SHAP so với LIME<br><span class="en">[[lime-vs-shap]] — comparison page: Shapley/SHAP attributions vs LIME</span>

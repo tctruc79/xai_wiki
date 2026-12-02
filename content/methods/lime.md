@@ -5,7 +5,7 @@ subcategory: local-agnostic
 chapter: 14
 status: fleshed-out
 tags: [local-surrogate, feature-attribution, perturbation, fidelity]
-updated: 2026-07-23
+updated: 2026-12-02
 lang: vi
 ---
 
@@ -93,3 +93,5 @@ LIME là một mô hình thay thế **cục bộ**; chương [[surrogate-models]
 - [[sparsity]], [[shapley-axioms]] — hai khái niệm mà các sự đánh đổi của LIME được đối chiếu ở trên<br><span class="en">[[sparsity]], [[shapley-axioms]] — the two concepts LIME's own trade-offs are contrasted against above</span>
 - [[decision-tree]], [[linear-regression]] — hai họ mô hình thay thế phổ biến nhất mà LIME khớp<br><span class="en">[[decision-tree]], [[linear-regression]] — the two most common surrogate model families LIME fits</span>
 - [[saliency-maps]], [[influential-instances]] — các họ lời giải thích cục bộ/ở mức quan sát khác cho trường hợp mạng nơ-ron (lần lượt là phân bổ điểm ảnh và phân bổ theo dữ liệu huấn luyện), được so sánh với LIME trên các trang riêng của chúng<br><span class="en">[[saliency-maps]], [[influential-instances]] — other local/instance-level explanation families for the neural-network case (pixel attribution and training-data attribution, respectively) that get compared against LIME on their own pages</span>
+- [[lime-vs-shap]] — so sánh song song với SHAP: lý thuyết, cách gán trọng số, độ ổn định, khi nào dùng cái nào<br><span class="en">[[lime-vs-shap]] — side-by-side comparison with SHAP: theory, weighting, stability, when to use which</span>
+- [[counterfactuals-vs-anchors]] — LIME đặt cạnh hai kiểu lời giải thích cục bộ không dùng trọng số<br><span class="en">[[counterfactuals-vs-anchors]] — LIME next to the two non-weight local explanations</span>

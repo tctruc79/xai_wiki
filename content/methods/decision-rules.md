@@ -93,4 +93,4 @@ Khi người dùng cần thứ gì đó gần với ngôn ngữ tự nhiên hơn
 - [[decision-tree]] — nguồn gốc cấu trúc của nhiều luật được khai phá (các đường đi từ gốc đến lá)<br><span class="en">[[decision-tree]] — the structural source of many mined rules (root-to-leaf paths)</span>
 - [[linear-regression]] — câu chuyện song song về tính thưa: phạt Lasso ở đó so với phân phối tiên nghiệm Bayes/độ bao phủ ở đây<br><span class="en">[[linear-regression]] — parallel sparsity story: Lasso penalty there vs. Bayesian priors/coverage here</span>
 - [[interpretability]] — độ hỗ trợ = dạng tương tự hình thức của "lời giải thích mang tính tổng quát"<br><span class="en">[[interpretability]] — support = the formal analogue of "explanations are general"</span>
-- [[methods-overview]] — nhánh diễn giải được ngay từ thiết kế của hệ phân loại<br><span class="en">[[methods-overview]] — by-design branch of the taxonomy</span>
+- [[methods-overview]] — nhánh diễn giải được ngay từ thiết kế (interpretable by design) của hệ phân loại<br><span class="en">[[methods-overview]] — by-design branch of the taxonomy</span>

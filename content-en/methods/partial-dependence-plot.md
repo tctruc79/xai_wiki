@@ -5,7 +5,7 @@ subcategory: global-agnostic
 chapter: 19
 status: fleshed-out
 tags: [feature-effect, visualization, marginal-distribution, correlated-features]
-updated: 2026-07-23
+updated: 2026-12-02
 ---
 
 
@@ -156,3 +156,4 @@ regional PDPs), and the PiML toolbox.
 - [[fidelity]] — a PDP's fidelity degrades exactly when the independence assumption breaks
 - [[glm-gam]] — a linear model's PDP is always linear by construction; a useful sanity check for how PDP
   behaves on a model you already understand
+- [[pdp-ice-ale]] — comparison page: PDP vs ICE vs ALE, and when to use which

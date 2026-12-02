@@ -5,7 +5,7 @@ subcategory: local-agnostic
 chapter: 15
 status: fleshed-out
 tags: [contrastive-explanation, optimization, recourse, rashomon-effect]
-updated: 2026-07-23
+updated: 2026-12-02
 ---
 
 
@@ -212,3 +212,4 @@ until a sparse counterfactual is found.
   approximation
 - [[recourse]], [[stakeholder]] — the practical goal (actionable change for a decision subject) and the audience
   this method is most often built for
+- [[counterfactuals-vs-anchors]] — comparison page: counterfactuals vs anchors vs LIME

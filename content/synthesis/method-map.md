@@ -3,7 +3,7 @@ title: "Bản đồ phương pháp"
 category: synthesis
 status: fleshed-out
 tags: [taxonomy, method-selection, overview, model-agnostic, model-specific]
-updated: 2026-11-29
+updated: 2026-12-02
 lang: vi
 ---
 
@@ -53,7 +53,7 @@ Năm góc nhìn về cùng 26 phương pháp:<br><span class="en">Five views of 
 | Ch<br><span class="en">Ch</span> | Phương pháp<br><span class="en">Method</span> | Họ<br><span class="en">Family</span> | Đọc như là<br><span class="en">Read it as</span> | Lưu ý chính<br><span class="en">Main caveat</span> |
 |---|---|---|---|---|
 | 19 | [[partial-dependence-plot]]<br><span class="en">[[partial-dependence-plot]]</span> | tác động của đặc trưng (feature effect)<br><span class="en">feature effect</span> | dự đoán trung bình khi một đặc trưng thay đổi (trung bình của các đường ICE)<br><span class="en">average prediction as one feature varies (average of ICE)</span> | giả định tính độc lập; che giấu các tác động không đồng nhất<br><span class="en">assumes independence; hides heterogeneous effects</span> |
-| 20 | [[accumulated-local-effects]]<br><span class="en">[[accumulated-local-effects]]</span> | tác động của đặc trưng<br><span class="en">feature effect</span> | các chênh lệch dự đoán cục bộ được tích lũy trong từng khoảng<br><span class="en">accumulated local prediction differences within intervals</span> | lựa chọn khoảng chia; khó giải thích hơn cho người không chuyên<br><span class="en">interval choice; harder to explain to non-experts</span> |
+| 20 | [[accumulated-local-effects]]<br><span class="en">[[accumulated-local-effects]]</span> | tác động của đặc trưng (feature effect)<br><span class="en">feature effect</span> | các chênh lệch dự đoán cục bộ được tích lũy trong từng khoảng<br><span class="en">accumulated local prediction differences within intervals</span> | lựa chọn khoảng chia; khó giải thích hơn cho người không chuyên<br><span class="en">interval choice; harder to explain to non-experts</span> |
 | 21 | [[feature-interaction]]<br><span class="en">[[feature-interaction]]</span> | cường độ tương tác<br><span class="en">interaction strength</span> | thống kê H: tỷ lệ phương sai do tương tác gây ra<br><span class="en">H-statistic: share of variance due to interaction</span> | tốn kém; ước lượng nhiễu; không có sẵn kiểm định ý nghĩa thống kê<br><span class="en">expensive; noisy estimates; no built-in significance test</span> |
 | 22 | [[functional-decomposition]]<br><span class="en">[[functional-decomposition]]</span> | lý thuyết<br><span class="en">theory</span> | dự đoán = hệ số chặn (intercept) + các tác động chính + các tương tác<br><span class="en">prediction = intercept + main effects + interactions</span> | là một khung lý thuyết hơn là một công cụ; phép phân rã không duy nhất nếu không có ràng buộc<br><span class="en">a framework more than a tool; decomposition is not unique without constraints</span> |
 | 23 | [[permutation-feature-importance]]<br><span class="en">[[permutation-feature-importance]]</span> | tầm quan trọng<br><span class="en">importance</span> | mức tăng hàm mất mát (loss) sau khi xáo trộn một đặc trưng<br><span class="en">loss increase after shuffling one feature</span> | đặc trưng tương quan → ngoại suy; kết quả thay đổi theo lần xáo trộn<br><span class="en">correlated features → extrapolation; result varies with the shuffle</span> |
@@ -178,3 +178,10 @@ Các tính chất của một lời giải thích tốt ở Ch. 2 ([[interpretab
 ---<br><span class="en">---</span>
 
 ## Liên quan - <span class="en">Related</span>
+
+- [[methods-overview]] — hệ phân loại của Ch. 4 mà bản đồ này lấp đầy<br><span class="en">[[methods-overview]] — the Ch. 4 taxonomy this map fills in</span>
+- [[goals-of-interpretability]] — bộ lọc cải thiện/biện minh/khám phá dùng ở §3<br><span class="en">[[goals-of-interpretability]] — the improve/justify/discover filter used in §3</span>
+- [[evaluation]] — cách đánh giá lời giải thích của một phương pháp đã chọn có tốt hay không<br><span class="en">[[evaluation]] — how to judge whether a chosen method's explanation is any good</span>
+- [[interpretability]] — điều gì làm cho một lời giải thích thân thiện với con người (§5)<br><span class="en">[[interpretability]] — what makes an explanation human-friendly (§5)</span>
+- [[black-box]], [[fidelity]], [[rashomon-effect]] — các thuật ngữ xuyên suốt mà bản đồ dựa vào<br><span class="en">[[black-box]], [[fidelity]], [[rashomon-effect]] — the cross-cutting terms the map relies on</span>
+- [[lime-vs-shap]], [[pdp-ice-ale]], [[feature-importance-methods]], [[counterfactuals-vs-anchors]] — các trang so sánh cho những cặp phương pháp gần nhau nhất trên bản đồ này<br><span class="en">[[lime-vs-shap]], [[pdp-ice-ale]], [[feature-importance-methods]], [[counterfactuals-vs-anchors]] — comparison pages for the closest method pairs on this map</span>

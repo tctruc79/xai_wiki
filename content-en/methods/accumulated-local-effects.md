@@ -5,7 +5,7 @@ subcategory: global-agnostic
 chapter: 20
 status: fleshed-out
 tags: [feature-effect, visualization, conditional-distribution, correlated-features, extrapolation]
-updated: 2026-07-23
+updated: 2026-12-02
 ---
 
 
@@ -175,3 +175,4 @@ R: the original author's `ALEPlot` package, and `iml`. Python: `effector`, `ALEP
   see and isolate interaction shape
 - [[adversarial-examples]] — the book explicitly links PDP's extrapolation failure to the same "leaving the
   data distribution" phenomenon that lets adversarial examples fool models
+- [[pdp-ice-ale]] — comparison page: PDP vs ICE vs ALE, and when to use which

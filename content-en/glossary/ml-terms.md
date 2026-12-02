@@ -2,64 +2,73 @@
 title: Machine Learning Terms
 category: glossary
 chapter: A
-status: seed
+status: fleshed-out
 tags: [glossary, reference]
-updated: 2026-07-23
+updated: 2026-12-02
 ---
 
 
 # Machine Learning Terms
 
-Appendix A's baseline vocabulary — the plain-ML terms Molnar uses precisely throughout the book. Read
-alongside [[interpretability]] and [[fidelity]], which build the interpretability-specific vocabulary on
-top of this foundation.
+Source: Appendix A of the book ([raw](https://claude.ai/artifact/AitB14PyvxhxRkF4BU2UPZ), [original](https://christophm.github.io/interpretable-ml-book/what-is-machine-learning.html))
 
-## Core ML vocabulary
+Appendix A's baseline vocabulary — the plain-ML terms Molnar uses precisely throughout the book. The appendix
+exists "to avoid confusion due to ambiguity": words like *model*, *algorithm* and *learner* are used loosely in
+everyday ML talk, and the book keeps them apart. Read alongside [[math-terms]] (the notation for the same
+objects) and [[interpretability]] (the interpretability-specific vocabulary built on top).
 
-**Algorithm**: A defined set of rules/steps that gets you from inputs to an output — a recipe, not
-specific to computers.
+## Algorithms, learners and models
 
-**Machine Learning**: The class of methods where a program improves its predictions by learning patterns
-from data, rather than being explicitly hand-coded for every rule ("indirect programming").
+**Algorithm**: A set of rules a machine follows to reach a goal — a recipe that fixes inputs, output and every
+step in between. A cooking recipe is the book's example: ingredients in, dish out, instructions in the middle.
 
-**Learner** (aka Machine Learning Algorithm, "inducer"): The training procedure itself — the thing that
-consumes data and produces a model (e.g., the tree-growing algorithm that produces a decision tree).
+**Machine Learning**: Methods that let computers learn from data to make and improve predictions (cancer,
+weekly sales, credit default). The appendix calls it a shift from "normal programming", where every instruction
+is written out, to "indirect programming" through data.
 
-**Machine Learning Model**: The learned artifact that maps inputs to predictions — weights, splits,
-parameters, whatever form the learner produced. Denoted f̂ (or f̂(x)). Also called a "predictor",
-"classifier", or "regression model" depending on the task.
+**Learner** (Machine Learning Algorithm, "inducer"): The program that *learns* a model from data, e.g. a "tree
+inducer" for decision trees.
 
-**Prediction**: The model's output for a given input — denoted f̂(x⁽ⁱ⁾) or ŷ.
+**Machine Learning Model**: The *learned* program that maps inputs to predictions — the weights of a linear
+model or neural network, the splits of a tree. Also called "predictor", "classifier" or "regression model". In
+formulas it is $\hat{f}$ or $\hat{f}(x)$.
 
-## Data vocabulary
+The one-line summary the appendix gives: a learner learns a model from labeled training data; the model makes
+predictions. The distinction matters for interpretation — [[lofo-importance]], for instance, explains the
+*learner* as much as the model, because it retrains.
 
-**Dataset**: A table of instances used to train (or evaluate) a model; contains both features and target.
+## Data
 
-**Instance**: One row of the dataset — a single data point/example/observation, made of a feature vector
-x⁽ⁱ⁾ and (if labeled) a target y⁽ⁱ⁾.
+**Dataset**: The table the machine learns from, containing features and target; used to induce a model, it is
+the *training data*.
 
-**Features**: The input columns used to predict the target. The book assumes features are individually
-human-interpretable (e.g., "temperature", "age") — a load-bearing assumption, since an uninterpretable
-input makes any explanation of the model moot.
+**Instance**: One row of the dataset — also (data) point, example, observation. It consists of feature values
+$x^{(i)}$ and, if known, the target $y^{(i)}$.
 
-**Target**: The quantity being predicted, y (or y⁽ⁱ⁾ for one instance).
+**Features**: The inputs, one column each. The book assumes features are interpretable (temperature, height). It
+calls this "a big assumption": if the inputs are hard to understand, the model is harder still. This is exactly
+the gap the neural-network chapters address ([[learned-features]], [[detecting-concepts]]).
 
-**Machine Learning Task**: A dataset paired with a target type — classification, regression, survival
-analysis, clustering, or outlier detection, depending on what kind of target you're predicting.
+**Target**: What the machine learns to predict, $y$ or $y^{(i)}$.
+
+**Machine Learning Task**: Dataset plus target; by target type it is classification, regression, survival
+analysis, clustering or outlier detection.
+
+**Prediction**: The model's "guess" for the target, $\hat{f}(x^{(i)})$ or $\hat{y}$.
 
 ## Interpretability vocabulary
 
-**Black Box Model**: A model whose internal mechanism can't be understood just by inspecting its parameters.
-Load-bearing enough across this wiki to get its own page — see [[black-box]].
+**Black Box Model / White Box**: Models that do or don't reveal their mechanism through their parameters; the
+white box is the book's *interpretable model*. Model-agnostic methods treat every model as a black box — see
+[[black-box]].
 
-**White Box**: The opposite of black box — what this book calls an "interpretable model," where the
-internals are directly readable by a human (see [[interpretability]]).
-
-**Interpretable Machine Learning**: The umbrella term for methods and models that make ML behavior and
-predictions understandable to humans — the book's own subject, elaborated in [[interpretability]].
+**Interpretable Machine Learning**: Methods and models that make the behavior and predictions of ML systems
+understandable to humans — the book's subject, unpacked in [[interpretability]] and [[methods-overview]].
 
 ## Related
-- [[interpretability]]
-- [[fidelity]]
-- [[black-box]]
 - [[math-terms]]
+- [[interpretability]]
+- [[black-box]]
+- [[fidelity]]
+- [[data-and-models]] — the datasets and models the book's examples use
+- [[methods-overview]]

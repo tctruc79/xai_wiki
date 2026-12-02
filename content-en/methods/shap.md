@@ -5,7 +5,7 @@ subcategory: local-agnostic
 chapter: 18
 status: fleshed-out
 tags: [game-theory, feature-attribution, additivity-axiom, additive-feature-attribution, global-aggregation]
-updated: 2026-07-23
+updated: 2026-12-02
 ---
 
 
@@ -253,3 +253,5 @@ package, `shapiq`.
   mechanisms instead
 - [[interpretability]], [[fidelity]] — the contrastive-explanation and truthfulness lenses this whole cluster
   is built on
+- [[lime-vs-shap]] — side-by-side comparison with LIME
+- [[feature-importance-methods]] — SHAP importance vs permutation and LOFO importance

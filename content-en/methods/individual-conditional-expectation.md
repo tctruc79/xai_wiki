@@ -5,7 +5,7 @@ subcategory: local-agnostic
 chapter: 13
 status: fleshed-out
 tags: [local-explanation, feature-effect, heterogeneity, visualization]
-updated: 2026-07-23
+updated: 2026-12-02
 ---
 
 
@@ -93,3 +93,4 @@ available via PiML (Sudjianto et al. 2023).
 - [[shapley-values]] / [[shap]] — attribution methods that quantify *how much* a feature contributed, whereas
   ICE shows *how sensitive* the prediction is to that feature locally; Molnar explicitly recommends pairing
   Shapley-value explanations with ICE/CP for the fuller picture
+- [[pdp-ice-ale]] — comparison page: PDP vs ICE vs ALE, and when to use which

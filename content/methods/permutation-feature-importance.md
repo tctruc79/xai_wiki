@@ -5,7 +5,7 @@ subcategory: global-agnostic
 chapter: 23
 status: fleshed-out
 tags: [feature-importance, model-reliance, permutation, conditional-vs-marginal]
-updated: 2026-07-23
+updated: 2026-12-02
 lang: vi
 ---
 
@@ -30,7 +30,7 @@ Fisher, Rudin & Dominici lưu ý rằng "hoán đổi giá trị của đặc tr
 
 **Luôn tính trên dữ liệu chưa thấy (dữ liệu kiểm tra, test data).** Tính trên dữ liệu huấn luyện (training data) cho phép một mô hình bị quá khớp làm cho một đặc trưng không liên quan trông có vẻ quan trọng, vì mô hình có thể đã ghi nhớ nhiễu gắn với đặc trưng đó trên chính tập huấn luyện. Vì việc xáo trộn là ngẫu nhiên, các ước lượng tầm quan trọng thay đổi giữa các lần chạy — hãy lặp lại và lấy trung bình để có ước lượng ổn định, việc này làm tăng chi phí tính toán.<br><span class="en">**Always compute on unseen (test) data.** Computing on training data lets an overfit model make an irrelevant feature look important, because the model may have memorized noise tied to that feature on the training set specifically. Because shuffling is random, importance estimates vary run to run — repeat and average for a stable estimate, which adds compute cost.</span>
 
-## Các ví dụ minh họa từ cuốn sách - <span class="en">Worked examples from the book</span>
+## Các ví dụ minh hoạ từ sách - <span class="en">Worked examples from the book</span>
 
 - **Thuê xe đạp** (SVM, sai số tuyệt đối trung bình): đặc trưng quan trọng nhất là số lượt thuê của hai ngày trước đó; ít quan trọng nhất là biến chỉ báo ngày lễ.<br><span class="en">**Bike rentals** (SVM, mean absolute error): the most important feature was the two-day-prior rental count; the least important was the holiday indicator.</span>
 - **Giới tính chim cánh cụt** (ba mô hình hồi quy logistic riêng biệt, mỗi loài một mô hình, được coi như một hàm hộp đen (black box) duy nhất; log loss): khối lượng cơ thể là quan trọng nhất, làm sai số tăng khoảng ~15.4 lần khi bị hoán vị. Điều thú vị là bản thân `species` cũng cho thấy tầm quan trọng — dù đã huấn luyện ba mô hình riêng cho từng loài — vì nhìn từ bên ngoài, `species` chỉ là một đặc trưng đầu vào khác, bên trong nó điều hướng mỗi quan sát đến đúng mô hình con, nên hoán vị nó sẽ gửi chim cánh cụt đến nhầm mô hình của loài khác.<br><span class="en">**Penguin sex** (three separate logistic regressions, one per species, treated as a single black-box function; log loss): body mass was most important, increasing error by a factor of ~15.4 when permuted. Interestingly, `species` itself also showed importance — even though three separate per-species models were trained — because from the outside, `species` is just another input feature that internally routes each instance to the right sub-model, so permuting it sends penguins to the wrong species-specific model.</span>
@@ -86,3 +86,4 @@ Quy tắc kinh nghiệm từ cuốn sách: dùng PFI khi bạn muốn kiểm tra
 - [[feature-interaction]] — thống kê H định lượng chính xác các số hạng tương tác mà PFI gộp vào một con số duy nhất cho mỗi đặc trưng<br><span class="en">[[feature-interaction]] — H-statistic quantifies exactly the interaction terms PFI conflates into a single number per feature</span>
 - [[shap]] — một lựa chọn thay thế dựa trên phương sai với đặc điểm thiên lệch khác (có thể gán quá nhiều tầm quan trọng cho các đặc trưng bị quá khớp mà PFI sẽ đưa về 0 một cách đúng đắn)<br><span class="en">[[shap]] — a variance-based importance alternative with a different bias profile (can over-credit overfit features PFI would correctly zero out)</span>
 - [[shapley-values]] — cơ chế phân bổ dựa trên lý thuyết trò chơi làm nền tảng cho tầm quan trọng SHAP<br><span class="en">[[shapley-values]] — the underlying game-theoretic attribution SHAP importance draws on</span>
+- [[feature-importance-methods]] — trang so sánh: PFI, LOFO và tầm quan trọng SHAP<br><span class="en">[[feature-importance-methods]] — comparison page: PFI vs LOFO vs SHAP importance</span>

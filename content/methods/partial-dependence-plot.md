@@ -5,7 +5,7 @@ subcategory: global-agnostic
 chapter: 19
 status: fleshed-out
 tags: [feature-effect, visualization, marginal-distribution, correlated-features]
-updated: 2026-07-23
+updated: 2026-12-02
 lang: vi
 ---
 
@@ -90,3 +90,4 @@ R: `iml`, `pdp`, `DALEX`. Python: tích hợp sẵn trong `scikit-learn`, cùng 
 - [[permutation-feature-importance]] — một thước đo tầm quan trọng cạnh tranh có nắm bắt được các tương tác, khác với tầm quan trọng dựa trên PDP<br><span class="en">[[permutation-feature-importance]] — a rival importance measure that does capture interactions, unlike PDP-based importance</span>
 - [[fidelity]] — độ trung thực (fidelity) của PDP suy giảm đúng vào lúc giả định độc lập bị phá vỡ<br><span class="en">[[fidelity]] — a PDP's fidelity degrades exactly when the independence assumption breaks</span>
 - [[glm-gam]] — PDP của một mô hình tuyến tính luôn tuyến tính theo cách xây dựng; một phép kiểm tra hợp lý hữu ích để xem PDP hoạt động thế nào trên một mô hình mà bạn đã hiểu rõ<br><span class="en">[[glm-gam]] — a linear model's PDP is always linear by construction; a useful sanity check for how PDP behaves on a model you already understand</span>
+- [[pdp-ice-ale]] — trang so sánh: PDP, ICE và ALE, và khi nào dùng cái nào<br><span class="en">[[pdp-ice-ale]] — comparison page: PDP vs ICE vs ALE, and when to use which</span>

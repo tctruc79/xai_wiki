@@ -5,7 +5,7 @@ subcategory: local-agnostic
 chapter: 14
 status: fleshed-out
 tags: [local-surrogate, feature-attribution, perturbation, fidelity]
-updated: 2026-07-23
+updated: 2026-12-02
 ---
 
 
@@ -157,3 +157,5 @@ idea (approximate the whole model, not one neighborhood).
 - [[saliency-maps]], [[influential-instances]] — other local/instance-level explanation families for the
   neural-network case (pixel attribution and training-data attribution, respectively) that get compared against
   LIME on their own pages
+- [[lime-vs-shap]] — side-by-side comparison with SHAP: theory, weighting, stability, when to use which
+- [[counterfactuals-vs-anchors]] — LIME next to the two non-weight local explanations

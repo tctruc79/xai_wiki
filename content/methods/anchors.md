@@ -5,7 +5,7 @@ subcategory: local-agnostic
 chapter: 16
 status: fleshed-out
 tags: [rule-based, local-explanation, coverage, multi-armed-bandit]
-updated: 2026-07-23
+updated: 2026-12-02
 lang: vi
 ---
 
@@ -105,3 +105,4 @@ Có hai bản cài đặt: gói Python `anchor` của chính các tác giả g�
 - [[interpretability]] — định dạng luật của anchors khớp trực tiếp với các tiêu chí "có chọn lọc, mang tính đối chiếu, tổng quát" cho lời giải thích thân thiện với con người từ Ch. 2<br><span class="en">[[interpretability]] — anchors' rule format directly matches the "selective, contrastive, general" criteria for human-friendly explanations from Ch. 2</span>
 - [[decision-rules]] — đối tác thuộc nhóm mô hình diễn giải được: anchors tạo ra các luật IF-THEN như một lời giải thích cục bộ hậu kiểm (post-hoc), trong khi các mô hình luật quyết định (decision rule) được huấn luyện ngay từ đầu như những bộ dự đoán vốn dựa trên luật<br><span class="en">[[decision-rules]] — the interpretable-model counterpart: anchors produces IF-THEN rules as a post-hoc local explanation, where decision-rule models are trained as inherently rule-based predictors from the start</span>
 - [[fidelity]] — bảo đảm độ chính xác của anchors là một phiên bản được hình thức hoá, kiểm định thống kê của độ trung thực (fidelity) cục bộ<br><span class="en">[[fidelity]] — anchors' precision guarantee is a formalized, statistically-tested version of local fidelity</span>
+- [[counterfactuals-vs-anchors]] — trang so sánh: neo (anchor), lời giải thích phản thực và LIME<br><span class="en">[[counterfactuals-vs-anchors]] — comparison page: anchors vs counterfactuals vs LIME</span>

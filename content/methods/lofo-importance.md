@@ -5,7 +5,7 @@ subcategory: global-agnostic
 chapter: 24
 status: fleshed-out
 tags: [feature-importance, retraining, feature-selection, conditional-importance]
-updated: 2026-07-23
+updated: 2026-12-02
 lang: vi
 ---
 
@@ -62,3 +62,4 @@ Có một [bản triển khai bằng Python](https://github.com/aerdem4/lofo-imp
 - [[permutation-feature-importance]] — phương pháp anh em kiểu nhiễu (perturbation) chứ không huấn luyện lại; xem trang đó để có bảng đối chiếu đầy đủ về cơ chế/cách diễn giải (được đặt song song ở đây)<br><span class="en">[[permutation-feature-importance]] — the perturb-not-retrain sibling; see that page for the full mechanism/interpretation contrast table (mirrored here)</span>
 - [[functional-decomposition]] và [[feature-interaction]] — kiến thức nền cho lý do vì sao các đặc trưng tương quan/tương tác (interaction) làm sai lệch *mọi* thước đo tầm quan trọng kiểu từng-cái-một, kể cả LOFO<br><span class="en">[[functional-decomposition]] and [[feature-interaction]] — background for why correlated/interacting features distort *any* one-at-a-time importance measure, LOFO included</span>
 - [[surrogate-models]] — một cách khác mà việc huấn luyện lại xuất hiện trong khả năng diễn giải (interpretability): khớp một mô hình *đơn giản hơn* vào các dự đoán của hộp đen (black box), thay vì huấn luyện lại cùng loại mô hình nhưng bớt một đặc trưng<br><span class="en">[[surrogate-models]] — a different way retraining shows up in interpretability: fitting a *simpler* model to the black box's predictions, rather than retraining the same model class minus a feature</span>
+- [[feature-importance-methods]] — trang so sánh: PFI, LOFO và tầm quan trọng SHAP<br><span class="en">[[feature-importance-methods]] — comparison page: PFI vs LOFO vs SHAP importance</span>

@@ -5,7 +5,7 @@ subcategory: local-agnostic
 chapter: 12
 status: fleshed-out
 tags: [local-explanation, sensitivity-analysis, feature-effect, visualization]
-updated: 2026-07-23
+updated: 2026-12-02
 lang: vi
 ---
 
@@ -17,7 +17,7 @@ Nguồn: Chương 12 của cuốn sách ([bản thô](https://claude.ai/artifact
 
 Biểu đồ "ceteris paribus" (CP) — tiếng Latin nghĩa là "các yếu tố khác không đổi" — cho thấy dự đoán (prediction) của *một quan sát (instance) đơn lẻ* thay đổi thế nào khi *một đặc trưng (feature)* được quét trên toàn miền giá trị của nó, trong khi mọi giá trị đặc trưng (feature value) khác được giữ cố định ở các giá trị quan sát được của quan sát đó (Kuźba, Baranowska & Biecek 2019). Đây là phương pháp độc lập với mô hình (model-agnostic) đơn giản nhất có thể, và Molnar cố ý mở đầu các chương về giải thích cục bộ (local) của cuốn sách bằng nó: cái tên Latin nghe có vẻ đáng sợ, nhưng ý tưởng — thay đổi một đầu vào, quan sát đầu ra, vẽ nó lên — gần như không cần bộ máy nào để hiểu. Tuy vậy, đừng nhầm sự đơn giản đó với việc thiếu sức mạnh: kết hợp một cách sáng tạo nhiều đường cong CP sẽ đưa bạn đi xa hơn những gì cái tên gợi ra, và CP là khối xây dựng nền tảng cho hai phương pháp nổi tiếng hơn. [[individual-conditional-expectation]] (ICE) là tập hợp các đường cong CP của *mọi* quan sát được chồng lên nhau trong một biểu đồ; biểu đồ phụ thuộc riêng phần toàn cục (global partial dependence plot, [[partial-dependence-plot]]) là trung bình theo từng điểm của mọi đường cong CP trong một bộ dữ liệu. Cả ba cùng xuất hiện trong một hình của sách: đường cong CP đúng nghĩa đen là nguyên liệu thô để xây dựng ICE và PDP.<br><span class="en">"Ceteris paribus" (CP) — Latin for "other things equal" — plots show how a *single instance's* prediction changes as *one feature* is swept across its range while every other feature value is held fixed at that instance's observed values (Kuźba, Baranowska & Biecek 2019). It's the simplest possible model-agnostic method, and Molnar deliberately opens the book's local-explanation chapters with it: the Latin name sounds intimidating, but the idea — vary one input, watch the output, plot it — needs almost no machinery to understand. Don't mistake that simplicity for a lack of power, though: creatively combining several CP curves gets you further than the name suggests, and CP is the foundational building block for two more famous methods. [[individual-conditional-expectation]] (ICE) is the collection of *all* instances' CP curves overlaid in one plot; the global partial dependence plot ([[partial-dependence-plot]]) is the pointwise average of all CP curves in a dataset. All three share one figure in the book: CP curves are literally the raw material ICE and PDP are built from.</span>
 
-## Cơ chế hoạt động - <span class="en">Mechanics</span>
+## Cơ chế - <span class="en">Mechanics</span>
 
 **Đặc trưng số $j$, quan sát $\mathbf{x}^{(i)}$:**<br><span class="en">**Numeric feature $j$, instance $\mathbf{x}^{(i)}$:**</span>
 
@@ -59,3 +59,4 @@ Kỹ thuật này mở rộng tốt hơn nhiều so với "một đường": ch�
 - [[accumulated-local-effects]] — cách khắc phục ở mức toàn cục cho cùng vấn đề tương quan mà CP gặp phải ở mức cục bộ<br><span class="en">[[accumulated-local-effects]] — the global-level fix for the same correlation problem CP suffers from locally</span>
 - [[shapley-values]] / [[shap]] / [[lime]] — các phương pháp phân bổ mà CP bổ trợ (độ nhạy so với mức đóng góp)<br><span class="en">[[shapley-values]] / [[shap]] / [[lime]] — attribution methods CP complements (sensitivity vs. contribution)</span>
 - [[interpretability]] — biểu đồ CP là minh họa mở đầu của cuốn sách về việc diễn giải độc lập với mô hình<br><span class="en">[[interpretability]] — CP plots are the book's opening illustration of model-agnostic interpretation</span>
+- [[pdp-ice-ale]] — trang so sánh cho họ biểu đồ tác động của đặc trưng mà đường CP là điểm khởi đầu<br><span class="en">[[pdp-ice-ale]] — comparison page for the feature-effect family CP curves start</span>

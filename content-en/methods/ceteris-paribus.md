@@ -5,7 +5,7 @@ subcategory: local-agnostic
 chapter: 12
 status: fleshed-out
 tags: [local-explanation, sensitivity-analysis, feature-effect, visualization]
-updated: 2026-07-23
+updated: 2026-12-02
 ---
 
 
@@ -104,3 +104,4 @@ comparing multiple curves easier.
 - [[accumulated-local-effects]] — the global-level fix for the same correlation problem CP suffers from locally
 - [[shapley-values]] / [[shap]] / [[lime]] — attribution methods CP complements (sensitivity vs. contribution)
 - [[interpretability]] — CP plots are the book's opening illustration of model-agnostic interpretation
+- [[pdp-ice-ale]] — comparison page for the feature-effect family CP curves start

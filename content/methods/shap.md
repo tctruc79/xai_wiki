@@ -5,7 +5,7 @@ subcategory: local-agnostic
 chapter: 18
 status: fleshed-out
 tags: [game-theory, feature-attribution, additivity-axiom, additive-feature-attribution, global-aggregation]
-updated: 2026-07-23
+updated: 2026-12-02
 lang: vi
 ---
 
@@ -118,3 +118,5 @@ Gói Python `shap` của Lundberg (nay được duy trì bởi một nhóm lớn
 - [[feature-interaction]] — phần trình bày chuyên biệt của sách về phát hiện tương tác, mà giá trị tương tác SHAP cung cấp một lựa chọn thay thế nhất quán với Shapley và có thể phân rã theo từng quan sát<br><span class="en">[[feature-interaction]] — the book's dedicated treatment of interaction detection, which SHAP interaction values give a Shapley-consistent, per-instance-decomposable alternative to</span>
 - [[saliency-maps]], [[detecting-concepts]] — khía cạnh đặc thù cho mạng nơ-ron (neural network) của việc phân bổ theo đặc trưng/khái niệm; bản thân SHAP độc lập với mô hình và cũng áp dụng được cho mạng nơ-ron, nhưng các chương này dùng các cơ chế dựa trên gradient hoặc dựa trên khái niệm thay thế<br><span class="en">[[saliency-maps]], [[detecting-concepts]] — the neural-network-specific side of feature/concept attribution; SHAP itself is model-agnostic and applies to networks too, but these chapters use gradient- or concept-based mechanisms instead</span>
 - [[interpretability]], [[fidelity]] — các lăng kính về lời giải thích mang tính đối chiếu và tính trung thực mà toàn bộ cụm này được xây dựng trên đó<br><span class="en">[[interpretability]], [[fidelity]] — the contrastive-explanation and truthfulness lenses this whole cluster is built on</span>
+- [[lime-vs-shap]] — so sánh song song với LIME<br><span class="en">[[lime-vs-shap]] — side-by-side comparison with LIME</span>
+- [[feature-importance-methods]] — tầm quan trọng SHAP so với tầm quan trọng hoán vị và LOFO<br><span class="en">[[feature-importance-methods]] — SHAP importance vs permutation and LOFO importance</span>

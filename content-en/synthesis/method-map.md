@@ -3,7 +3,7 @@ title: Method Map
 category: synthesis
 status: fleshed-out
 tags: [taxonomy, method-selection, overview, model-agnostic, model-specific]
-updated: 2026-11-29
+updated: 2026-12-02
 ---
 
 
@@ -205,3 +205,4 @@ rules, counterfactuals and a handful of feature numbers tend to land better with
 - [[evaluation]] — how to judge whether a chosen method's explanation is any good
 - [[interpretability]] — what makes an explanation human-friendly (§5)
 - [[black-box]], [[fidelity]], [[rashomon-effect]] — the cross-cutting terms the map relies on
+- [[lime-vs-shap]], [[pdp-ice-ale]], [[feature-importance-methods]], [[counterfactuals-vs-anchors]] — comparison pages for the closest method pairs on this map

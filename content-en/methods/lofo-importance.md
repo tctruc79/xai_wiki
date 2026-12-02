@@ -5,7 +5,7 @@ subcategory: global-agnostic
 chapter: 24
 status: fleshed-out
 tags: [feature-importance, retraining, feature-selection, conditional-importance]
-updated: 2026-07-23
+updated: 2026-12-02
 ---
 
 
@@ -119,3 +119,4 @@ sequential feature selection" is essentially LOFO with iterative removal built i
   distort *any* one-at-a-time importance measure, LOFO included
 - [[surrogate-models]] — a different way retraining shows up in interpretability: fitting a *simpler* model to
   the black box's predictions, rather than retraining the same model class minus a feature
+- [[feature-importance-methods]] — comparison page: PFI vs LOFO vs SHAP importance

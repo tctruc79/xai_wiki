@@ -5,7 +5,7 @@ subcategory: local-agnostic
 chapter: 17
 status: fleshed-out
 tags: [game-theory, feature-attribution, coalition, additivity-axiom, contrastive-explanation]
-updated: 2026-07-23
+updated: 2026-12-02
 ---
 
 
@@ -205,3 +205,4 @@ Shapley's coalition-averaged fairness.
   view Shapley values lack
 - [[permutation-feature-importance]] — the same correlated-feature marginalization problem shows up there too
 - [[interpretability]] — the contrastive-explanation principle this method operationalizes
+- [[lime-vs-shap]] — comparison page: Shapley/SHAP attributions vs LIME

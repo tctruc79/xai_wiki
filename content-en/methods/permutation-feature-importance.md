@@ -5,7 +5,7 @@ subcategory: global-agnostic
 chapter: 23
 status: fleshed-out
 tags: [feature-importance, model-reliance, permutation, conditional-vs-marginal]
-updated: 2026-07-23
+updated: 2026-12-02
 ---
 
 
@@ -143,3 +143,4 @@ retrained models.
 - [[shap]] — a variance-based importance alternative with a different bias profile (can over-credit overfit
   features PFI would correctly zero out)
 - [[shapley-values]] — the underlying game-theoretic attribution SHAP importance draws on
+- [[feature-importance-methods]] — comparison page: PFI vs LOFO vs SHAP importance

@@ -5,7 +5,7 @@ subcategory: local-agnostic
 chapter: 13
 status: fleshed-out
 tags: [local-explanation, feature-effect, heterogeneity, visualization]
-updated: 2026-07-23
+updated: 2026-12-02
 lang: vi
 ---
 
@@ -52,3 +52,4 @@ Cách tính cho mỗi đường giống hệt ceteris paribus: với đặc trư
 - [[partial-dependence-plot]] — phiên bản tương ứng ở mức toàn cục; ICE là sự tách rời PDP theo từng quan sát, và hai phương pháp được thiết kế để đọc cùng nhau (PDP cho giá trị trung bình, ICE cho độ phân tán)<br><span class="en">[[partial-dependence-plot]] — the global analogue; ICE is PDP's per-instance disaggregation, and the two are meant to be read together (PDP for the average, ICE for the spread)</span>
 - [[accumulated-local-effects]] — lựa chọn thay thế bền vững trước tương quan ở mức trung bình toàn cục, giải quyết cùng vấn đề tổ hợp phi thực tế vốn ảnh hưởng đến các đường ICE ở mức cục bộ<br><span class="en">[[accumulated-local-effects]] — the correlation-robust alternative at the global-average level, addressing the same unrealistic-combination problem that afflicts ICE curves locally</span>
 - [[shapley-values]] / [[shap]] — các phương pháp phân bổ định lượng đặc trưng đã đóng góp *bao nhiêu*, trong khi ICE cho thấy dự đoán *nhạy* thế nào với đặc trưng đó ở mức cục bộ; Molnar khuyến nghị rõ ràng việc kết hợp lời giải thích bằng giá trị Shapley với ICE/CP để có bức tranh đầy đủ hơn<br><span class="en">[[shapley-values]] / [[shap]] — attribution methods that quantify *how much* a feature contributed, whereas ICE shows *how sensitive* the prediction is to that feature locally; Molnar explicitly recommends pairing Shapley-value explanations with ICE/CP for the fuller picture</span>
+- [[pdp-ice-ale]] — trang so sánh: PDP, ICE và ALE, và khi nào dùng cái nào<br><span class="en">[[pdp-ice-ale]] — comparison page: PDP vs ICE vs ALE, and when to use which</span>
