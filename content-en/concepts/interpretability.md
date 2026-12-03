@@ -4,7 +4,7 @@ category: concepts
 chapter: 2
 status: fleshed-out
 tags: [definitions, explanation-theory, human-friendly-explanations]
-updated: 2026-07-23
+updated: 2026-12-03
 ---
 
 
@@ -49,7 +49,7 @@ genuinely can — Molnar is explicit that in low-risk settings, or settings with
 (a movie recommender, mature OCR software), the *what* is enough and paying for interpretability with a
 potential performance hit isn't worth it. But in many cases the "why" matters because your original problem
 was never fully captured by the loss function you optimized — what Doshi-Velez and Kim call an
-**incompleteness in problem formalization**. Six distinct drivers push interpretability demand past that
+**incompleteness in problem formalization**. Seven distinct drivers push interpretability demand past that
 incompleteness, and each deserves its own weight rather than being read as interchangeable bullet points:
 
 **Human curiosity and learning.** People maintain a mental model of their environment and update it by finding
@@ -64,6 +64,11 @@ harmonize contradictions and inconsistencies in their knowledge structures, not 
 the abstract. The more a machine's decision affects someone's actual life — a loan rejection is Molnar's
 example — the more urgently that person needs the decision to make sense within their existing understanding
 of the world, or they experience it as arbitrary and unjust regardless of whether it was statistically sound.
+The same need shows up in far lower-stakes settings too: Molnar's other example is algorithmic product
+recommendation (Fig. 2.1 in the book — "frequently bought together" suggestions). Seeing that gloves are
+recommended because a winter hat is already in the cart, or that a movie is suggested because other users who
+liked the same films enjoyed it, satisfies exactly this need for a coherent story, even when nothing of
+substance is actually at stake.
 
 **The goal of science.** Many scientific disciplines are shifting toward machine learning as their primary
 analytic tool. But the goal of science is to gain knowledge about the world, not merely to generate accurate
@@ -94,9 +99,28 @@ themselves used to *manage* social interactions, not just inform them — by cre
 explainer and explainee, an explanation shapes the recipient's emotions and beliefs. This opens a subtle
 misalignment: the machine's implicit goal in giving an explanation (build trust, get the human to accept the
 decision) is not necessarily the same as the recipient's goal (actually understand what happened) — a good
-explanation is expected to serve both, but they can pull in different directions.
+explanation is expected to serve both, but they can pull in different directions. Molnar's own running
+example makes both halves concrete: "Doge," his robot vacuum cleaner (Fig. 2.2). He readily attributes
+intentions to it ("Doge wants to keep cleaning, but asks me for help because it got stuck"), echoing the
+Heider-and-Simmel effect, and he trusts and accepts it more because it explains its mishaps instead of just
+stopping silently — telling him it got stuck because it needs an even surface. That explanation is also only
+*partial*: the full causal story might include a low battery, a faulty wheel, and a navigation bug that sends
+it back to the same spot — but the short, selective version was still enough to build trust and create shared
+meaning around the accident, exactly the misalignment described above between "explain enough to be trusted"
+and "explain everything that actually happened."
 
-Beyond these six drivers, interpretability also makes it far easier to check five further properties a
+**Debugging and auditing.** Machine learning models can only be debugged and audited once they can be
+interpreted — and this matters even in low-risk settings like movie recommendations, both during development
+and after deployment, not only in regulated or safety-critical ones. When something goes wrong in production,
+interpretability is what lets you find out why and fix it, rather than just observing that accuracy quietly
+dropped. Molnar's example is a husky-versus-wolf image classifier that misclassified some huskies as wolves:
+applying an interpretable method revealed the model wasn't using fur, ears, or snout shape at all, but the
+presence of snow in the background. That was a real pattern in the (biased) training data, but not a feature
+that should drive wolf-vs-husky classification in general use. Without an interpretable explanation, this
+failure mode would have stayed invisible — read as a mysterious accuracy gap rather than a traceable, fixable
+cause (the same example [[lime]] uses to motivate local surrogate explanations).
+
+Beyond these seven drivers, interpretability also makes it far easier to check five further properties a
 performance metric alone can't verify (Doshi-Velez and Kim 2017): **fairness** (are predictions unbiased and
 non-discriminatory toward underrepresented groups), **privacy** (is sensitive information in the training data
 actually protected), **reliability/robustness** (do small input perturbations cause disproportionately large
@@ -193,3 +217,20 @@ is most of what this chapter is about.
 - [[story-time]] — Ch. 33, fictional vignettes dramatizing the safety/debugging/social-acceptance drivers above
 - [[counterfactual-explanations]] — the method most directly grounded in the "contrastive" property
 - [[black-box]] — the term this chapter's whole discussion of trust and interpretability is implicitly defined against
+- [[lime]] — traces back to the same husky-vs-wolf debugging example used above
+- [[about-the-book]] — the book's own framing of why it exists, one level up from this chapter's framing of why interpretability matters
+
+## Changes 2026-12-03
+`raw/book/02-interpretability.md` was re-fetched in full (the previous raw copy was only ~33% of the chapter,
+kept at `raw/book/_superseded/02-interpretability.condensed-2026-07-23.md`). This page was re-synthesized
+against the complete chapter. What changed:
+
+- Added a **seventh driver**, "Debugging and auditing" (the husky-vs-wolf/snow-background example), which the
+  condensed source had dropped entirely.
+- Added Molnar's two running illustrative examples that the condensed source lacked: the product-recommendation
+  example (Fig. 2.1, under "finding meaning in the world") and the "Doge" robot-vacuum example (Fig. 2.2, under
+  "social acceptance and social interaction").
+- The traits list (fairness/privacy/robustness/causality/trust), the "sometimes we don't need interpretability"
+  section (including manipulation/gaming and Google Flu Trends), and the seven human-friendly-explanation
+  properties were checked against the full chapter and found already accurate — no corrections needed there,
+  only the additions above.

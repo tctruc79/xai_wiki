@@ -206,3 +206,4 @@ rules, counterfactuals and a handful of feature numbers tend to land better with
 - [[interpretability]] — what makes an explanation human-friendly (§5)
 - [[black-box]], [[fidelity]], [[rashomon-effect]] — the cross-cutting terms the map relies on
 - [[lime-vs-shap]], [[pdp-ice-ale]], [[feature-importance-methods]], [[counterfactuals-vs-anchors]] — comparison pages for the closest method pairs on this map
+- [[about-the-book]] — the book's own scope/structure description that this map fills in with method detail

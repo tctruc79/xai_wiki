@@ -24,7 +24,7 @@ across `wiki/` now. No page is `status: seed`.
 _Framing/theory chapters — what interpretability is, why it matters, how to evaluate it._
 
 - [[introduction|Introduction]] — Clever Hans as the reason performance ≠ interpretability; sets up the book's (and this wiki's) concepts/methods split. *(Ch. 1)*
-- [[interpretability|Interpretability]] — defines interpretability vs. explainability; six drivers of why it matters; seven properties of a human-friendly explanation. *(Ch. 2)*
+- [[interpretability|Interpretability]] — defines interpretability vs. explainability; seven drivers of why it matters (incl. debugging/auditing); seven properties of a human-friendly explanation. *(Ch. 2)*
 - [[goals-of-interpretability|Goals of Interpretability]] — the three goals (improve/justify/discover) as a filter for picking a method. *(Ch. 3)*
 - [[methods-overview|Methods Overview]] — by-design vs. post-hoc vs. model-agnostic (local/global) taxonomy; SIPA principle; Rashomon effect. *(Ch. 4)*
 - [[data-and-models|Data and Models]] — running examples (bike rental, penguins); correlation-check-before-interpreting; Simpson's paradox. *(Ch. 5)*
@@ -92,6 +92,7 @@ _Query-derived, cross-method comparison pages — filed here as you ask question
 _Big-picture pages: book overview, method map, evolving thesis._
 
 - [[method-map|Method Map]] — all 26 methods (Ch. 6–31) on one set of axes: master table, lineage diagram, question→method lookup, shared failure modes, output shapes. *(synthesis of Ch. 3, 4, 6–31)*
+- [[about-the-book|About the Book]] — scope, structure, audience, and what's new in the 3rd edition (LOFO, Ceteris Paribus, two new intro chapters, penguins dataset). *(Ch. 0)*
 
 ---
 
